@@ -1,8 +1,8 @@
 [
   {
-    "version": "1.10.9",
+    "version": "1.10.10",
     "desde": "1.10.0",
-    "fecha": "2026-11-26",
+    "fecha": "2026-11-28",
     "es": {
       "titulo": "Ancla arrastrando y dale a cada app su icono",
       "puntos": [
@@ -14,7 +14,8 @@
         "<b>Un segundo clic lo cierra</b>: pulsar un grupo anclado con su panel abierto lo cierra, como el menú Inicio. Además, guardar un grupo ya no reinicia la barra si su icono y su nombre no cambian, el panel ya no sale en Alt+Tab y, con el PC ocupado, un clic espera al panel ya cargado en vez de cargar otro.",
         "<b>Iconos nítidos</b>: las apps que solo traen un icono pequeño, como RustDesk, ya no salen diminutas en un grupo ni en los grupos de carpeta, y un grupo con la cuadrícula de sus apps la redibuja al abrirlo en el editor (lo arregló g3ck0). Además, con la Papelera vacía su menú junto al reloj deja Vaciar y Restaurar en gris.",
         "<b>Ahora también en chino</b>: la app, sus paneles y sus menús hablan chino simplificado, según el idioma de Windows o eligiendo <b>简中</b> en la barra rápida (lo tradujo WindAndWood). Además, el programa junto al reloj guarda un registro de lo que ve, para poder arreglar abrir al pasar en un PC donde no responde.",
-        "<b>El panel, en su botón</b>: un clic abre el panel justo encima del botón de la barra que pulsaste y a la medida de su pantalla, el editor de grupos tiene un botón <b>Archivo</b> para añadir archivos y accesos directos, y el instalador habla chino (las tres cosas, de WindAndWood). Además, renombrar un grupo cambiando solo mayúsculas ya no lo borra."
+        "<b>El panel, en su botón</b>: un clic abre el panel justo encima del botón de la barra que pulsaste y a la medida de su pantalla, el editor de grupos tiene un botón <b>Archivo</b> para añadir archivos y accesos directos, y el instalador habla chino (las tres cosas, de WindAndWood). Además, renombrar un grupo cambiando solo mayúsculas ya no lo borra.",
+        "<b>El clic, siempre en su botón</b>: el panel de un grupo pulsado sale encima de su botón aunque el ratón se deslice por la barra mientras se abre o lo abras con Win y un número, y ya no hay esperas sueltas al pulsar (lo mejoró WindAndWood)."
       ]
     },
     "en": {
@@ -28,7 +29,8 @@
         "<b>A second click closes it</b>: clicking a pinned group while its panel is open closes it, like the Start menu. Also, saving a group no longer restarts the taskbar when its icon and name stay the same, the panel no longer shows up in Alt+Tab and, on a busy PC, a click waits for the panel kept loaded instead of loading another.",
         "<b>Sharp icons</b>: apps that only ship a small icon, like RustDesk, no longer look tiny in a group or in a folder group, and a group wearing the grid of its apps redraws it when you open it in the editor (fixed by g3ck0). Also, with the Recycle Bin empty its menu by the clock greys out Empty and Restore.",
         "<b>Now in Chinese too</b>: the app, its panels and its menus speak Simplified Chinese, picked with Windows or with <b>简中</b> in the quick bar (translated by WindAndWood). Also, the program by the clock keeps a log of what it sees, so open on hover can be fixed on a PC where it does not respond.",
-        "<b>The panel, on its button</b>: a click opens the panel right over the taskbar button you pressed and sized for its screen, the group editor has a <b>File</b> button for files and shortcuts, and the installer speaks Chinese (all three from WindAndWood). Also, renaming a group by changing only its capital letters no longer deletes it."
+        "<b>The panel, on its button</b>: a click opens the panel right over the taskbar button you pressed and sized for its screen, the group editor has a <b>File</b> button for files and shortcuts, and the installer speaks Chinese (all three from WindAndWood). Also, renaming a group by changing only its capital letters no longer deletes it.",
+        "<b>The click keeps to its button</b>: a clicked group's panel opens over its own button even if the pointer slides along the taskbar while it opens or you open it with Win and a number, and a click no longer waits now and then (improved by WindAndWood)."
       ]
     }
   },
