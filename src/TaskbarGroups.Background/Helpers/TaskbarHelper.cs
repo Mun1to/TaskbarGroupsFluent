@@ -302,18 +302,21 @@ public static class TaskbarHelper
     /// <summary>
     /// Fast 0 ms check against cached button bounds in physical pixels. Succeeds
     /// only when <paramref name="launch"/> still sits on a cached button of
-    /// <paramref name="group"/> on the same taskbar with unchanged pinned shortcuts;
-    /// sliding away along the taskbar or opening via Win+number misses and triggers
-    /// a live UIA lookup.
+    /// <paramref name="group"/> on the same taskbar with unchanged pinned shortcuts,
+    /// read in the last two seconds; sliding away along the taskbar or opening via
+    /// Win+number misses and triggers a live UIA lookup.
+    ///
+    /// Only a fresh reading counts: on a centred taskbar every window that opens or
+    /// closes slides the pinned buttons by half a button, which neither the bar's
+    /// bounds nor the shortcuts show, and an older reading would put the panel
+    /// between two icons. The live lookup at the point takes ~4 ms beside the layout.
     /// </summary>
     internal static bool TryCachedClickPosition(
         string group,
         System.Drawing.Point launch,
-        out System.Drawing.Point position,
-        out bool needsRefresh)
+        out System.Drawing.Point position)
     {
         position = launch;
-        needsRefresh = false;
 
         IntPtr previous = SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         try
@@ -324,7 +327,10 @@ public static class TaskbarHelper
             if (!barRect.Contains(launch)) return false;
 
             string stamp = TaskbarGroups.Core.PinnedGroups.Stamp();
-            return ButtonCache.TryHit(bar.Handle, barRect, stamp, group, launch, out position, out needsRefresh);
+            if (!ButtonCache.TryHit(bar.Handle, barRect, stamp, group, launch, out var center, out bool stale) || stale)
+                return false;
+            position = center;
+            return true;
         }
         catch { return false; }
         finally { SetThreadDpiAwarenessContext(previous); }

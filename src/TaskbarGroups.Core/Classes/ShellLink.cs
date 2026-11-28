@@ -369,13 +369,17 @@ namespace TaskbarGroups.Core
                             uint pid = BinaryPrimitives.ReadUInt32LittleEndian(store.Slice(vpos + 4, 4));
                             // vpos + 8 is 1-byte reserved; vpos + 9 is 2-byte VARTYPE; vpos + 11 is 2-byte padding.
                             ushort vt = BinaryPrimitives.ReadUInt16LittleEndian(store.Slice(vpos + 9, 2));
+                            // VT_LPWSTR counts characters and VT_BSTR counts bytes. Shortcuts made
+                            // by Electron, Squirrel or Inno Setup file the ID as VT_BSTR: 17 of the
+                            // 246 shortcuts on one PC, and the shell itself reads either.
+                            bool lpwstr = vt == (ushort)VarEnum.VT_LPWSTR;
                             if (pid == PROPERTYKEY.AppUserModel_ID.pid
-                                && vt == (ushort)VarEnum.VT_LPWSTR
+                                && (lpwstr || vt == (ushort)VarEnum.VT_BSTR)
                                 && vpos + 17 <= vpos + (long)valSize)
                             {
-                                uint chars = BinaryPrimitives.ReadUInt32LittleEndian(store.Slice(vpos + 13, 4));
-                                long bytes = (long)chars * 2;
-                                if (chars > 0 && vpos + 17 + bytes <= vpos + (long)valSize)
+                                uint count = BinaryPrimitives.ReadUInt32LittleEndian(store.Slice(vpos + 13, 4));
+                                long bytes = lpwstr ? (long)count * 2 : count & ~1u;
+                                if (bytes > 0 && vpos + 17 + bytes <= vpos + (long)valSize)
                                 {
                                     appId = Encoding.Unicode.GetString(store.Slice(vpos + 17, (int)bytes)).TrimEnd('\0');
                                     return appId.Length > 0;

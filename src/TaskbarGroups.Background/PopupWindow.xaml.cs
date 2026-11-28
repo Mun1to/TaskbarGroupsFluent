@@ -24,24 +24,21 @@ public partial class PopupWindow : Window
     private HoverAnchor? _anchor;
     private System.Drawing.Point? _clickPosition;
     private System.Threading.Tasks.Task<System.Drawing.Point>? _buttonLookup;
-    private bool _refreshButtonsAfterShow;
 
     private void BeginClickPosition(string group, System.Drawing.Point? origin, bool coldStart)
     {
         _clickPosition = origin;
         _buttonLookup = null;
-        _refreshButtonsAfterShow = false;
         if (origin is not { } point) return;
 
-        // A warm click that stayed on its cached button opens immediately at the
-        // button's centre without waiting on UI Automation. Sliding away along the
+        // A warm click that stayed on a button read in the last two seconds opens
+        // immediately at the button's centre without waiting on UI Automation. Sliding away along the
         // taskbar, leaving it, or opening via Win+number misses the cached button
         // and runs a live lookup in parallel with panel layout; a cold start always
         // runs the lookup because WPF startup easily hides its cost.
-        if (!coldStart && TaskbarHelper.TryCachedClickPosition(group, point, out var cached, out bool stale))
+        if (!coldStart && TaskbarHelper.TryCachedClickPosition(group, point, out var cached))
         {
             _clickPosition = cached;
-            _refreshButtonsAfterShow = stale;
             return;
         }
 
@@ -745,7 +742,6 @@ public partial class PopupWindow : Window
         _anchor = null;
         _clickPosition = null;
         _buttonLookup = null;
-        _refreshButtonsAfterShow = false;
         Left = OffScreen;
         Top = OffScreen;
 
@@ -811,12 +807,6 @@ public partial class PopupWindow : Window
         Arrive(TargetOverTaskbar());
 
         StartDismissGuard();
-
-        if (_refreshButtonsAfterShow)
-        {
-            _refreshButtonsAfterShow = false;
-            Dispatcher.BeginInvoke(TaskbarHelper.WarmButtonCacheAsync, DispatcherPriority.ApplicationIdle);
-        }
     }
 
     private void OnLoadedPosition(object sender, RoutedEventArgs e)
