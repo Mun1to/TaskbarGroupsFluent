@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using TaskbarGroups.Core;
 
@@ -155,21 +157,21 @@ internal sealed class TrayGroups : IDisposable
         // not raise MouseClick, so a double click opens it once.
         icon.MouseClick += (_, e) =>
         {
-            if (e.Button == MouseButtons.Left) OpenGroup(name);
+            if (e.Button == MouseButtons.Left) OpenGroup(name, icon);
         };
 
         // Built as it opens, so it is always in the current language and knows
         // whether the group shows a folder now.
-        CardMenu.Attach(icon, menu => FillMenu(menu, name, icon.Icon));
+        CardMenu.Attach(icon, menu => FillMenu(menu, name, icon));
         icon.Visible = true;
         return icon;
     }
 
-    private static void FillMenu(CardMenu menu, string name, Icon? icon)
+    private static void FillMenu(CardMenu menu, string name, NotifyIcon icon)
     {
         // The header is the group itself, with its own icon, so it is clear whose menu this is.
-        menu.Header(icon, name);
-        menu.Add(CardMenu.Glyphs.Open, TrayText.OpenGroup, () => OpenGroup(name));
+        menu.Header(icon.Icon, name);
+        menu.Add(CardMenu.Glyphs.Open, TrayText.OpenGroup, () => OpenGroup(name, icon));
 
         string? source = FolderSource(name);
         if (source is not null) menu.Add(CardMenu.Glyphs.Folder, TrayText.OpenFolder, () => StartPanel(name, "--open-all"));
@@ -209,9 +211,47 @@ internal sealed class TrayGroups : IDisposable
     /// on our icon gave us: without it the panel could not take the keyboard, nor
     /// close by losing it.
     /// </summary>
-    internal static void OpenGroup(string name) => StartPanel(name);
+    internal static void OpenGroup(string name, NotifyIcon icon) => StartPanel(name, WhereIs(icon));
 
-    private static void StartPanel(string name, params string[] switches)
+    private static void StartPanel(string name, params string[] switches) => StartPanel(name, null, switches);
+
+    /// <summary>
+    /// The middle of the icon by the clock, in real pixels (this process is per-monitor
+    /// aware), read the moment it is clicked. The panel's own process starts tens of
+    /// milliseconds later, and reading the pointer there put the panel wherever a
+    /// sharp move of the mouse had taken it (issue #36). If Windows will not say where
+    /// the icon is, the pointer now is the next best thing.
+    /// </summary>
+    private static System.Drawing.Point? WhereIs(NotifyIcon icon)
+    {
+        try
+        {
+            // WinForms keeps the window the icon reports to, and its number, to itself.
+            const BindingFlags Own = BindingFlags.NonPublic | BindingFlags.Instance;
+            var window = typeof(NotifyIcon).GetField("_window", Own)?.GetValue(icon) as NativeWindow;
+            object? id = typeof(NotifyIcon).GetField("_id", Own)?.GetValue(icon);
+            if (window is not null && window.Handle != 0 && id is uint number)
+            {
+                var who = new Native.NOTIFYICONIDENTIFIER
+                {
+                    cbSize = (uint)Marshal.SizeOf<Native.NOTIFYICONIDENTIFIER>(),
+                    hWnd = window.Handle,
+                    uID = number
+                };
+                if (Native.Shell_NotifyIconGetRect(ref who, out RECT r) == 0 && r.Width > 0 && r.Height > 0)
+                {
+                    var middle = new System.Drawing.Point(r.Left + r.Width / 2, r.Top + r.Height / 2);
+                    foreach (var screen in Screen.AllScreens)
+                        if (screen.Bounds.Contains(middle)) return middle;
+                }
+            }
+        }
+        catch { /* the pointer below will do */ }
+
+        return Native.GetCursorPos(out POINT p) ? new System.Drawing.Point(p.X, p.Y) : null;
+    }
+
+    private static void StartPanel(string name, System.Drawing.Point? at, params string[] switches)
     {
         try
         {
@@ -223,8 +263,8 @@ internal sealed class TrayGroups : IDisposable
             psi.ArgumentList.Add(name);
             foreach (string s in switches) psi.ArgumentList.Add(s);
             // Opens the panel by this icon even when the group is pinned on the
-            // taskbar too (issue #36).
-            psi.Environment[ClickSource.TrayVariable] = ClickSource.TrayValue;
+            // taskbar too, and wherever the mouse went meanwhile (issue #36).
+            psi.Environment[ClickSource.TrayVariable] = ClickSource.TrayValueAt(at);
 
             using var p = Process.Start(psi);
             if (p is not null) Native.AllowSetForegroundWindow(p.Id);

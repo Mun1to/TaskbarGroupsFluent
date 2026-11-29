@@ -107,4 +107,18 @@ internal static class Native
     /// <summary>The DPI of the monitor a window is on, 0 if the window is gone.</summary>
     [DllImport("user32.dll")]
     internal static extern uint GetDpiForWindow(nint hWnd);
+
+    /// <summary>Names one of our icons by the clock: the window it reports to and its number.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct NOTIFYICONIDENTIFIER
+    {
+        public uint cbSize;
+        public nint hWnd;
+        public uint uID;
+        public Guid guidItem;
+    }
+
+    /// <summary>Where an icon by the clock is on screen. 0 (S_OK) when Windows knows.</summary>
+    [DllImport("shell32.dll")]
+    internal static extern int Shell_NotifyIconGetRect(ref NOTIFYICONIDENTIFIER identifier, out RECT iconLocation);
 }

@@ -58,6 +58,34 @@ public class FlyoutClickTests
     public void OnlyTheIconByTheClockMarksItsStart(string value, bool tray)
         => Assert.Equal(tray, ClickSource.IsTray(value));
 
+    // Issue #36, second round: moving the mouse sharply as the icon by the clock was
+    // clicked opened the panel where the pointer had got to by the time the panel's
+    // process started. The icon now passes where it is, and that is what counts.
+    [Theory]
+    [InlineData("1850,1060")]
+    [InlineData("-1300,996")]
+    public void TheIconByTheClockSaysWhereItIs(string value)
+        => Assert.True(ClickSource.IsTray(value));
+
+    [Fact]
+    public void WhereTheIconIsGetsToThePanel()
+    {
+        string value = ClickSource.TrayValueAt(new Point(-1300, 996));
+        Assert.True(ClickSource.TryReadTray(value, out var at));
+        Assert.Equal(new Point(-1300, 996), at);
+
+        Assert.True(ClickSource.TryReadTray(ClickSource.TrayValueAt(null), out var unknown));
+        Assert.Null(unknown);
+    }
+
+    [Theory]
+    [InlineData("1850")]
+    [InlineData("1850,")]
+    [InlineData("a,b")]
+    [InlineData("1,2,3")]
+    public void AMangledPlaceIsNotTheIcon(string value)
+        => Assert.False(ClickSource.TryReadTray(value, out _));
+
     [Theory]
     [InlineData("click\tWork\t125")]
     [InlineData("click\tWork\t125\tbad")]

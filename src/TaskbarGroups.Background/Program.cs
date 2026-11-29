@@ -64,12 +64,15 @@ internal static class Program
         // The second click on a group's button closes its panel instead of opening
         // it again: pressing the button already closed it (issue #17).
         bool click = IsPlainClick(args);
-        if (click) ClickOrigin = Helpers.TaskbarHelper.CaptureClick();
 
         // Read once and cleared, so the apps this process opens from the panel do
-        // not inherit it.
-        ClickFromTray = ClickSource.IsTray(Environment.GetEnvironmentVariable(ClickSource.TrayVariable));
-        if (ClickFromTray) Environment.SetEnvironmentVariable(ClickSource.TrayVariable, null);
+        // not inherit it. The icon by the clock says where it is: the pointer can be
+        // far away by now if the mouse moved sharply as it was clicked.
+        string? tray = Environment.GetEnvironmentVariable(ClickSource.TrayVariable);
+        ClickFromTray = ClickSource.TryReadTray(tray, out var trayIcon);
+        if (tray is not null) Environment.SetEnvironmentVariable(ClickSource.TrayVariable, null);
+
+        if (click) ClickOrigin = trayIcon ?? Helpers.TaskbarHelper.CaptureClick();
         if (click && ClickToggle.JustClosed(string.Join(" ", args))) return;
 
         // What Windows took to get us here, before any of our own work.
