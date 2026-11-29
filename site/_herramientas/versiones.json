@@ -1,6 +1,6 @@
 [
   {
-    "version": "1.10.11",
+    "version": "1.10.12",
     "desde": "1.10.0",
     "fecha": "2026-11-29",
     "es": {
@@ -16,7 +16,8 @@
         "<b>Ahora también en chino</b>: la app, sus paneles y sus menús hablan chino simplificado, según el idioma de Windows o eligiendo <b>简中</b> en la barra rápida (lo tradujo WindAndWood). Además, el programa junto al reloj guarda un registro de lo que ve, para poder arreglar abrir al pasar en un PC donde no responde.",
         "<b>El panel, en su botón</b>: un clic abre el panel justo encima del botón de la barra que pulsaste y a la medida de su pantalla, el editor de grupos tiene un botón <b>Archivo</b> para añadir archivos y accesos directos, y el instalador habla chino (las tres cosas, de WindAndWood). Además, renombrar un grupo cambiando solo mayúsculas ya no lo borra.",
         "<b>El clic, siempre en su botón</b>: el panel de un grupo pulsado sale encima de su botón aunque el ratón se deslice por la barra mientras se abre o lo abras con Win y un número, y ya no hay esperas sueltas al pulsar (lo mejoró WindAndWood).",
-        "<b>Junto al reloj, en su sitio</b>: pulsar un grupo junto al reloj que también tienes anclado en la barra vuelve a abrir su panel junto al reloj, y no encima de su botón de la barra."
+        "<b>Junto al reloj, en su sitio</b>: pulsar un grupo junto al reloj que también tienes anclado en la barra vuelve a abrir su panel junto al reloj, y no encima de su botón de la barra.",
+        "<b>Más a tu gusto</b>: cada grupo puede llevar más grande el nombre de sus apps, el nombre del grupo abajo va en una franja como la del menú Inicio y en Ajustes eliges si la app busca actualizaciones al abrirse, con un botón para comprobarlo ya y otro para ver las novedades. Además, un grupo junto al reloj se abre sobre su icono aunque muevas el ratón de golpe."
       ]
     },
     "en": {
@@ -32,7 +33,8 @@
         "<b>Now in Chinese too</b>: the app, its panels and its menus speak Simplified Chinese, picked with Windows or with <b>简中</b> in the quick bar (translated by WindAndWood). Also, the program by the clock keeps a log of what it sees, so open on hover can be fixed on a PC where it does not respond.",
         "<b>The panel, on its button</b>: a click opens the panel right over the taskbar button you pressed and sized for its screen, the group editor has a <b>File</b> button for files and shortcuts, and the installer speaks Chinese (all three from WindAndWood). Also, renaming a group by changing only its capital letters no longer deletes it.",
         "<b>The click keeps to its button</b>: a clicked group's panel opens over its own button even if the pointer slides along the taskbar while it opens or you open it with Win and a number, and a click no longer waits now and then (improved by WindAndWood).",
-        "<b>By the clock, where it belongs</b>: clicking a group by the clock that is also pinned on the taskbar opens its panel by the clock again, not over its taskbar button."
+        "<b>By the clock, where it belongs</b>: clicking a group by the clock that is also pinned on the taskbar opens its panel by the clock again, not over its taskbar button.",
+        "<b>More your way</b>: each group can show its apps' names bigger, the group's name at the bottom sits in a strip like the Start menu's, and in Settings you choose whether the app looks for updates as it opens, with a button to check now and another to read what's new. Also, a group by the clock opens over its icon even if you move the mouse sharply."
       ]
     }
   },
