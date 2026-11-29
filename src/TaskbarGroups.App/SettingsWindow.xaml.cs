@@ -43,6 +43,8 @@ public partial class SettingsWindow : FluentWindow
         AnimationBox.SelectedIndex = System.Math.Max(0,
             System.Array.IndexOf(PanelAnimation.All, Settings.settingInfo.panelAnimation));
 
+        UpdatesToggle.IsChecked = Settings.settingInfo.checkUpdatesOnStart;
+
         UpdateHoverUi();
 
         _loading = false;
@@ -156,6 +158,52 @@ public partial class SettingsWindow : FluentWindow
         // It points at the icon by the clock, so not while the icon is hidden.
         HoverNotice.IsOpen = on && TrayIconToggle.IsChecked == true;
     }
+
+    // Only stored: the main window reads it the next time the app opens.
+    private void UpdatesToggle_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+
+        Settings.settingInfo.checkUpdatesOnStart = UpdatesToggle.IsChecked == true;
+        Settings.writeXML();
+    }
+
+    // The version the last look found, if any: the button then installs it.
+    private string _available = "";
+
+    private async void CheckNow_Click(object sender, RoutedEventArgs e)
+    {
+        if (Owner is not MainWindow main) return;
+
+        if (_available.Length > 0)
+        {
+            await main.UpdateNowAsync();
+            return;
+        }
+
+        CheckNowButton.IsEnabled = false;
+        CheckRing.Visibility = Visibility.Visible;
+        UpdateStatusText.Text = "";
+        try
+        {
+            var (status, available) = await main.CheckNowAsync();
+            _available = available;
+            UpdateStatusText.Text = status;
+            WhatsNewButton.Visibility = available.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+            if (available.Length > 0)
+            {
+                CheckNowButton.Content = Loc.Get("Loc_Update_Now");
+                CheckNowButton.Appearance = ControlAppearance.Primary;
+            }
+        }
+        finally
+        {
+            CheckRing.Visibility = Visibility.Collapsed;
+            CheckNowButton.IsEnabled = true;
+        }
+    }
+
+    private void WhatsNew_Click(object sender, RoutedEventArgs e) => MainWindow.OpenReleaseNotes(_available);
 
     private void Support_Click(object sender, RoutedEventArgs e) => SupportLink.Open();
 

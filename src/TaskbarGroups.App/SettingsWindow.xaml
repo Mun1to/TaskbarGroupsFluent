@@ -182,6 +182,47 @@
                     </Grid>
                 </ui:Card>
 
+                <!-- Issue #36: whether the app looks for a new version as it opens, and a
+                     button to look now. -->
+                <ui:Card Padding="16" Margin="0,10,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <ui:SymbolIcon Grid.Column="0" Symbol="ArrowSync24" FontSize="22"
+                                       VerticalAlignment="Top" Margin="0,2,14,0"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource Loc_Settings_UpdatesTitle}"
+                                       FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            <TextBlock Text="{DynamicResource Loc_Settings_UpdatesSubtitle}"
+                                       FontSize="12" Margin="0,3,12,0" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <WrapPanel Margin="0,10,0,0">
+                                <ui:Button x:Name="CheckNowButton" Content="{DynamicResource Loc_Settings_UpdatesCheckNow}"
+                                           Margin="0,0,8,0" Click="CheckNow_Click" />
+                                <ui:Button x:Name="WhatsNewButton" Content="{DynamicResource Loc_Update_WhatsNew}"
+                                           Margin="0,0,8,0" Visibility="Collapsed" Click="WhatsNew_Click" />
+                                <ui:ProgressRing x:Name="CheckRing" IsIndeterminate="True" Width="16" Height="16"
+                                                 Margin="0,0,8,0" Visibility="Collapsed" VerticalAlignment="Center" />
+                                <TextBlock x:Name="UpdateStatusText" FontSize="12" VerticalAlignment="Center"
+                                           TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            </WrapPanel>
+                        </StackPanel>
+
+                        <ui:ToggleSwitch Grid.Column="2" x:Name="UpdatesToggle"
+                                         VerticalAlignment="Top" Margin="0,2,0,0"
+                                         AutomationProperties.Name="{DynamicResource Loc_Settings_UpdatesTitle}"
+                                         Checked="UpdatesToggle_Changed"
+                                         Unchecked="UpdatesToggle_Changed" />
+                    </Grid>
+                </ui:Card>
+
                 <!-- The only way to support the app: there is no paid version. It sits
                      last, below every setting, so it never gets in the way of one. -->
                 <ui:Card Padding="16" Margin="0,16,0,12">

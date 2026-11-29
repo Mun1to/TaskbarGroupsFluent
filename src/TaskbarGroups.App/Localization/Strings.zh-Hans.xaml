@@ -219,6 +219,7 @@
     <s:String x:Key="Loc_Update_StoreMessage">发现新版本 {0}，现在更新吗？Microsoft Store 会安装更新，安装期间应用将关闭。</s:String>
     <s:String x:Key="Loc_Update_Now">立即更新</s:String>
     <s:String x:Key="Loc_Update_Later">稍后</s:String>
+    <s:String x:Key="Loc_Update_WhatsNew">新功能</s:String>
     <s:String x:Key="Loc_Update_Failed">无法下载更新，请稍后重试。</s:String>
     <s:String x:Key="Loc_Update_Checking">正在检查更新…</s:String>
     <s:String x:Key="Loc_Update_UpToDate">当前已是最新版本（{0}）。单击可重新检查。</s:String>
@@ -264,6 +265,10 @@
     <s:String x:Key="Loc_Settings_AnimateNone">无</s:String>
     <s:String x:Key="Loc_Settings_AnimatePeek">轻轻浮起</s:String>
     <s:String x:Key="Loc_Settings_AnimateRise">从任务栏滑出</s:String>
+    <s:String x:Key="Loc_Settings_UpdatesTitle">打开应用时检查更新</s:String>
+    <s:String x:Key="Loc_Settings_UpdatesSubtitle">有新版本时，应用会在打开时提示你。关闭后，只有在你要求时才会检查。</s:String>
+    <s:String x:Key="Loc_Settings_UpdatesCheckNow">立即检查</s:String>
+    <s:String x:Key="Loc_Settings_UpdatesUpToDate">你使用的是最新版本（{0}）。</s:String>
     <s:String x:Key="Loc_Settings_SupportTitle">支持此项目</s:String>
     <s:String x:Key="Loc_Settings_SupportSubtitle">Taskbar Groups Fluent 免费使用，没有付费版。如果它帮你节省了时间，欢迎请作者喝杯咖啡。</s:String>
     <s:String x:Key="Loc_Settings_SupportButton">请作者喝杯咖啡</s:String>

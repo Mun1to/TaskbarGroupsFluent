@@ -29,7 +29,9 @@ public partial class MainWindow : FluentWindow
         Loaded += (_, _) =>
         {
             RefreshGroups();
-            _ = CheckForUpdatesAsync(manual: false);
+            // Issue #36: the look at start can be turned off in the settings; the
+            // button there and the one in the bottom bar still look when asked.
+            if (Settings.settingInfo.checkUpdatesOnStart) _ = CheckForUpdatesAsync(manual: false);
         };
     }
 
@@ -158,7 +160,8 @@ public partial class MainWindow : FluentWindow
         if (available && !manual) await OfferUpdateAsync();
     }
 
-    // The dialog a new version gets when the app opens, as it always had.
+    // The dialog a new version gets when the app opens, as it always had, with a
+    // button to read what the version brings first (issue #36).
     private async Task OfferUpdateAsync()
     {
         var choice = await new MessageBox
@@ -167,11 +170,45 @@ public partial class MainWindow : FluentWindow
             Content = Loc.Format(AppPackage.IsPackaged ? "Loc_Update_StoreMessage" : "Loc_Update_Message", _availableTag),
             PrimaryButtonText = Loc.Get("Loc_Update_Now"),
             PrimaryButtonAppearance = ControlAppearance.Primary,
+            SecondaryButtonText = Loc.Get("Loc_Update_WhatsNew"),
             CloseButtonText = Loc.Get("Loc_Update_Later")
         }.ShowDialogAsync();
 
         if (choice == Wpf.Ui.Controls.MessageBoxResult.Primary) await InstallUpdateAsync();
+        else if (choice == Wpf.Ui.Controls.MessageBoxResult.Secondary) OpenReleaseNotes(_availableTag);
     }
+
+    /// <summary>The page of a version on GitHub, where what it brings is written down.</summary>
+    internal static void OpenReleaseNotes(string tag)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(
+                "https://github.com/Mun1to/TaskbarGroupsFluent/releases/tag/" + Uri.EscapeDataString(tag))
+            { UseShellExecute = true });
+        }
+        catch { /* no browser to open it with */ }
+    }
+
+    /// <summary>
+    /// The settings' "Check now" (issue #36): the same look as the bottom bar's button.
+    /// Returns what to say under it, and the version found, if any.
+    /// </summary>
+    internal async Task<(string Status, string Available)> CheckNowAsync()
+    {
+        await CheckForUpdatesAsync(manual: true);
+        string status = _phase switch
+        {
+            UpdatePhase.Available => Loc.Format("Loc_Update_AvailableShort", _availableTag),
+            UpdatePhase.UpToDate => Loc.Format("Loc_Settings_UpdatesUpToDate", UpdateChecker.CurrentTag),
+            UpdatePhase.Failed => Loc.Get("Loc_Update_CheckFailed"),
+            _ => ""
+        };
+        return (status, _phase == UpdatePhase.Available ? _availableTag : "");
+    }
+
+    /// <summary>The settings' "Update now", once their check found a version.</summary>
+    internal Task UpdateNowAsync() => InstallUpdateAsync();
 
     private async Task InstallUpdateAsync()
     {

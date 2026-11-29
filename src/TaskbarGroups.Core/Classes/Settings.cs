@@ -149,6 +149,14 @@ namespace TaskbarGroups.Core
         [XmlElement]
         public string panelAnimation { get; set; } = PanelAnimation.None;
 
+        /// <summary>
+        /// Look for a new version when the app opens (issue #36). On by default, as it
+        /// always was; the button in the settings and in the bottom bar still looks
+        /// whenever asked.
+        /// </summary>
+        [XmlElement]
+        public bool checkUpdatesOnStart { get; set; } = true;
+
         /// <summary>"system" to follow Windows' light or dark mode, or "light" / "dark".</summary>
         [XmlElement]
         public string theme { get; set; } = UiPreferences.System;

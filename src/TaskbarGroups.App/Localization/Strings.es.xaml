@@ -219,6 +219,7 @@
     <s:String x:Key="Loc_Update_StoreMessage">Hay una versión nueva ({0}). ¿Actualizar ahora? La instala la Microsoft Store, y la app se cerrará mientras tanto.</s:String>
     <s:String x:Key="Loc_Update_Now">Actualizar ahora</s:String>
     <s:String x:Key="Loc_Update_Later">Más tarde</s:String>
+    <s:String x:Key="Loc_Update_WhatsNew">Novedades</s:String>
     <s:String x:Key="Loc_Update_Failed">No se pudo descargar la actualización. Inténtalo de nuevo más tarde.</s:String>
     <s:String x:Key="Loc_Update_Checking">Mirando si hay versión nueva…</s:String>
     <s:String x:Key="Loc_Update_UpToDate">Estás en la última versión ({0}). Pulsa para volver a mirar.</s:String>
@@ -264,6 +265,10 @@
     <s:String x:Key="Loc_Settings_AnimateNone">Ninguna</s:String>
     <s:String x:Key="Loc_Settings_AnimatePeek">Asomar</s:String>
     <s:String x:Key="Loc_Settings_AnimateRise">Desde la barra</s:String>
+    <s:String x:Key="Loc_Settings_UpdatesTitle">Buscar actualizaciones al abrir la app</s:String>
+    <s:String x:Key="Loc_Settings_UpdatesSubtitle">Si hay una versión nueva, la app te la ofrece al abrirse. Si lo apagas, solo mira cuando se lo pides.</s:String>
+    <s:String x:Key="Loc_Settings_UpdatesCheckNow">Comprobar ahora</s:String>
+    <s:String x:Key="Loc_Settings_UpdatesUpToDate">Tienes la última versión ({0}).</s:String>
     <s:String x:Key="Loc_Settings_SupportTitle">Apoya el proyecto</s:String>
     <s:String x:Key="Loc_Settings_SupportSubtitle">Taskbar Groups Fluent es gratis y no tiene versión de pago. Si te ahorra tiempo, puedes invitarme a un café.</s:String>
     <s:String x:Key="Loc_Settings_SupportButton">Invitar a un café</s:String>
