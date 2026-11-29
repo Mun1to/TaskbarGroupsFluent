@@ -80,6 +80,10 @@ public partial class GroupEditorWindow : FluentWindow
         IconSizeCombo.Items.Add(Loc.Get("Loc_Editor_IconSmall"));
         IconSizeCombo.Items.Add(Loc.Get("Loc_Editor_IconNormal"));
         IconSizeCombo.Items.Add(Loc.Get("Loc_Editor_IconLarge"));
+        // Same order as PanelLayouts.TextScales.
+        TextSizeCombo.Items.Add(Loc.Get("Loc_Editor_TextNormal"));
+        TextSizeCombo.Items.Add(Loc.Get("Loc_Editor_TextLarge"));
+        TextSizeCombo.Items.Add(Loc.Get("Loc_Editor_TextLarger"));
         HeaderPositionCombo.Items.Add(Loc.Get("Loc_Editor_HeaderTop"));
         HeaderPositionCombo.Items.Add(Loc.Get("Loc_Editor_HeaderBottom"));
 
@@ -144,6 +148,9 @@ public partial class GroupEditorWindow : FluentWindow
         int size = Array.IndexOf(PanelLayouts.IconScales, category.IconScale);
         IconSizeCombo.SelectedIndex = size >= 0 ? size
             : Array.IndexOf(PanelLayouts.IconScales, PanelLayouts.NormalIconScale);
+        int text = Array.IndexOf(PanelLayouts.TextScales, category.TextScale);
+        TextSizeCombo.SelectedIndex = text >= 0 ? text
+            : Array.IndexOf(PanelLayouts.TextScales, PanelLayouts.NormalTextScale);
         LabelsToggle.IsChecked = category.ShowLabels;
         HeaderToggle.IsChecked = category.ShowHeader;
         HeaderPositionCombo.SelectedIndex = PanelLayouts.IsBottom(category.HeaderPosition) ? 1 : 0;
@@ -166,6 +173,9 @@ public partial class GroupEditorWindow : FluentWindow
 
     private int SelectedIconScale()
         => PanelLayouts.IconScales[Math.Clamp(IconSizeCombo.SelectedIndex, 0, PanelLayouts.IconScales.Length - 1)];
+
+    private int SelectedTextScale()
+        => PanelLayouts.TextScales[Math.Clamp(TextSizeCombo.SelectedIndex, 0, PanelLayouts.TextScales.Length - 1)];
 
     private string SelectedHeaderPosition()
         => HeaderPositionCombo.SelectedIndex == 1 ? PanelLayouts.HeaderBottom : PanelLayouts.HeaderTop;
@@ -197,16 +207,25 @@ public partial class GroupEditorWindow : FluentWindow
             ? System.Windows.Media.Transform.Identity
             : new System.Windows.Media.ScaleTransform(scale, scale);
 
+        double text = PanelLayouts.TextScale(SelectedTextScale());
+        Resources["PreviewTileLabelSize"] = PanelLayouts.TileLabelSize * text;
+        Resources["PreviewLineLabelSize"] = PanelLayouts.LineLabelSize * text;
+
         // Only the options that change something for this layout are shown.
         ColumnsRow.Visibility = plan.UsesColumns ? Visibility.Visible : Visibility.Collapsed;
         LabelsToggle.Visibility = plan.UsesLabels ? Visibility.Visible : Visibility.Collapsed;
+        TextSizeRow.Visibility = plan.Template != "TileIconOnly" ? Visibility.Visible : Visibility.Collapsed;
         bool header = HeaderToggle.IsChecked == true;
         HeaderPositionRow.Visibility = header ? Visibility.Visible : Visibility.Collapsed;
 
         bool bottom = SelectedHeaderPosition() == PanelLayouts.HeaderBottom;
         System.Windows.Controls.DockPanel.SetDock(PreviewHeader,
             bottom ? System.Windows.Controls.Dock.Bottom : System.Windows.Controls.Dock.Top);
-        PreviewHeader.Margin = bottom ? new Thickness(8, 4, 0, 0) : new Thickness(8, 0, 0, 4);
+        // At the bottom, the flyout's strip across the panel (issue #36); see PopupWindow.ApplyAppearance.
+        PreviewHeader.Margin = bottom ? new Thickness(-10, 8, -10, -10) : new Thickness(8, 0, 0, 4);
+        PreviewHeader.Padding = bottom ? new Thickness(18, 8, 10, 8) : new Thickness(0);
+        PreviewHeader.CornerRadius = bottom ? new CornerRadius(0, 0, 7, 7) : new CornerRadius(0);
+        PreviewHeader.BorderThickness = bottom ? new Thickness(0, 1, 0, 0) : new Thickness(0);
 
         // Dark or light glass, following the app's theme the way the flyout follows
         // the system's.
@@ -220,6 +239,12 @@ public partial class GroupEditorWindow : FluentWindow
         PreviewHeaderText.Foreground = new System.Windows.Media.SolidColorBrush(dark
             ? System.Windows.Media.Colors.White
             : System.Windows.Media.Color.FromRgb(0x1A, 0x1A, 0x1A));
+        PreviewHeader.Background = bottom
+            ? new System.Windows.Media.SolidColorBrush(dark
+                ? System.Windows.Media.Color.FromArgb(0x40, 0x00, 0x00, 0x00)
+                : System.Windows.Media.Color.FromArgb(0x0C, 0x00, 0x00, 0x00))
+            : null;
+        PreviewHeader.BorderBrush = PreviewPanel.BorderBrush;
 
         PreviewHeader.Visibility = header ? Visibility.Visible : Visibility.Collapsed;
         string name = (NameTextBox.Text ?? "").Trim();
@@ -803,6 +828,7 @@ public partial class GroupEditorWindow : FluentWindow
             ShowHeader = HeaderToggle.IsChecked == true,
             HeaderPosition = SelectedHeaderPosition(),
             IconScale = SelectedIconScale(),
+            TextScale = SelectedTextScale(),
             GridIcon = _gridIcon,
             FolderSource = FolderMode ? _folderSource : "",
             ShowInTray = TrayToggle.IsChecked == true

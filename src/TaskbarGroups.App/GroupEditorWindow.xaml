@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         xmlns:local="clr-namespace:TaskbarGroups.App"
+        xmlns:sys="clr-namespace:System;assembly=System.Runtime"
         mc:Ignorable="d"
         Title="{DynamicResource Loc_Editor_TitleNew}"
         Height="700" Width="560"
@@ -16,6 +17,9 @@
         AllowDrop="True" DragOver="Window_DragOver" Drop="Window_Drop">
 
     <ui:FluentWindow.Resources>
+        <!-- The apps' names at the group's text size, as in the flyout (issue #36). -->
+        <sys:Double x:Key="PreviewTileLabelSize">11</sys:Double>
+        <sys:Double x:Key="PreviewLineLabelSize">13</sys:Double>
         <!-- The same three looks the flyout has, so the preview is the real thing
              in miniature rather than a drawing of it. Sizes match PopupWindow.xaml;
              the Viewbox around the preview does the shrinking. -->
@@ -25,7 +29,7 @@
                     <Image Source="{Binding Icon}" Width="44" Height="44"
                            RenderOptions.BitmapScalingMode="HighQuality" />
                     <TextBlock Text="{Binding DisplayName}" Foreground="{Binding Foreground, ElementName=PreviewHeaderText}"
-                               FontSize="11" TextAlignment="Center" Margin="0,6,0,0"
+                               FontSize="{DynamicResource PreviewTileLabelSize}" TextAlignment="Center" Margin="0,6,0,0"
                                TextTrimming="CharacterEllipsis" MaxWidth="68" />
                 </StackPanel>
             </Border>
@@ -42,7 +46,7 @@
                     <Image Source="{Binding Icon}" Width="28" Height="28"
                            RenderOptions.BitmapScalingMode="HighQuality" />
                     <TextBlock Text="{Binding DisplayName}" Foreground="{Binding Foreground, ElementName=PreviewHeaderText}"
-                               FontSize="13" VerticalAlignment="Center" Margin="12,0,8,0"
+                               FontSize="{DynamicResource PreviewLineLabelSize}" VerticalAlignment="Center" Margin="12,0,8,0"
                                TextTrimming="CharacterEllipsis" MaxWidth="220" />
                 </StackPanel>
             </Border>
@@ -53,7 +57,7 @@
                     <Image Source="{Binding Icon}" Width="28" Height="28"
                            RenderOptions.BitmapScalingMode="HighQuality" />
                     <TextBlock Text="{Binding DisplayName}" Foreground="{Binding Foreground, ElementName=PreviewHeaderText}"
-                               FontSize="13" VerticalAlignment="Center" Margin="12,0,0,0"
+                               FontSize="{DynamicResource PreviewLineLabelSize}" VerticalAlignment="Center" Margin="12,0,0,0"
                                TextTrimming="CharacterEllipsis" MaxWidth="140" />
                 </StackPanel>
             </Border>
@@ -287,7 +291,8 @@
                                      HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <Border x:Name="PreviewPanel" CornerRadius="8" Padding="10" BorderThickness="1">
                                     <DockPanel>
-                                        <Grid x:Name="PreviewHeader" DockPanel.Dock="Top" Margin="8,0,0,4">
+                                        <Border x:Name="PreviewHeader" DockPanel.Dock="Top" Margin="8,0,0,4">
+                                        <Grid>
                                             <TextBlock x:Name="PreviewHeaderText" FontSize="14" FontWeight="SemiBold"
                                                        VerticalAlignment="Center" HorizontalAlignment="Left"
                                                        TextTrimming="CharacterEllipsis" MaxWidth="260" Margin="0,0,40,0" />
@@ -296,6 +301,7 @@
                                                        Foreground="{Binding Foreground, ElementName=PreviewHeaderText}"
                                                        HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,9,0" />
                                         </Grid>
+                                        </Border>
                                         <ItemsControl x:Name="PreviewItems" />
                                     </DockPanel>
                                 </Border>
@@ -326,6 +332,14 @@
                             <TextBlock Text="{DynamicResource Loc_Editor_IconSize}" VerticalAlignment="Center"
                                        Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                             <ComboBox x:Name="IconSizeCombo" HorizontalAlignment="Right" MinWidth="150"
+                                      SelectionChanged="PanelOption_Changed" />
+                        </Grid>
+
+                        <!-- Issue #36: the apps' names, bigger without bigger icons. -->
+                        <Grid x:Name="TextSizeRow" Margin="0,0,0,12">
+                            <TextBlock Text="{DynamicResource Loc_Editor_TextSize}" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            <ComboBox x:Name="TextSizeCombo" HorizontalAlignment="Right" MinWidth="150"
                                       SelectionChanged="PanelOption_Changed" />
                         </Grid>
 

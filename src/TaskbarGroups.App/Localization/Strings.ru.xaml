@@ -139,6 +139,10 @@
     <s:String x:Key="Loc_Editor_IconSmall">Мелкие</s:String>
     <s:String x:Key="Loc_Editor_IconNormal">Обычные</s:String>
     <s:String x:Key="Loc_Editor_IconLarge">Крупные</s:String>
+    <s:String x:Key="Loc_Editor_TextSize">Размер текста</s:String>
+    <s:String x:Key="Loc_Editor_TextNormal">Обычный</s:String>
+    <s:String x:Key="Loc_Editor_TextLarge">Крупный</s:String>
+    <s:String x:Key="Loc_Editor_TextLarger">Ещё крупнее</s:String>
     <s:String x:Key="Loc_Editor_HeaderPosition">Положение названия группы</s:String>
     <s:String x:Key="Loc_Editor_HeaderTop">Сверху</s:String>
     <s:String x:Key="Loc_Editor_HeaderBottom">Снизу</s:String>

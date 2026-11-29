@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:sys="clr-namespace:System;assembly=System.Runtime"
         mc:Ignorable="d"
         WindowStyle="None"
         Background="Transparent"
@@ -13,6 +14,11 @@
 
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="Visible" />
+
+        <!-- The apps' names, under a tile and beside a line. Set with each group's
+             text size (issue #36); these are the normal sizes. -->
+        <sys:Double x:Key="TileLabelSize">11</sys:Double>
+        <sys:Double x:Key="LineLabelSize">13</sys:Double>
 
         <!-- A thin bar for a panel taller than the screen, which only a folder with a
              lot in it gets: the stock one is a wide grey channel that belongs to no
@@ -88,7 +94,7 @@
                         <Image Source="{Binding Icon}" Width="44" Height="44"
                                RenderOptions.BitmapScalingMode="HighQuality" />
                         <TextBlock Text="{Binding DisplayName}" Foreground="{DynamicResource FlyoutTextBrush}"
-                                   FontSize="11" TextAlignment="Center" Margin="0,6,0,0"
+                                   FontSize="{DynamicResource TileLabelSize}" TextAlignment="Center" Margin="0,6,0,0"
                                    TextTrimming="CharacterEllipsis" MaxWidth="68" />
                     </StackPanel>
                     <TextBlock Style="{StaticResource Chevron}" HorizontalAlignment="Right"
@@ -126,7 +132,7 @@
                     <Image Source="{Binding Icon}" Width="28" Height="28"
                            RenderOptions.BitmapScalingMode="HighQuality" />
                     <TextBlock Grid.Column="1" Text="{Binding DisplayName}" Foreground="{DynamicResource FlyoutTextBrush}"
-                               FontSize="13" VerticalAlignment="Center" Margin="12,0,8,0"
+                               FontSize="{DynamicResource LineLabelSize}" VerticalAlignment="Center" Margin="12,0,8,0"
                                TextTrimming="CharacterEllipsis" MaxWidth="220" />
                     <TextBlock Grid.Column="2" Style="{StaticResource Chevron}" Margin="0,0,4,0" />
                 </Grid>
@@ -147,7 +153,7 @@
                     <Image Source="{Binding Icon}" Width="28" Height="28"
                            RenderOptions.BitmapScalingMode="HighQuality" />
                     <TextBlock Grid.Column="1" Text="{Binding DisplayName}" Foreground="{DynamicResource FlyoutTextBrush}"
-                               FontSize="13" VerticalAlignment="Center" Margin="12,0,0,0"
+                               FontSize="{DynamicResource LineLabelSize}" VerticalAlignment="Center" Margin="12,0,0,0"
                                TextTrimming="CharacterEllipsis" MaxWidth="140" />
                     <TextBlock Grid.Column="2" Style="{StaticResource Chevron}" Margin="4,0,2,0" />
                 </Grid>
@@ -200,8 +206,11 @@
             Background="#F0202020" BorderBrush="{DynamicResource FlyoutBorderBrush}" BorderThickness="1">
         <!-- Named so a peeking panel can fade its apps in; the glass behind them cannot fade. -->
         <DockPanel x:Name="ContentHost">
-            <!-- The group's name, with a pencil that opens its editor straight away. -->
-            <Grid x:Name="HeaderBar" DockPanel.Dock="Top" Margin="8,0,0,4" Visibility="Collapsed">
+            <!-- The group's name, with a pencil that opens its editor straight away. At
+                 the bottom it is a strip across the panel, as in the Start menu and the
+                 quick settings (issue #36). -->
+            <Border x:Name="HeaderBar" DockPanel.Dock="Top" Margin="8,0,0,4" Visibility="Collapsed">
+            <Grid>
                 <TextBlock x:Name="HeaderText" Foreground="{DynamicResource FlyoutTextBrush}"
                            FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis" MaxWidth="260" HorizontalAlignment="Left"
@@ -219,6 +228,7 @@
                     </Button>
                 </StackPanel>
             </Grid>
+            </Border>
             <!-- What a folder group says when there is nothing to list. -->
             <TextBlock x:Name="EmptyText" DockPanel.Dock="Top" Visibility="Collapsed"
                        Foreground="{DynamicResource FlyoutTextBrush}" Opacity="0.75" FontSize="13"

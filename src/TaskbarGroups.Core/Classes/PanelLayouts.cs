@@ -31,6 +31,19 @@ namespace TaskbarGroups.Core
         /// <summary>The size a group has unless the user picks another.</summary>
         public const int NormalIconScale = 100;
 
+        /// <summary>
+        /// Sizes offered for the apps' names (issue #36), as a percentage of the normal
+        /// one: 11 px under a tile and 13 px beside a line at normal size.
+        /// </summary>
+        public static readonly int[] TextScales = { 100, 120, 140 };
+
+        /// <summary>The names' size unless the user picks another.</summary>
+        public const int NormalTextScale = 100;
+
+        /// <summary>The names' sizes at normal size, as in the flyout's XAML.</summary>
+        public const double TileLabelSize = 11;
+        public const double LineLabelSize = 13;
+
         // Width of one cell in each template, margins included. They have to match
         // the sizes in the flyout's XAML, or columns wrap a cell too early or late.
         private const double LabelledCell = 84;
@@ -102,6 +115,10 @@ namespace TaskbarGroups.Core
         /// <summary>A stored icon scale, snapped to one of the offered sizes.</summary>
         public static double Scale(int iconScale)
             => Array.IndexOf(IconScales, iconScale) >= 0 ? iconScale / 100.0 : 1.0;
+
+        /// <summary>A stored text scale, snapped to one of the offered sizes.</summary>
+        public static double TextScale(int textScale)
+            => Array.IndexOf(TextScales, textScale) >= 0 ? textScale / 100.0 : 1.0;
 
         private static bool Is(string value, string expected)
             => string.Equals(value, expected, StringComparison.OrdinalIgnoreCase);

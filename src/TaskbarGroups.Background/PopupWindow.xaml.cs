@@ -213,6 +213,10 @@ public partial class PopupWindow : Window
             ? Color.FromArgb(0x11, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x22, 0x00, 0x00, 0x00));
         Resources["FlyoutLineBrush"] = Frozen(_isDark
             ? Color.FromArgb(0x55, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x40, 0x00, 0x00, 0x00));
+        // The strip at the bottom that holds the group's name: a shade darker than the
+        // panel, as the Start menu's is.
+        Resources["FlyoutFooterBrush"] = Frozen(_isDark
+            ? Color.FromArgb(0x40, 0x00, 0x00, 0x00) : Color.FromArgb(0x0C, 0x00, 0x00, 0x00));
     }
 
     private static SolidColorBrush Frozen(Color c)
@@ -250,10 +254,32 @@ public partial class PopupWindow : Window
         double scale = PanelLayouts.Scale(_category.IconScale);
         ItemsHost.LayoutTransform = scale == 1.0 ? Transform.Identity : new ScaleTransform(scale, scale);
 
+        // The apps' names at the group's own text size (issue #36).
+        double text = PanelLayouts.TextScale(_category.TextScale);
+        Resources["TileLabelSize"] = PanelLayouts.TileLabelSize * text;
+        Resources["LineLabelSize"] = PanelLayouts.LineLabelSize * text;
+
         bool bottom = PanelLayouts.IsBottom(_category.HeaderPosition);
         System.Windows.Controls.DockPanel.SetDock(HeaderBar,
             bottom ? System.Windows.Controls.Dock.Bottom : System.Windows.Controls.Dock.Top);
-        HeaderBar.Margin = bottom ? new Thickness(8, 4, 0, 0) : new Thickness(8, 0, 0, 4);
+        // At the bottom, a strip from edge to edge (the panel's padding undone) in a
+        // shade of its own, as in the Start menu and the quick settings (issue #36);
+        // at the top, the name sits over the apps as it always has.
+        HeaderBar.Margin = bottom ? new Thickness(-10, 8, -10, -10) : new Thickness(8, 0, 0, 4);
+        HeaderBar.Padding = bottom ? new Thickness(18, 8, 10, 8) : new Thickness(0);
+        double corner = bottom && WindowsVersion.IsWindows11 ? 7 : 0;
+        HeaderBar.CornerRadius = new CornerRadius(0, 0, corner, corner);
+        HeaderBar.BorderThickness = bottom ? new Thickness(0, 1, 0, 0) : new Thickness(0);
+        if (bottom)
+        {
+            HeaderBar.SetResourceReference(System.Windows.Controls.Border.BackgroundProperty, "FlyoutFooterBrush");
+            HeaderBar.SetResourceReference(System.Windows.Controls.Border.BorderBrushProperty, "FlyoutBorderBrush");
+        }
+        else
+        {
+            HeaderBar.ClearValue(System.Windows.Controls.Border.BackgroundProperty);
+            HeaderBar.ClearValue(System.Windows.Controls.Border.BorderBrushProperty);
+        }
         HeaderBar.Visibility = _category.ShowHeader ? Visibility.Visible : Visibility.Collapsed;
         HeaderText.Text = _category.Name;
         EditButton.ToolTip = UiPreferences.Say("Edit group", "Editar grupo", "Изменить группу", "编辑分组");

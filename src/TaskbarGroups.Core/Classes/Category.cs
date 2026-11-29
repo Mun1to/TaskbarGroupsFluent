@@ -62,6 +62,12 @@ namespace TaskbarGroups.Core
         public int IconScale = 100;
 
         /// <summary>
+        /// Size of the apps' names in the flyout, as a percentage of the normal size
+        /// (issue #36). On top of <see cref="IconScale"/>, which scales names and icons together.
+        /// </summary>
+        public int TextScale = 100;
+
+        /// <summary>
         /// The taskbar icon is built from the first apps in the group rather than
         /// picked by the user, so it has to be rebuilt whenever those apps change.
         /// </summary>
@@ -108,7 +114,8 @@ namespace TaskbarGroups.Core
             ShowLabels = look.ShowLabels,
             ShowHeader = look.ShowHeader,
             HeaderPosition = look.HeaderPosition,
-            IconScale = look.IconScale
+            IconScale = look.IconScale,
+            TextScale = look.TextScale
         };
 
         Regex specialCharRegex = new Regex("[*'\",_&#^@]");
@@ -161,6 +168,7 @@ namespace TaskbarGroups.Core
                 this.ShowHeader = category.ShowHeader;
                 this.HeaderPosition = category.HeaderPosition;
                 this.IconScale = category.IconScale;
+                this.TextScale = category.TextScale;
                 this.GridIcon = category.GridIcon;
                 this.FolderSource = category.FolderSource ?? "";
                 this.ShowInTray = category.ShowInTray;

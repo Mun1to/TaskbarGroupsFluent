@@ -139,6 +139,10 @@
     <s:String x:Key="Loc_Editor_IconSmall">Small</s:String>
     <s:String x:Key="Loc_Editor_IconNormal">Normal</s:String>
     <s:String x:Key="Loc_Editor_IconLarge">Large</s:String>
+    <s:String x:Key="Loc_Editor_TextSize">Text size</s:String>
+    <s:String x:Key="Loc_Editor_TextNormal">Normal</s:String>
+    <s:String x:Key="Loc_Editor_TextLarge">Large</s:String>
+    <s:String x:Key="Loc_Editor_TextLarger">Larger</s:String>
     <s:String x:Key="Loc_Editor_HeaderPosition">Group name position</s:String>
     <s:String x:Key="Loc_Editor_HeaderTop">Top</s:String>
     <s:String x:Key="Loc_Editor_HeaderBottom">Bottom</s:String>
