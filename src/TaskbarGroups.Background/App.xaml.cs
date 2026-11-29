@@ -120,7 +120,7 @@ public partial class App : Application
         // dismisses the one already on screen.
         CloseOtherFlyouts();
 
-        var w = new PopupWindow(category, anchor, Program.ClickOrigin);
+        var w = new PopupWindow(category, anchor, Program.ClickOrigin, Program.ClickFromTray);
 
         // The watcher starts us before the dwell is up so that loading and waiting
         // happen at the same time; whatever is left of the wait is seen out here.
@@ -333,9 +333,9 @@ public partial class App : Application
             return;
         }
 
-        if (FlyoutChannel.TryParseClick(message, out string clicked, out var origin))
+        if (FlyoutChannel.TryParseClick(message, out string clicked, out var origin, out bool fromTray))
         {
-            ShowGroup(window, clicked, null, origin);
+            ShowGroup(window, clicked, null, origin, fromTray);
             return;
         }
 
@@ -346,14 +346,14 @@ public partial class App : Application
         ShowGroup(window, group, new HoverAnchor(left, top, right, bottom));
     }
 
-    private static void ShowGroup(PopupWindow window, string group, HoverAnchor? anchor, System.Drawing.Point? origin = null)
+    private static void ShowGroup(PopupWindow window, string group, HoverAnchor? anchor, System.Drawing.Point? origin = null, bool fromTray = false)
     {
         string dir = Path.Combine(Paths.ConfigPath, group);
         if (!File.Exists(Path.Combine(dir, "ObjectData.xml"))) return;
 
         try
         {
-            window.ShowFor(new Category(dir), anchor, origin);
+            window.ShowFor(new Category(dir), anchor, origin, fromTray);
         }
         catch
         {

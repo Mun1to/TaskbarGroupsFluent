@@ -222,6 +222,9 @@ internal sealed class TrayGroups : IDisposable
             };
             psi.ArgumentList.Add(name);
             foreach (string s in switches) psi.ArgumentList.Add(s);
+            // Opens the panel by this icon even when the group is pinned on the
+            // taskbar too (issue #36).
+            psi.Environment[ClickSource.TrayVariable] = ClickSource.TrayValue;
 
             using var p = Process.Start(psi);
             if (p is not null) Native.AllowSetForegroundWindow(p.Id);

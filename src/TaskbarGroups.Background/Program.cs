@@ -49,6 +49,12 @@ internal static class Program
 
     internal static System.Drawing.Point? ClickOrigin { get; private set; }
 
+    /// <summary>
+    /// True when the group's icon by the clock started this process: the panel then
+    /// opens where it was clicked, not over the group's pinned button (issue #36).
+    /// </summary>
+    internal static bool ClickFromTray { get; private set; }
+
     [STAThread]
     private static void Main(string[] args)
     {
@@ -59,6 +65,11 @@ internal static class Program
         // it again: pressing the button already closed it (issue #17).
         bool click = IsPlainClick(args);
         if (click) ClickOrigin = Helpers.TaskbarHelper.CaptureClick();
+
+        // Read once and cleared, so the apps this process opens from the panel do
+        // not inherit it.
+        ClickFromTray = ClickSource.IsTray(Environment.GetEnvironmentVariable(ClickSource.TrayVariable));
+        if (ClickFromTray) Environment.SetEnvironmentVariable(ClickSource.TrayVariable, null);
         if (click && ClickToggle.JustClosed(string.Join(" ", args))) return;
 
         // What Windows took to get us here, before any of our own work.
@@ -108,7 +119,7 @@ internal static class Program
         // The pinned shortcut passes the name unquoted, so a name with spaces
         // arrives split across several args.
         ColdWhy = "no-answer";
-        if (!FlyoutChannel.Click(string.Join(" ", args), ClickOrigin, ReachMs)) return false;
+        if (!FlyoutChannel.Click(string.Join(" ", args), ClickOrigin, ClickFromTray, ReachMs)) return false;
 
         // Already showing a group (opened by hover): it takes the new one in place,
         // and there is nothing to wait for.

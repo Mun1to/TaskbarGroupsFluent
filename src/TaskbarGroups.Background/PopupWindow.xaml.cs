@@ -25,11 +25,16 @@ public partial class PopupWindow : Window
     private System.Drawing.Point? _clickPosition;
     private System.Threading.Tasks.Task<System.Drawing.Point>? _buttonLookup;
 
-    private void BeginClickPosition(string group, System.Drawing.Point? origin, bool coldStart)
+    private void BeginClickPosition(string group, System.Drawing.Point? origin, bool coldStart, bool fromTray)
     {
         _clickPosition = origin;
         _buttonLookup = null;
         if (origin is not { } point) return;
+
+        // A click on the group's icon by the clock opens right there. The same group
+        // can be pinned on the taskbar too, and following it to its button put the
+        // panel over the pinned one instead (issue #36).
+        if (fromTray) return;
 
         // A warm click that stayed on a button read in the last two seconds opens
         // immediately at the button's centre without waiting on UI Automation. Sliding away along the
@@ -102,12 +107,12 @@ public partial class PopupWindow : Window
     /// <summary>True while a warm flyout is waiting off screen rather than showing a group.</summary>
     public bool IsParked => Left <= OffScreen / 2;
 
-    public PopupWindow(Category category, HoverAnchor? anchor = null, System.Drawing.Point? origin = null)
+    public PopupWindow(Category category, HoverAnchor? anchor = null, System.Drawing.Point? origin = null, bool fromTray = false)
     {
         InitializeComponent();
         _category = category;
         _anchor = anchor?.InOwnPixels();
-        BeginClickPosition(category.Name, origin, coldStart: true);
+        BeginClickPosition(category.Name, origin, coldStart: true, fromTray);
 
         // Opened by hover, so it must appear without taking the keyboard. Not
         // calling Activate() is not enough: Show() activates by default, and it was
@@ -775,7 +780,7 @@ public partial class PopupWindow : Window
     /// at about fifty milliseconds, against roughly nine hundred to start a fresh
     /// process.
     /// </summary>
-    public void ShowFor(Category category, HoverAnchor? anchor, System.Drawing.Point? origin = null)
+    public void ShowFor(Category category, HoverAnchor? anchor, System.Drawing.Point? origin = null, bool fromTray = false)
     {
         // A slide still running from the last showing must not carry on moving the
         // panel, nor finish by putting it away.
@@ -784,7 +789,7 @@ public partial class PopupWindow : Window
 
         _category = category;
         _anchor = anchor?.InOwnPixels();
-        BeginClickPosition(category.Name, origin, coldStart: false);
+        BeginClickPosition(category.Name, origin, coldStart: false, fromTray);
         _closing = false;
         _hadFocus = false;
         _mouseWentUp = false;

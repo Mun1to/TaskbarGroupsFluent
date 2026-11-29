@@ -57,9 +57,29 @@ namespace TaskbarGroups.Core
             => Send($"click\t{group}", timeoutMs);
 
         public static bool Click(string group, System.Drawing.Point? origin, int timeoutMs)
-            => origin is { } point
-                ? Send(FormattableString.Invariant($"click\t{group}\t{point.X}\t{point.Y}"), timeoutMs)
-                : Click(group, timeoutMs);
+            => Click(group, origin, fromTray: false, timeoutMs);
+
+        /// <summary>
+        /// The same, saying whether the click was on the group's icon by the clock,
+        /// which opens the panel right there instead of over the group's pinned
+        /// button (issue #36).
+        /// </summary>
+        public static bool Click(string group, System.Drawing.Point? origin, bool fromTray, int timeoutMs)
+            => Send(ClickMessage(group, origin, fromTray), timeoutMs);
+
+        /// <summary>
+        /// "click", the group and, when known, where it was clicked, in real pixels.
+        /// A click by the clock adds "tray" at the end; one on the taskbar reads as it
+        /// always did. Without a point there is nothing to follow, so nothing is added.
+        /// </summary>
+        public static string ClickMessage(string group, System.Drawing.Point? origin, bool fromTray)
+        {
+            if (origin is not { } point) return $"click\t{group}";
+            string message = FormattableString.Invariant($"click\t{group}\t{point.X}\t{point.Y}");
+            return fromTray ? message + "\t" + TrayMark : message;
+        }
+
+        private const string TrayMark = "tray";
 
         /// <summary>
         /// True if a warm flyout has finished loading and is listening. This is what
@@ -172,12 +192,25 @@ namespace TaskbarGroups.Core
             => TryParseClick(message, out group, out _);
 
         public static bool TryParseClick(string message, out string group, out System.Drawing.Point? origin)
+            => TryParseClick(message, out group, out origin, out _);
+
+        /// <summary>
+        /// Reads a "click" message, and whether it came from the group's icon by the
+        /// clock (see <see cref="ClickMessage"/>).
+        /// </summary>
+        public static bool TryParseClick(string message, out string group, out System.Drawing.Point? origin, out bool fromTray)
         {
             group = string.Empty;
             origin = null;
+            fromTray = false;
             string[] parts = message.Split('\t');
-            if (parts.Length is not (2 or 4) || parts[0] != "click" || parts[1].Length == 0) return false;
-            if (parts.Length == 4)
+            if (parts.Length is not (2 or 4 or 5) || parts[0] != "click" || parts[1].Length == 0) return false;
+            if (parts.Length == 5)
+            {
+                if (parts[4] != TrayMark) return false;
+                fromTray = true;
+            }
+            if (parts.Length >= 4)
             {
                 if (!int.TryParse(parts[2], System.Globalization.CultureInfo.InvariantCulture, out int x)
                     || !int.TryParse(parts[3], System.Globalization.CultureInfo.InvariantCulture, out int y)) return false;

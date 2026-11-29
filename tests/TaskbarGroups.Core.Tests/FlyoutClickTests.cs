@@ -20,9 +20,48 @@ public class FlyoutClickTests
         Assert.Null(point);
     }
 
+    // Issue #36: a group by the clock that is also pinned on the taskbar opened over
+    // its pinned button. The click by the clock now says where it came from, and the
+    // flyout must still take it.
+    [Fact]
+    public void ClickByTheClockStillOpensItsPanel()
+    {
+        Assert.True(FlyoutChannel.TryParseClick("click	Work apps	1850	1060	tray", out var group, out var point));
+        Assert.Equal("Work apps", group);
+        Assert.Equal(new Point(1850, 1060), point);
+    }
+
+    [Fact]
+    public void ClickByTheClockSaysSoAllTheWayToTheFlyout()
+    {
+        string message = FlyoutChannel.ClickMessage("Work apps", new Point(1850, 1060), fromTray: true);
+        Assert.True(FlyoutChannel.TryParseClick(message, out var group, out var point, out bool fromTray));
+        Assert.Equal("Work apps", group);
+        Assert.Equal(new Point(1850, 1060), point);
+        Assert.True(fromTray);
+    }
+
+    [Fact]
+    public void ClickOnThePinnedButtonStillFollowsIt()
+    {
+        string message = FlyoutChannel.ClickMessage("Work apps", new Point(-1300, 996), fromTray: false);
+        Assert.Equal("click\tWork apps\t-1300\t996", message);
+        Assert.True(FlyoutChannel.TryParseClick(message, out _, out _, out bool fromTray));
+        Assert.False(fromTray);
+    }
+
+    [Theory]
+    [InlineData("1", true)]
+    [InlineData(null, false)]
+    [InlineData("", false)]
+    [InlineData("0", false)]
+    public void OnlyTheIconByTheClockMarksItsStart(string value, bool tray)
+        => Assert.Equal(tray, ClickSource.IsTray(value));
+
     [Theory]
     [InlineData("click\tWork\t125")]
     [InlineData("click\tWork\t125\tbad")]
+    [InlineData("click\tWork\t125\t996\tother")]
     [InlineData("click\t\t125\t996")]
     [InlineData("show\tWork\t125\t996")]
     public void InvalidClickDoesNotOpenAPanel(string message)
