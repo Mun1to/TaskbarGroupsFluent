@@ -1,8 +1,8 @@
 using System;
-using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 
 namespace TaskbarGroups.Core
 {
@@ -23,12 +23,17 @@ namespace TaskbarGroups.Core
         public static string FilePath
             => Path.Combine(Path.GetTempPath(), "TaskbarGroupsFluent-open-times.txt");
 
-        /// <summary>Milliseconds from Windows creating this process to now.</summary>
-        public static double SinceProcessStart()
-        {
-            try { return (DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds; }
-            catch { return -1; }
-        }
+        /// <summary>
+        /// When Windows created this process, in universal time. Asked for directly:
+        /// the launcher runs on every click, and .NET's own Process class would be
+        /// most of what it loads.
+        /// </summary>
+        public static DateTime ProcessStart()
+            => GetProcessTimes(new IntPtr(-1), out long created, out _, out _, out _)
+                ? DateTime.FromFileTimeUtc(created) : DateTime.UtcNow;
+
+        [DllImport("kernel32.dll")]
+        private static extern bool GetProcessTimes(IntPtr process, out long created, out long exited, out long kernel, out long user);
 
         /// <summary>
         /// Notes one click: how it was served ("warm" by the panel kept loaded, or

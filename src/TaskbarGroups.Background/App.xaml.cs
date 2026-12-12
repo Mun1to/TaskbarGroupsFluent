@@ -120,7 +120,7 @@ public partial class App : Application
         // dismisses the one already on screen.
         CloseOtherFlyouts();
 
-        var w = new PopupWindow(category, anchor, Program.ClickOrigin, Program.ClickFromTray);
+        var w = new PopupWindow(category, anchor, Program.Click?.Origin, Program.Click?.FromTray ?? false);
 
         // The watcher starts us before the dwell is up so that loading and waiting
         // happen at the same time; whatever is left of the wait is seen out here.
@@ -149,9 +149,9 @@ public partial class App : Application
         // Issue #17: how long this click took, noted once the panel is painted.
         // Issue #20: and why no loaded panel took it, with whether the program
         // that keeps one loaded was running.
-        if (anchor is null && Program.StartMs >= 0)
-            w.ContentRendered += (_, _) => OpenTimes.Note("cold", Program.StartMs, SinceStart(),
-                $"why={Program.ColdWhy} watcher={(HoverService.IsRunning() ? "on" : "off")}");
+        if (anchor is null && Program.Click is { } click)
+            w.ContentRendered += (_, _) => OpenTimes.Note("cold", click.StartMs, click.Age,
+                $"why={click.Why} watcher={(HoverService.IsRunning() ? "on" : "off")}");
 
         // A click from cold pays for loading everything, and the next one should
         // not. Looked at once the panel is up, so the check is never part of the wait.
@@ -396,7 +396,10 @@ public partial class App : Application
         int self = Environment.ProcessId;
         int warm = WarmProcessId();
 
-        foreach (var p in System.Diagnostics.Process.GetProcessesByName("TaskbarGroups.Background"))
+        // By whatever name this one runs under: "Panel" where it is installed, next to
+        // the launcher, which must be left alone to finish passing its click on.
+        string name = Path.GetFileNameWithoutExtension(Environment.ProcessPath) ?? "TaskbarGroups.Panel";
+        foreach (var p in System.Diagnostics.Process.GetProcessesByName(name))
         {
             using (p)
             {
@@ -429,7 +432,7 @@ public partial class App : Application
     {
         try
         {
-            IntPtr hwnd = FindWindow(null, PopupWindow.WarmWindowTitle);
+            IntPtr hwnd = FindWindow(null, PanelClick.WarmWindowTitle);
             if (hwnd == IntPtr.Zero) return 0;
             GetWindowThreadProcessId(hwnd, out int pid);
             return pid;

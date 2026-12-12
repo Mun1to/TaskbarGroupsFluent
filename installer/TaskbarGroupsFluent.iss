@@ -117,6 +117,9 @@ var
 begin
   Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM TaskbarGroups.Hover.exe',
        '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM TaskbarGroups.Panel.exe',
+       '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  // What the panel was called up to 1.10.12, and the launcher since.
   Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM TaskbarGroups.Background.exe',
        '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;

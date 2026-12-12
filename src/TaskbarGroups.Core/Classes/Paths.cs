@@ -38,7 +38,8 @@ namespace TaskbarGroups.Core
                 System.Text.RegularExpressions.Regex.Replace(groupName, @"(_)+", " ") + ".lnk");
 
         /// <summary>
-        /// Path to the background flyout executable. The installer deploys it under
+        /// Path to what opens a group's panel, and what pinned groups point at: the
+        /// launcher, or the panel's own program in a build without it. The installer deploys it under
         /// a "Background" subfolder; the Store package keeps all three programs in
         /// one folder, because each carries its own copy of .NET and side by side
         /// they share it instead of doubling the download.
@@ -51,6 +52,22 @@ namespace TaskbarGroups.Core
             string beside = Path.Combine(exeFolder, "TaskbarGroups.Background.exe");
             return !File.Exists(inSubfolder) && File.Exists(beside) ? beside : inSubfolder;
         }
+
+        /// <summary>
+        /// Path to the panel's own program, for what is not a click: the watcher, which
+        /// keeps one loaded and has to hold on to the process that is the panel. It kept
+        /// its old name until the launcher took it, so that groups already pinned start
+        /// the launcher without being pinned again (issue #37).
+        /// </summary>
+        public static string PanelProgram = PanelProgramBeside(BackgroundApplication);
+
+        public static string PanelProgramBeside(string launcher)
+        {
+            string own = Path.Combine(Path.GetDirectoryName(launcher) ?? string.Empty, PanelProgramName);
+            return File.Exists(own) ? own : launcher;
+        }
+
+        public const string PanelProgramName = "TaskbarGroups.Panel.exe";
 
         /// <summary>
         /// Path to the resident hover watcher, deployed alongside the main app.

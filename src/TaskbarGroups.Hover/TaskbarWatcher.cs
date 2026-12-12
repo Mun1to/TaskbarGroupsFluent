@@ -507,7 +507,7 @@ internal sealed class TaskbarWatcher : IDisposable
             // Without the "app starting" cursor: the panel showing up is the answer
             // to resting on the icon, and one the cursor moved away from in time
             // never shows at all, so there is nothing to flash it for.
-            using var _ = QuietStart.Start(Paths.BackgroundApplication, new[]
+            using var _ = QuietStart.Start(Paths.PanelProgram, new[]
             {
                 $"--hover={button.Rect.Left},{button.Rect.Top},{button.Rect.Right},{button.Rect.Bottom}",
                 // What is left of the dwell once the head start is subtracted. The flyout

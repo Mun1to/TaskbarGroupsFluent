@@ -4,12 +4,13 @@ Builds the two installers a release carries, TaskbarGroupsFluent-Setup.exe and
 TaskbarGroupsFluent-Setup-Offline.exe, the same way on a PC and on GitHub Actions.
 
 .DESCRIPTION
-Publishes the app, the hover watcher and the flyout (framework-dependent, win-x64),
-then runs Inno Setup twice: once for the setup that downloads the .NET Desktop
+Publishes the app, the hover watcher and the flyout (framework-dependent, win-x64)
+and the launcher (native code), then runs Inno Setup twice: once for the setup that downloads the .NET Desktop
 Runtime when it is missing, and once with that runtime inside. The version is the
 one in TaskbarGroups.App.csproj.
 
-Needs the .NET 10 SDK and Inno Setup 6.
+Needs the .NET 10 SDK, Inno Setup 6 and the Visual C++ build tools, which link the
+launcher.
 
 .EXAMPLE
 ./installer/build.ps1 -OutDir dist/release
@@ -69,6 +70,7 @@ try {
     Publish 'App' $work
     Publish 'Hover' $work
     Publish 'Background' (Join-Path $work 'Background')
+    & (Join-Path $PSScriptRoot 'launcher.ps1') -Panel (Join-Path $work 'Background')
 
     Setup @()
 

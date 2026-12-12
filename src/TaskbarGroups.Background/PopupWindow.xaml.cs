@@ -93,10 +93,7 @@ public partial class PopupWindow : Window
     /// the slow parts, laying out and painting for the first time, are already paid
     /// for by the time the user rests on an icon.
     /// </summary>
-    public const double OffScreen = -32000;
-
-    /// <summary>Marks the warm flyout's window so other processes can spot it.</summary>
-    public const string WarmWindowTitle = "TaskbarGroupsFluent.WarmFlyout";
+    public const double OffScreen = PanelClick.OffScreen;
 
     /// <summary>
     /// True while this window is being kept warm for reuse. Dismissing it then
@@ -741,7 +738,7 @@ public partial class PopupWindow : Window
         // A title nobody sees, so the process can be recognised from outside without
         // reading command lines: a flyout started by a click must not kill the warm
         // one on its way in.
-        Title = WarmWindowTitle;
+        Title = PanelClick.WarmWindowTitle;
         ShowActivated = false;
         Left = OffScreen;
         Top = OffScreen;
@@ -756,7 +753,7 @@ public partial class PopupWindow : Window
     public void KeepForReuse()
     {
         Reusable = true;
-        Title = WarmWindowTitle;
+        Title = PanelClick.WarmWindowTitle;
     }
 
     /// <summary>Parks a warm flyout off screen without unloading it.</summary>

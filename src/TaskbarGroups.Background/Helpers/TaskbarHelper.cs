@@ -254,41 +254,6 @@ public static class TaskbarHelper
         => p.X >= r.Left - margin && p.X < r.Right + margin
         && p.Y >= r.Top - margin && p.Y < r.Bottom + margin;
 
-    [StructLayout(LayoutKind.Sequential)]
-    private struct STARTUPINFO
-    {
-        public uint Size;
-        public IntPtr Reserved, Desktop, Title;
-        public uint X, Y, Width, Height, Columns, Rows, Fill, Flags;
-        public ushort Show, ReservedSize;
-        public IntPtr ReservedData, StdInput, StdOutput, StdError;
-    }
-
-    [DllImport("kernel32.dll", EntryPoint = "GetStartupInfoW")]
-    private static extern void GetStartupInfo(out STARTUPINFO startup);
-
-    // Explorer may supply the launch monitor in STARTUPINFO.hStdOutput. Keep a
-    // physical point on that screen even if the pointer has already crossed away.
-    internal static System.Drawing.Point CaptureClick()
-    {
-        IntPtr previous = SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-        try
-        {
-            GetCursorPos(out POINT point);
-            GetStartupInfo(out var startup);
-            var monitor = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
-            // Only without STARTF_USESTDHANDLES (0x100) is hStdOutput the monitor.
-            if ((startup.Flags & 0x100) == 0 && startup.StdOutput != IntPtr.Zero
-                && GetMonitorInfo(startup.StdOutput, ref monitor))
-            {
-                point.X = Math.Clamp(point.X, monitor.rcMonitor.Left, monitor.rcMonitor.Right - 1);
-                point.Y = Math.Clamp(point.Y, monitor.rcMonitor.Top, monitor.rcMonitor.Bottom - 1);
-            }
-            return new System.Drawing.Point(point.X, point.Y);
-        }
-        finally { SetThreadDpiAwarenessContext(previous); }
-    }
-
     // Read the actual button by group identity, independent of the pointer. A
     // shell without accessible buttons still gets the position saved at launch.
     private static int _readingClick;

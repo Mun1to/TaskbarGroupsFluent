@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- What a pinned group starts in an installed copy: native code, compiled ahead of
+       time, so a click does not wait for .NET to load just to pass its group on to the
+       panel that is already loaded (issue #37).
+
+       It takes the name the panel's program used to have, which is the one every pinned
+       group points at, and installer/build.ps1 puts it there when it makes a release.
+       Publishing it needs the Visual C++ build tools; building it does not, and a build
+       without it works the same, only slower to answer a click. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>TaskbarGroups.Background</AssemblyName>
+    <PackageId>TaskbarGroups.Launcher</PackageId>
+    <RootNamespace>TaskbarGroups.Launcher</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>..\assets\Icon.ico</ApplicationIcon>
+    <AssemblyTitle>Taskbar Groups Launcher</AssemblyTitle>
+    <Product>Taskbar Groups Fluent</Product>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PublishAot>true</PublishAot>
+    <OptimizationPreference>Size</OptimizationPreference>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <StackTraceSupport>false</StackTraceSupport>
+    <EventSourceSupport>false</EventSourceSupport>
+  </PropertyGroup>
+
+  <!-- The compiler that comes with the SDK can be a few fixes behind, and what it links
+       into the program stays in it: a later .NET on the user's PC does not mend it. So
+       no less than 10.0.16, whatever the SDK. -->
+  <Target Name="UsePatchedNativeCompiler" BeforeTargets="ProcessFrameworkReferences">
+    <ItemGroup>
+      <KnownILCompilerPack Condition="'%(TargetFramework)' == 'net10.0' and $([MSBuild]::VersionLessThan('%(ILCompilerPackVersion)', '10.0.16'))">
+        <ILCompilerPackVersion>10.0.16</ILCompilerPackVersion>
+      </KnownILCompilerPack>
+    </ItemGroup>
+  </Target>
+
+  <!-- The same files the panel's own program uses, and nothing else of Core. -->
+  <ItemGroup>
+    <Compile Include="..\TaskbarGroups.Core\Classes\PanelClick.cs" Link="Core\PanelClick.cs" />
+    <Compile Include="..\TaskbarGroups.Core\Classes\ClickSource.cs" Link="Core\ClickSource.cs" />
+    <Compile Include="..\TaskbarGroups.Core\Classes\ClickToggle.cs" Link="Core\ClickToggle.cs" />
+    <Compile Include="..\TaskbarGroups.Core\Classes\FlyoutChannel.cs" Link="Core\FlyoutChannel.cs" />
+    <Compile Include="..\TaskbarGroups.Core\Classes\HandOffWait.cs" Link="Core\HandOffWait.cs" />
+    <Compile Include="..\TaskbarGroups.Core\Classes\OpenTimes.cs" Link="Core\OpenTimes.cs" />
+    <Compile Include="..\TaskbarGroups.Core\Classes\CommandLine.cs" Link="Core\CommandLine.cs" />
+  </ItemGroup>
+
+</Project>

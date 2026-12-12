@@ -114,7 +114,9 @@ dotnet publish src/TaskbarGroups.Hover -c Release -r win-x64 --self-contained fa
 dotnet publish src/TaskbarGroups.Background -c Release -r win-x64 --self-contained false -o dist/TaskbarGroupsFluent/Background
 ```
 
-The installer is built with [Inno Setup](https://jrsoftware.org/isinfo.php) from [`installer/TaskbarGroupsFluent.iss`](installer/TaskbarGroupsFluent.iss). `TaskbarGroups.Core` holds the logic, `TaskbarGroups.App` the main window and editor, `TaskbarGroups.Background` the panel, and `TaskbarGroups.Hover` the optional program by the clock, for open on hover, groups by the clock and instant opening.
+[`installer/build.ps1`](installer/build.ps1) does that and adds the launcher, which needs the Visual C++ build tools. Without it the app works the same, only slower to answer a click after a while.
+
+The installer is built with [Inno Setup](https://jrsoftware.org/isinfo.php) from [`installer/TaskbarGroupsFluent.iss`](installer/TaskbarGroupsFluent.iss). `TaskbarGroups.Core` holds the logic, `TaskbarGroups.App` the main window and editor, `TaskbarGroups.Background` the panel, `TaskbarGroups.Launcher` the small native program a pinned group starts, and `TaskbarGroups.Hover` the optional program by the clock, for open on hover, groups by the clock and instant opening.
 
 </details>
 

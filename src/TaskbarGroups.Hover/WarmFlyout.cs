@@ -76,7 +76,7 @@ internal sealed class WarmFlyout : IDisposable
         _startedAt = DateTime.UtcNow;
         try
         {
-            _process = QuietStart.Start(Paths.BackgroundApplication,
+            _process = QuietStart.Start(Paths.PanelProgram,
                 keep ? new[] { "--warm", "--keep" } : new[] { "--warm" });
         }
         catch

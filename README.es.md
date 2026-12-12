@@ -110,7 +110,9 @@ dotnet publish src/TaskbarGroups.Hover -c Release -r win-x64 --self-contained fa
 dotnet publish src/TaskbarGroups.Background -c Release -r win-x64 --self-contained false -o dist/TaskbarGroupsFluent/Background
 ```
 
-El instalador se genera con [Inno Setup](https://jrsoftware.org/isinfo.php) a partir de [`installer/TaskbarGroupsFluent.iss`](installer/TaskbarGroupsFluent.iss). `TaskbarGroups.Core` lleva la lógica, `TaskbarGroups.App` la ventana principal y el editor, `TaskbarGroups.Background` el panel, y `TaskbarGroups.Hover` el programa opcional junto al reloj, para abrir al pasar el cursor, los grupos junto al reloj y abrir al instante.
+[`installer/build.ps1`](installer/build.ps1) hace eso y añade el lanzador, que necesita las herramientas de compilación de Visual C++. Sin él, la app funciona igual, solo que tarda más en responder a un clic tras un rato sin usarla.
+
+El instalador se genera con [Inno Setup](https://jrsoftware.org/isinfo.php) a partir de [`installer/TaskbarGroupsFluent.iss`](installer/TaskbarGroupsFluent.iss). `TaskbarGroups.Core` lleva la lógica, `TaskbarGroups.App` la ventana principal y el editor, `TaskbarGroups.Background` el panel, `TaskbarGroups.Launcher` el pequeño programa nativo que arranca un grupo anclado, y `TaskbarGroups.Hover` el programa opcional junto al reloj, para abrir al pasar el cursor, los grupos junto al reloj y abrir al instante.
 
 </details>
 

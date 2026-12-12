@@ -62,6 +62,10 @@ foreach ($proyecto in @("TaskbarGroups.App", "TaskbarGroups.Background", "Taskba
     if ($LASTEXITCODE -ne 0) { $log | Out-Host; throw "Fallo el publish de $proyecto." }
 }
 
+# El lanzador nativo se queda con el nombre que conocen los grupos anclados y el alias, y el
+# programa del panel pasa a llamarse TaskbarGroups.Panel.exe. Igual que en el instalador.
+& (Join-Path $raiz "installer\launcher.ps1") -Panel $paquete
+
 # Fuera los .pdb y createdump.exe, que no le sirven a nadie instalado.
 Get-ChildItem $paquete -Filter *.pdb -Recurse | Remove-Item -Force
 Remove-Item (Join-Path $paquete "createdump.exe") -Force -ErrorAction SilentlyContinue

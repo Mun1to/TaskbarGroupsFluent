@@ -32,13 +32,20 @@ namespace TaskbarGroups.Core
         /// other's flyout.
         /// </summary>
         public static string PipeName =>
-            "TaskbarGroupsFluent.Flyout." + Environment.UserName;
+            "TaskbarGroupsFluent.Flyout." + Whose;
+
+        /// <summary>
+        /// Whose flyout this talks to: the signed-in user's, or with TBGF_CHANNEL set, as
+        /// the tests do, one apart from the one that user has loaded.
+        /// </summary>
+        private static string Whose
+            => Environment.UserName + Environment.GetEnvironmentVariable("TBGF_CHANNEL");
 
         /// <summary>
         /// Name of the handle a warm flyout raises once it is loaded and listening.
         /// Asking before that is what used to lose the first showing after a start.
         /// </summary>
-        public static string ReadyName => "TaskbarGroupsFluent.FlyoutReady." + Environment.UserName;
+        public static string ReadyName => "TaskbarGroupsFluent.FlyoutReady." + Whose;
 
         /// <summary>
         /// Asks a warm flyout to show a group. Returns false if the message could
