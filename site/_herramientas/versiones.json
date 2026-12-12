@@ -1,8 +1,8 @@
 [
   {
-    "version": "1.10.12",
+    "version": "1.10.13",
     "desde": "1.10.0",
-    "fecha": "2026-11-29",
+    "fecha": "2026-12-12",
     "es": {
       "titulo": "Ancla arrastrando y dale a cada app su icono",
       "puntos": [
@@ -17,7 +17,8 @@
         "<b>El panel, en su botón</b>: un clic abre el panel justo encima del botón de la barra que pulsaste y a la medida de su pantalla, el editor de grupos tiene un botón <b>Archivo</b> para añadir archivos y accesos directos, y el instalador habla chino (las tres cosas, de WindAndWood). Además, renombrar un grupo cambiando solo mayúsculas ya no lo borra.",
         "<b>El clic, siempre en su botón</b>: el panel de un grupo pulsado sale encima de su botón aunque el ratón se deslice por la barra mientras se abre o lo abras con Win y un número, y ya no hay esperas sueltas al pulsar (lo mejoró WindAndWood).",
         "<b>Junto al reloj, en su sitio</b>: pulsar un grupo junto al reloj que también tienes anclado en la barra vuelve a abrir su panel junto al reloj, y no encima de su botón de la barra.",
-        "<b>Más a tu gusto</b>: cada grupo puede llevar más grande el nombre de sus apps, el nombre del grupo abajo va en una franja como la del menú Inicio y en Ajustes eliges si la app busca actualizaciones al abrirse, con un botón para comprobarlo ya y otro para ver las novedades. Además, un grupo junto al reloj se abre sobre su icono aunque muevas el ratón de golpe."
+        "<b>Más a tu gusto</b>: cada grupo puede llevar más grande el nombre de sus apps, el nombre del grupo abajo va en una franja como la del menú Inicio y en Ajustes eliges si la app busca actualizaciones al abrirse, con un botón para comprobarlo ya y otro para ver las novedades. Además, un grupo junto al reloj se abre sobre su icono aunque muevas el ratón de golpe.",
+        "<b>Cada panel, con lo suyo</b>: al abrir varios grupos seguidos, el panel ya no enseña un instante los iconos del grupo anterior, y un clic responde antes cuando llevas un rato sin usar los grupos, sin tener que volver a anclar nada."
       ]
     },
     "en": {
@@ -34,7 +35,8 @@
         "<b>The panel, on its button</b>: a click opens the panel right over the taskbar button you pressed and sized for its screen, the group editor has a <b>File</b> button for files and shortcuts, and the installer speaks Chinese (all three from WindAndWood). Also, renaming a group by changing only its capital letters no longer deletes it.",
         "<b>The click keeps to its button</b>: a clicked group's panel opens over its own button even if the pointer slides along the taskbar while it opens or you open it with Win and a number, and a click no longer waits now and then (improved by WindAndWood).",
         "<b>By the clock, where it belongs</b>: clicking a group by the clock that is also pinned on the taskbar opens its panel by the clock again, not over its taskbar button.",
-        "<b>More your way</b>: each group can show its apps' names bigger, the group's name at the bottom sits in a strip like the Start menu's, and in Settings you choose whether the app looks for updates as it opens, with a button to check now and another to read what's new. Also, a group by the clock opens over its icon even if you move the mouse sharply."
+        "<b>More your way</b>: each group can show its apps' names bigger, the group's name at the bottom sits in a strip like the Start menu's, and in Settings you choose whether the app looks for updates as it opens, with a button to check now and another to read what's new. Also, a group by the clock opens over its icon even if you move the mouse sharply.",
+        "<b>Each panel, its own icons</b>: opening several groups in a row no longer shows the icons of the one before for a moment, and a click answers sooner when you have not used a group for a while, with nothing to pin again."
       ]
     }
   },
