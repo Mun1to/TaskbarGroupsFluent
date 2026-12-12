@@ -813,6 +813,14 @@ public partial class PopupWindow : Window
         StopSlide();
         CloseChild();
 
+        // Still showing the group before: put away first, or that one would be seen
+        // turning into this one on its way to the new place.
+        if (!IsParked)
+        {
+            Left = OffScreen;
+            Top = OffScreen;
+        }
+
         _category = category;
         _anchor = anchor?.InOwnPixels();
         BeginClickPosition(category.Name, origin, coldStart: false, fromTray);
@@ -835,7 +843,13 @@ public partial class PopupWindow : Window
         if (anchor is null) TakeFocus();
 
         // After taking the focus, which would lift the panel over the taskbar.
-        Arrive(TargetOverTaskbar());
+        // Cloaked until this group is painted: what the window holds until then is
+        // the one before (issue #37).
+        Point target = TargetOverTaskbar();
+        IntPtr hwnd = new WindowInteropHelper(this).Handle;
+        bool cloaked = UnseenPaint.Cloak(hwnd, true);
+        try { Arrive(target, paintFirst: cloaked); }
+        finally { if (cloaked) UnseenPaint.Cloak(hwnd, false); }
 
         StartDismissGuard();
     }
@@ -907,10 +921,12 @@ public partial class PopupWindow : Window
     ///
     /// Either way the apps can be clicked from the first frame. Measured on a 1080p
     /// screen at sixty moves a second or more.
+    ///
+    /// With <paramref name="paintFirst"/>, for a cloaked warm panel, it is painted at the
+    /// target before any of that, see <see cref="UnseenPaint"/>.
     /// </summary>
-    private void Arrive(Point target)
+    private void Arrive(Point target, bool paintFirst = false)
     {
-        ContentHost.Opacity = 1;
         IntPtr hwnd = new WindowInteropHelper(this).Handle;
         TaskbarHelper.TaskbarInfo tb = _bar;
 
@@ -924,6 +940,18 @@ public partial class PopupWindow : Window
         {
             r = new RECT { Left = x, Top = y, Right = x + (now.Right - now.Left), Bottom = y + (now.Bottom - now.Top) };
             style = Animation(r, tb);
+        }
+
+        // A peeking panel starts with its apps faded out, and is painted that way.
+        ContentHost.Opacity = style == PanelAnimation.Peek ? 0 : 1;
+
+        // At the target even when it starts somewhere else: WPF only draws the part of a
+        // window that is on a screen, and behind the taskbar there is next to none.
+        if (paintFirst)
+        {
+            Left = target.X;
+            Top = target.Y;
+            UnseenPaint.Finish(Dispatcher);
         }
 
         bool animated = style == PanelAnimation.Peek || (style == PanelAnimation.Rise && tb.Handle != IntPtr.Zero);
@@ -950,7 +978,6 @@ public partial class PopupWindow : Window
         }
 
         POINT start = Nudged(r, tb);
-        ContentHost.Opacity = 0;
         SetWindowPos(hwnd, HWND_TOPMOST, start.X, start.Y, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE);
         Slide(hwnd, IntPtr.Zero, start, end, ArriveTime, EaseOut, e => ContentHost.Opacity = e, null);
     }

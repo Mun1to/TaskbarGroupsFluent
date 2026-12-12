@@ -5,6 +5,10 @@
     <ProjectReference Include="..\TaskbarGroups.Core\TaskbarGroups.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="TaskbarGroups.Background.Tests" />
+  </ItemGroup>
+
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>

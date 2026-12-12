@@ -1,0 +1,183 @@
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.IO;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Windows.Interop;
+using TaskbarGroups.Background;
+using TaskbarGroups.Background.Helpers;
+using TaskbarGroups.Background.Models;
+using TaskbarGroups.Core;
+using Xunit;
+
+// Issue #37: opening one group after another showed the icons of the one before
+// for a moment, because the panel came in before the new ones were painted.
+//
+// This opens two groups in turn, one with red icons and one with blue ones, in the
+// real panel, and looks at what is in its window at the moment it would be shown.
+// The window is cloaked by the test for as long as it lives, so nothing is ever
+// seen on the screen of whoever runs this, and it never takes the focus.
+public class LeftoverIconsTests
+{
+    private const int Enough = 200;
+
+    private sealed record Shot(string Animation, string Group, int Own, int Other, bool Settled = false);
+
+    [Fact]
+    public void APanelIsNeverShownWithTheIconsOfTheGroupBefore()
+    {
+        string home = AppContext.BaseDirectory.TrimEnd('\\');
+        Animate(PanelAnimation.None);
+        Assert.StartsWith(home, Paths.ConfigPath);
+        MakeGroup("Red", Color.Red, apps: 4);
+        MakeGroup("Blue", Color.Blue, apps: 4);
+        MakeGroup("Wide", Color.Blue, apps: 6);
+
+        var shown = new List<Shot>();
+        Exception failure = null;
+        var ui = new Thread(() => { try { OpenInTurn(shown); } catch (Exception ex) { failure = ex; } });
+        ui.SetApartmentState(ApartmentState.STA);
+        ui.Start();
+        Assert.True(ui.Join(TimeSpan.FromSeconds(90)), "The panel never finished opening.");
+        Assert.Null(failure);
+
+        Assert.Equal(36, shown.Count);
+        Assert.All(shown.Where(s => !s.Settled),
+            s => Assert.True(s.Other == 0, $"{s} came in with the icons of the group before"));
+        // The animated ones start with no icons in sight, faded out or behind the taskbar.
+        Assert.All(shown.Where(s => s.Settled || s.Animation == PanelAnimation.None),
+            s => Assert.True(s.Own > Enough, $"{s} was left without its own icons"));
+    }
+
+    [Fact] // Without it the panel only guesses when its icons are painted.
+    public void ThisWpfCanSayWhenItIsDoneDrawing() => Assert.True(UnseenPaint.CanTell);
+
+    private static void OpenInTurn(List<Shot> shown)
+    {
+        var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
+        app.DispatcherUnhandledException += (_, e) => throw new InvalidOperationException("panel", e.Exception);
+        app.Startup += async (_, _) =>
+        {
+            var panel = new PopupWindow(Read("Red"));
+            panel.SourceInitialized += (_, _) =>
+            {
+                int on = 1;
+                DwmSetWindowAttribute(Handle(panel), DWMWA_CLOAK, ref on, sizeof(int));
+            };
+            panel.Prewarm();
+            panel.Title = "TaskbarGroupsFluent.Tests";
+            panel.HideForReuse();
+
+            IntPtr hwnd = Handle(panel);
+            DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, out int hidden, sizeof(int));
+            if (hidden == 0) { app.Shutdown(); return; }
+
+            string animation = "", group = "";
+            UnseenPaint.Cloak = (_, on) =>
+            {
+                if (!on) Note(settled: false);
+                return true;
+            };
+            void Note(bool settled)
+            {
+                var (red, blue) = Look(hwnd);
+                shown.Add(group == "Red" ? new Shot(animation, group, red, blue, settled)
+                                         : new Shot(animation, group, blue, red, settled));
+            }
+
+            GetWindowRect(FindWindow("Shell_TrayWnd", null), out RECT bar);
+            var button = new HoverAnchor(bar.Left + 600, bar.Top, bar.Left + 644, bar.Bottom);
+            foreach (string style in new[] { PanelAnimation.None, PanelAnimation.Peek, PanelAnimation.Rise })
+            {
+                Animate(animation = style);
+                foreach (string next in new[] { "Red", "Blue", "Red", "Wide", "Red", "Blue" })
+                {
+                    panel.ShowFor(Read(group = next), button);
+                    await Task.Delay(700);
+                    Note(settled: true);
+                    // Every other one goes straight from one group to the next.
+                    if (next != "Red") { panel.HideForReuse(); await Task.Delay(200); }
+                }
+            }
+            app.Shutdown();
+        };
+        app.Run();
+    }
+
+    private static Category Read(string group) => new(Path.Combine(Paths.ConfigPath, group));
+
+    private static IntPtr Handle(System.Windows.Window w) => new WindowInteropHelper(w).Handle;
+
+    // A settings file next to the program is the portable mode: groups and settings
+    // then live here too, and nobody's own are read or written.
+    private static void Animate(string style)
+        => File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "Settings.xml"),
+            $"<?xml version=\"1.0\"?><Setting><portableMode>true</portableMode><panelAnimation>{style}</panelAnimation></Setting>");
+
+    private static void MakeGroup(string name, Color color, int apps)
+    {
+        string dir = Path.Combine(Paths.ConfigPath, name);
+        if (Directory.Exists(dir)) Directory.Delete(dir, true);
+        Directory.CreateDirectory(dir);
+
+        var group = new Category { Name = name, Width = 6, ShortcutList = new() };
+        for (int i = 0; i < apps; i++)
+        {
+            string target = Path.Combine(dir, $"app{i}.txt");
+            File.WriteAllText(target, "");
+            group.ShortcutList.Add(new ProgramShortcut { FilePath = target, name = "App " + i });
+        }
+        using (var icon = new Bitmap(256, 256)) group.CreateConfig(icon);
+
+        Category saved = Read(name);
+        MethodInfo where = typeof(Category).GetMethod("generateCachePath",
+            BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+        foreach (var app in saved.ShortcutList)
+        {
+            string png = (string)where.Invoke(saved, new object[] { app });
+            Directory.CreateDirectory(Path.GetDirectoryName(png));
+            using var icon = new Bitmap(96, 96);
+            using (Graphics g = Graphics.FromImage(icon)) g.Clear(color);
+            icon.Save(png);
+        }
+    }
+
+    // How much red and how much blue there is in the window, as Windows has it.
+    private static unsafe (int Red, int Blue) Look(IntPtr hwnd)
+    {
+        GetWindowRect(hwnd, out RECT r);
+        int w = r.Right - r.Left, h = r.Bottom - r.Top, red = 0, blue = 0;
+        using var shot = new Bitmap(w, h, PixelFormat.Format32bppArgb);
+        using (Graphics g = Graphics.FromImage(shot))
+        {
+            IntPtr dc = g.GetHdc();
+            PrintWindow(hwnd, dc, PW_RENDERFULLCONTENT);
+            g.ReleaseHdc(dc);
+        }
+        BitmapData bits = shot.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.ReadOnly, shot.PixelFormat);
+        for (int y = 0; y < h; y += 2)
+        {
+            uint* line = (uint*)(bits.Scan0 + y * bits.Stride);
+            for (int x = 0; x < w; x += 2)
+            {
+                Color c = Color.FromArgb((int)line[x]);
+                if (c.R > 180 && c.G < 90 && c.B < 90) red++;
+                if (c.B > 180 && c.G < 90 && c.R < 90) blue++;
+            }
+        }
+        shot.UnlockBits(bits);
+        return (red, blue);
+    }
+
+    private const int DWMWA_CLOAK = 13, DWMWA_CLOAKED = 14;
+    private const uint PW_RENDERFULLCONTENT = 2;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RECT { public int Left, Top, Right, Bottom; }
+
+    [DllImport("user32.dll")] private static extern bool PrintWindow(IntPtr hwnd, IntPtr dc, uint flags);
+    [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hwnd, out RECT r);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr FindWindow(string cls, string title);
+    [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
+    [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(IntPtr hwnd, int attribute, out int value, int size);
+}
