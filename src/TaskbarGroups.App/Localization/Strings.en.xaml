@@ -257,6 +257,7 @@
     <s:String x:Key="Loc_Settings_TrayIconSubtitle">The small program by the clock keeps working without it. Turn this back on here to see its icon and its menu again.</s:String>
     <s:String x:Key="Loc_Settings_DelayTitle">How long to wait</s:String>
     <s:String x:Key="Loc_Settings_DelaySubtitle">How long the cursor has to rest on the icon before the group opens.</s:String>
+    <s:String x:Key="Loc_Settings_DelayFastest">Very fast</s:String>
     <s:String x:Key="Loc_Settings_DelayFast">Fast</s:String>
     <s:String x:Key="Loc_Settings_DelayNormal">Normal</s:String>
     <s:String x:Key="Loc_Settings_DelayRelaxed">Relaxed</s:String>

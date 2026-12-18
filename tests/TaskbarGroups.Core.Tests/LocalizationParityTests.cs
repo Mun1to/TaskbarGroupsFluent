@@ -63,7 +63,7 @@ public class LocalizationParityTests
     private static HashSet<string> Placeholders(string text)
         => Placeholder.Matches(text).Select(m => m.Groups[1].Value).ToHashSet();
 
-    private static Dictionary<string, string> Read(string language)
+    internal static Dictionary<string, string> Read(string language)
     {
         var doc = XDocument.Load(Path.Combine(LocalizationFolder(), $"Strings.{language}.xaml"));
         var keys = new Dictionary<string, string>(StringComparer.Ordinal);

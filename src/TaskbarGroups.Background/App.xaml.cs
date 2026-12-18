@@ -125,7 +125,9 @@ public partial class App : Application
         // The watcher starts us before the dwell is up so that loading and waiting
         // happen at the same time; whatever is left of the wait is seen out here.
         // Loading almost always takes longer, so this usually sleeps for nothing.
-        if (anchor is not null && dwellMs > 0)
+        // The shortest wait leaves nothing to see out, and the check below is needed all
+        // the same: loading takes longer than it takes to move the cursor away.
+        if (anchor is not null)
         {
             int left = dwellMs - (int)SinceStart();
             if (left > 0) System.Threading.Thread.Sleep(Math.Min(left, dwellMs));

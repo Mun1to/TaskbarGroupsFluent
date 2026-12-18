@@ -257,6 +257,7 @@
     <s:String x:Key="Loc_Settings_TrayIconSubtitle">Небольшая программа рядом с часами продолжает работать и без него. Чтобы вернуть ее значок и меню, снова включите этот переключатель.</s:String>
     <s:String x:Key="Loc_Settings_DelayTitle">Задержка</s:String>
     <s:String x:Key="Loc_Settings_DelaySubtitle">Как долго курсор должен оставаться на значке, прежде чем группа откроется.</s:String>
+    <s:String x:Key="Loc_Settings_DelayFastest">Очень короткая</s:String>
     <s:String x:Key="Loc_Settings_DelayFast">Короткая</s:String>
     <s:String x:Key="Loc_Settings_DelayNormal">Обычная</s:String>
     <s:String x:Key="Loc_Settings_DelayRelaxed">Длинная</s:String>

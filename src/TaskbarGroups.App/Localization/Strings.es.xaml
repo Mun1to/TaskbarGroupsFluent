@@ -257,6 +257,7 @@
     <s:String x:Key="Loc_Settings_TrayIconSubtitle">El programa pequeño que se queda junto al reloj sigue funcionando sin él. Vuelve a encenderlo aquí para ver otra vez su icono y su menú.</s:String>
     <s:String x:Key="Loc_Settings_DelayTitle">Cuánto esperar</s:String>
     <s:String x:Key="Loc_Settings_DelaySubtitle">El tiempo que el cursor debe quedarse quieto sobre el icono antes de que se abra.</s:String>
+    <s:String x:Key="Loc_Settings_DelayFastest">Muy rápido</s:String>
     <s:String x:Key="Loc_Settings_DelayFast">Rápido</s:String>
     <s:String x:Key="Loc_Settings_DelayNormal">Normal</s:String>
     <s:String x:Key="Loc_Settings_DelayRelaxed">Relajado</s:String>

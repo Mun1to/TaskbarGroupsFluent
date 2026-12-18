@@ -15,13 +15,6 @@ namespace TaskbarGroups.App;
 /// </summary>
 public partial class SettingsWindow : FluentWindow
 {
-    /// <summary>
-    /// The dwell choices, in milliseconds. Anything much under a fifth of a second
-    /// fires while merely crossing the taskbar; much over a second stops feeling
-    /// like a response to what the user did.
-    /// </summary>
-    private static readonly int[] Delays = { 200, 400, 700 };
-
     private bool _loading = true;
 
     public SettingsWindow()
@@ -29,14 +22,12 @@ public partial class SettingsWindow : FluentWindow
         InitializeComponent();
         AppTheme.Watch(this);
 
-        DelayBox.Items.Add(Loc.Get("Loc_Settings_DelayFast"));
-        DelayBox.Items.Add(Loc.Get("Loc_Settings_DelayNormal"));
-        DelayBox.Items.Add(Loc.Get("Loc_Settings_DelayRelaxed"));
+        foreach (var choice in HoverDelay.Choices) DelayBox.Items.Add(Loc.Get(choice.Name));
 
         HoverToggle.IsChecked = Settings.settingInfo.hoverToOpen;
         InstantToggle.IsChecked = Settings.settingInfo.instantOpen;
         TrayIconToggle.IsChecked = !Settings.settingInfo.hideTrayIcon;
-        DelayBox.SelectedIndex = ClosestDelayIndex(Settings.settingInfo.hoverDelayMs);
+        DelayBox.SelectedIndex = HoverDelay.Closest(Settings.settingInfo.hoverDelayMs);
         AnimationBox.Items.Add(Loc.Get("Loc_Settings_AnimateNone"));
         AnimationBox.Items.Add(Loc.Get("Loc_Settings_AnimatePeek"));
         AnimationBox.Items.Add(Loc.Get("Loc_Settings_AnimateRise"));
@@ -48,18 +39,6 @@ public partial class SettingsWindow : FluentWindow
         UpdateHoverUi();
 
         _loading = false;
-    }
-
-    private static int ClosestDelayIndex(int ms)
-    {
-        int best = 1;
-        int bestGap = int.MaxValue;
-        for (int i = 0; i < Delays.Length; i++)
-        {
-            int gap = System.Math.Abs(Delays[i] - ms);
-            if (gap < bestGap) { bestGap = gap; best = i; }
-        }
-        return best;
     }
 
     private async void HoverToggle_Changed(object sender, RoutedEventArgs e)
@@ -114,9 +93,9 @@ public partial class SettingsWindow : FluentWindow
         if (_loading) return;
 
         int index = DelayBox.SelectedIndex;
-        if (index < 0 || index >= Delays.Length) return;
+        if (index < 0 || index >= HoverDelay.Choices.Length) return;
 
-        Settings.settingInfo.hoverDelayMs = Delays[index];
+        Settings.settingInfo.hoverDelayMs = HoverDelay.Choices[index].Ms;
         Settings.writeXML();
 
         // A running watcher sees the file change and picks the new delay up itself,

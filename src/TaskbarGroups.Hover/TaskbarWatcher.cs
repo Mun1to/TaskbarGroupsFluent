@@ -31,6 +31,9 @@ internal sealed class TaskbarWatcher : IDisposable
     /// </summary>
     private const int TickMs = 60;
 
+    /// <summary>When to look next: in a tick, or sooner if the wait on an icon is up before that.</summary>
+    private int _nextLook = TickMs;
+
     /// <summary>
     /// How long the cached button rectangles stay valid while the cursor is on the
     /// taskbar. Icons shift as apps open and close, so the cache has to be short
@@ -120,8 +123,10 @@ internal sealed class TaskbarWatcher : IDisposable
 
     private void Tick()
     {
+        _nextLook = TickMs;
         try { Poll(); }
         catch { /* a watcher that crashes is worse than one that misses a tick */ }
+        if (_timer.Interval != _nextLook) _timer.Interval = _nextLook;
     }
 
     private void Poll()
@@ -253,6 +258,7 @@ internal sealed class TaskbarWatcher : IDisposable
             _hoverStart = DateTime.UtcNow;
             _clicked = pressed;
             Forget();
+            _nextLook = HoverDelay.NextLook(0, RestNeeded(_warm.IsReady), TickMs);
             return;
         }
 
@@ -271,7 +277,6 @@ internal sealed class TaskbarWatcher : IDisposable
             return;
         }
 
-        int delay = Math.Max(0, Settings.settingInfo.hoverDelayMs);
         double waited = (DateTime.UtcNow - _hoverStart).TotalMilliseconds;
 
         // The flyout is launched well before the dwell is up, and waits out the rest
@@ -283,7 +288,12 @@ internal sealed class TaskbarWatcher : IDisposable
         // honoured in full: it is the only thing between resting on an icon and the
         // panel appearing, and showing costs about fifty milliseconds.
         bool warm = _warm.IsReady;
-        if (waited < (warm ? delay : Math.Min(delay, PrelaunchMs))) return;
+        int rest = RestNeeded(warm);
+        if (waited < rest)
+        {
+            _nextLook = HoverDelay.NextLook(waited, rest, TickMs);
+            return;
+        }
 
         // Resting on the icon is also what summons the taskbar's own tooltip, and
         // it is due a good half second after the panel, so it would arrive on top
@@ -297,10 +307,16 @@ internal sealed class TaskbarWatcher : IDisposable
             return;
         }
 
-        Open(hit, delay);
+        Open(hit, Delay);
         _opened = hit.Group;
         _trace.Event("open", $"{hit.Group}: a panel was started" + (warm ? ", the loaded one did not take it" : ""));
     }
+
+    /// <summary>The wait the user chose.</summary>
+    private static int Delay => Math.Max(0, Settings.settingInfo.hoverDelayMs);
+
+    /// <summary>How much of it is seen out here: all of it, unless the panel still has to be loaded.</summary>
+    private static int RestNeeded(bool warm) => warm ? Delay : Math.Min(Delay, PrelaunchMs);
 
     private const string TaskListClass = "MSTaskListWClass";
 

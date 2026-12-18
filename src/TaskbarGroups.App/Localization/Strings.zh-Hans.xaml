@@ -257,6 +257,7 @@
     <s:String x:Key="Loc_Settings_TrayIconSubtitle">隐藏图标后，托盘程序仍会运行。在这里重新开启，即可再次使用图标和菜单。</s:String>
     <s:String x:Key="Loc_Settings_DelayTitle">悬停等待时间</s:String>
     <s:String x:Key="Loc_Settings_DelaySubtitle">鼠标指针在图标上停留多久后展开分组。</s:String>
+    <s:String x:Key="Loc_Settings_DelayFastest">极短</s:String>
     <s:String x:Key="Loc_Settings_DelayFast">短</s:String>
     <s:String x:Key="Loc_Settings_DelayNormal">标准</s:String>
     <s:String x:Key="Loc_Settings_DelayRelaxed">长</s:String>
