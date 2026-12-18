@@ -325,6 +325,18 @@ namespace TaskbarGroups.Core
             return added.Count;
         }
 
+        /// <summary>
+        /// Puts the group's icon by the clock, or takes it away, and saves that alone:
+        /// what its menu there does (issue #37). The resident program sees the file
+        /// change and follows.
+        /// </summary>
+        public void SaveShowInTray(bool shown)
+        {
+            ShowInTray = shown;
+            path ??= Path.Combine(Paths.ConfigPath, Name);
+            writeXML();
+        }
+
         private void writeXML()
         {
             //

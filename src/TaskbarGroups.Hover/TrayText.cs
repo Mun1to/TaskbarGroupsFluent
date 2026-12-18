@@ -61,6 +61,19 @@ internal static class TrayText
 
     internal static string EditGroup => UiPreferences.Say("Edit group", "Editar grupo", "Изменить группу", "编辑分组");
 
+    // In the words of the switch in the group's editor that brings it back.
+    internal static string HideGroup => UiPreferences.Say(
+        "Don't show by the clock",
+        "No mostrar junto al reloj",
+        "Не показывать рядом с часами",
+        "不在通知区域显示");
+
+    internal static string HideGroupNote => UiPreferences.Say(
+        "Bring it back in the group's editor",
+        "Vuelve desde el editor del grupo",
+        "Вернуть можно в редакторе группы",
+        "可在分组编辑器中重新显示");
+
     // A group showing the Recycle Bin (issue #20), in the words File Explorer uses.
     internal static string EmptyBin => RecycleBinText.Empty;
     internal static string RestoreAll => RecycleBinText.RestoreAll;

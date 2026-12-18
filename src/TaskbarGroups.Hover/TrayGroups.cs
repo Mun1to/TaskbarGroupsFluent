@@ -190,6 +190,23 @@ internal sealed class TrayGroups : IDisposable
         menu.Separator();
         menu.Add(CardMenu.Glyphs.Edit, TrayText.EditGroup, () => StartApp("--edit", name));
         menu.Add(CardMenu.Glyphs.App, TrayText.OpenApp, () => StartApp());
+        menu.Separator();
+        menu.Add(CardMenu.Glyphs.Hide, TrayText.HideGroup, () => HideGroup(name), TrayText.HideGroupNote);
+    }
+
+    /// <summary>
+    /// Takes the group off the notification area, as unticking it in its editor does
+    /// (issue #37); the icon goes once the change is seen on disk. If nothing else needs
+    /// this program, its startup entry goes too, and <see cref="Emptied"/> ends it.
+    /// </summary>
+    private static void HideGroup(string name)
+    {
+        try
+        {
+            new Category(Path.Combine(Paths.ConfigPath, name)).SaveShowInTray(false);
+            if (!HoverService.Wanted()) HoverService.RegisterStartup(false);
+        }
+        catch { /* a group that cannot be saved keeps its icon */ }
     }
 
     /// <summary>The folder the group shows, or null for a group of apps.</summary>
