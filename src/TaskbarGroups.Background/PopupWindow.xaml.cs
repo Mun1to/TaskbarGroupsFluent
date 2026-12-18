@@ -1734,7 +1734,7 @@ public partial class PopupWindow : Window
         {
             if (ps.IsShellItem)
             {
-                ShellFolder.Open(ps.ShellItem);
+                Launches.Opened(ps.name, ShellFolder.Open(ps.ShellItem));
             }
             else if (ps.IsGroup)
             {
@@ -1756,38 +1756,32 @@ public partial class PopupWindow : Window
                 // either, open through Windows as the Start menu does.
                 string? desktop = NeedsOwnStart(ps) ? AppCatalog.DesktopLaunchPath(ps.FilePath) : null;
                 if (desktop is not null)
-                    StartProgram(desktop, ps);
+                {
+                    Launches.Start(ProgramStart.For(desktop, ps));
+                }
                 else
+                {
                     Process.Start(new ProcessStartInfo("explorer.exe", $"shell:AppsFolder\\{ps.FilePath}")
                     {
                         UseShellExecute = true
                     });
+                    Launches.Opened(ps.FilePath);
+                }
             }
             else
             {
-                StartProgram(ps.FilePath, ps);
+                Launches.Start(ProgramStart.For(ps.FilePath, ps));
             }
         }
         catch
         {
-            // Launch failures shouldn't crash the flyout.
+            // Launch failures shouldn't crash the flyout. What Windows said is in the
+            // trace, see LaunchTrace.
         }
     }
 
+    private static readonly LaunchTrace Launches = new();
+
     private static bool NeedsOwnStart(ProgramShortcut ps)
         => !string.IsNullOrWhiteSpace(ps.Arguments) || ps.RunAsAdmin;
-
-    // A program, or a shortcut to one: Windows adds the arguments after the
-    // shortcut's own.
-    private static void StartProgram(string path, ProgramShortcut ps)
-    {
-        var psi = new ProcessStartInfo(path) { UseShellExecute = true };
-        if (!string.IsNullOrWhiteSpace(ps.Arguments))
-            psi.Arguments = ps.Arguments;
-        // "runas" is what asks Windows for the elevated start; declining
-        // the prompt throws, which the caller's catch already absorbs.
-        if (ps.RunAsAdmin)
-            psi.Verb = "runas";
-        Process.Start(psi);
-    }
 }

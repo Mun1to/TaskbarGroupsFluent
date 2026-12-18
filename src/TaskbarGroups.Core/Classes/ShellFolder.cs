@@ -250,9 +250,19 @@ namespace TaskbarGroups.Core
             catch { return null; }
         }
 
+        /// <summary>Where on disk the item is, or null if it is not a file or a folder there.</summary>
+        public static string? PathOf(string source)
+        {
+            IShellItem? item = Create(source);
+            if (item is null) return null;
+            try { return FileSystemPath(item); }
+            finally { Marshal.ReleaseComObject(item); }
+        }
+
         /// <summary>
         /// Opens the item the way a double-click in File Explorer does: a file with
-        /// its program, a folder in a window, a Control Panel page as that page.
+        /// its program, a folder in a window, a Control Panel page as that page. A
+        /// program starts in its own folder, see <see cref="ProgramStart"/>.
         /// </summary>
         public static bool Open(string source)
         {
@@ -265,6 +275,7 @@ namespace TaskbarGroups.Core
                     cbSize = Marshal.SizeOf<SHELLEXECUTEINFO>(),
                     fMask = SEE_MASK_INVOKEIDLIST,
                     lpIDList = pidl,
+                    lpDirectory = ProgramStart.FolderOf(PathOf(source)) is { Length: > 0 } folder ? folder : null,
                     nShow = SW_SHOWNORMAL
                 };
                 return ShellExecuteExW(ref info);

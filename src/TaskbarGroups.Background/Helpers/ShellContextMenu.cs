@@ -67,6 +67,7 @@ internal static class ShellContextMenu
         }
 
         IntPtr unknown = IntPtr.Zero, menu = IntPtr.Zero;
+        IntPtr folder = IntPtr.Zero, folderAnsi = IntPtr.Zero;
         object? handler = null;
         HwndSource? source = null;
         HwndSourceHook? hook = null;
@@ -129,6 +130,11 @@ internal static class ShellContextMenu
             }
             if (command < FirstCommand || command > LastCommand) return false;
 
+            if (ProgramStart.FolderOf(ShellFolder.PathOf(parsingName)) is { Length: > 0 } home)
+            {
+                folder = Marshal.StringToCoTaskMemUni(home);
+                folderAnsi = Marshal.StringToCoTaskMemAnsi(home);
+            }
             var info = new CMINVOKECOMMANDINFOEX
             {
                 cbSize = Marshal.SizeOf<CMINVOKECOMMANDINFOEX>(),
@@ -136,6 +142,10 @@ internal static class ShellContextMenu
                 hwnd = owner,
                 lpVerb = (IntPtr)(command - FirstCommand),
                 lpVerbW = (IntPtr)(command - FirstCommand),
+                // Its own folder, as File Explorer gives: without it a program opened
+                // from here starts in the panel's (issue #38).
+                lpDirectory = folderAnsi,
+                lpDirectoryW = folder,
                 nShow = SW_SHOWNORMAL,
                 ptInvoke = new POINT { X = x, Y = y }
             };
@@ -156,6 +166,8 @@ internal static class ShellContextMenu
         {
             if (source is not null && hook is not null) source.RemoveHook(hook);
             if (menu != IntPtr.Zero) DestroyMenu(menu);
+            Marshal.FreeCoTaskMem(folder);
+            Marshal.FreeCoTaskMem(folderAnsi);
             if (handler is not null) Marshal.ReleaseComObject(handler);
             if (unknown != IntPtr.Zero) Marshal.Release(unknown);
             Marshal.ReleaseComObject(item);
@@ -278,7 +290,7 @@ internal static class ShellContextMenu
     [StructLayout(LayoutKind.Sequential)]
     private struct POINT { public int X; public int Y; }
 
-    // Every string field is left empty, so they are plain pointers: nothing to marshal.
+    // Only the folder is ever filled in, so the strings are plain pointers: nothing to marshal.
     [StructLayout(LayoutKind.Sequential)]
     private struct CMINVOKECOMMANDINFOEX
     {
