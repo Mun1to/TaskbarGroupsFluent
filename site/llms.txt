@@ -7,7 +7,7 @@
 
 ## Facts
 
-- Latest version: 1.10.13 (12 December 2026). 44 stable versions published on GitHub.
+- Latest version: 1.10.14 (18 December 2026). 45 stable versions published on GitHub.
 - Windows 11, and Windows 10 version 1809 or later, 64-bit.
 - Installs per user, so Windows does not ask for administrator rights. Needs the .NET 10
   Desktop Runtime: the installer downloads it if missing; the offline installer carries it.
