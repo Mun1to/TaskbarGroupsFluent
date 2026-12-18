@@ -23,8 +23,37 @@ public class LeftoverIconsTests
 
     private sealed record Shot(string Animation, string Group, int Own, int Other, bool Settled = false);
 
+    // Where the panel was, across the screen, around a button that answered late.
+    private sealed record Late(int Button, int ByThePointer, int After, int ClosedMeanwhile);
+
+    // A process can hold one WPF application, so the panel is driven once and both
+    // tests read what came of it.
+    private static readonly Lazy<(List<Shot> Shown, Late Late)> Panel = new(Drive);
+
     [Fact]
     public void APanelIsNeverShownWithTheIconsOfTheGroupBefore()
+    {
+        var shown = Panel.Value.Shown;
+        Assert.Equal(36, shown.Count);
+        Assert.All(shown.Where(s => !s.Settled),
+            s => Assert.True(s.Other == 0, $"{s} came in with the icons of the group before"));
+        // The animated ones start with no icons in sight, faded out or behind the taskbar.
+        Assert.All(shown.Where(s => s.Settled || s.Animation == PanelAnimation.None),
+            s => Assert.True(s.Own > Enough, $"{s} was left without its own icons"));
+    }
+
+    // Issue #37: the place of the button came later than the panel waits for it, and
+    // the panel stayed where a quick move had taken the mouse.
+    [Fact]
+    public void APanelOpenedByThePointerGoesToItsButtonOnceThatIsKnown()
+    {
+        Late late = Panel.Value.Late;
+        Assert.True(Math.Abs(late.ByThePointer - late.Button) > 100, $"{late} opened by its button already");
+        Assert.True(Math.Abs(late.After - late.Button) <= 2, $"{late} did not go to its button");
+        Assert.True(late.ClosedMeanwhile < -10000, $"{late} came back after it was closed");
+    }
+
+    private static (List<Shot>, Late) Drive()
     {
         string home = AppContext.BaseDirectory.TrimEnd('\\');
         Animate(PanelAnimation.None);
@@ -35,25 +64,22 @@ public class LeftoverIconsTests
 
         var shown = new List<Shot>();
         Exception failure = null;
-        var ui = new Thread(() => { try { OpenInTurn(shown); } catch (Exception ex) { failure = ex; } });
+        Late late = null;
+        var ui = new Thread(() => { try { late = OpenInTurn(shown); } catch (Exception ex) { failure = ex; } });
         ui.SetApartmentState(ApartmentState.STA);
         ui.Start();
         Assert.True(ui.Join(TimeSpan.FromSeconds(90)), "The panel never finished opening.");
         Assert.Null(failure);
-
-        Assert.Equal(36, shown.Count);
-        Assert.All(shown.Where(s => !s.Settled),
-            s => Assert.True(s.Other == 0, $"{s} came in with the icons of the group before"));
-        // The animated ones start with no icons in sight, faded out or behind the taskbar.
-        Assert.All(shown.Where(s => s.Settled || s.Animation == PanelAnimation.None),
-            s => Assert.True(s.Own > Enough, $"{s} was left without its own icons"));
+        Assert.NotNull(late);
+        return (shown, late);
     }
 
     [Fact] // Without it the panel only guesses when its icons are painted.
     public void ThisWpfCanSayWhenItIsDoneDrawing() => Assert.True(UnseenPaint.CanTell);
 
-    private static void OpenInTurn(List<Shot> shown)
+    private static Late OpenInTurn(List<Shot> shown)
     {
+        Late late = null;
         var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
         app.DispatcherUnhandledException += (_, e) => throw new InvalidOperationException("panel", e.Exception);
         app.Startup += async (_, _) =>
@@ -99,9 +125,37 @@ public class LeftoverIconsTests
                     if (next != "Red") { panel.HideForReuse(); await Task.Delay(200); }
                 }
             }
+            panel.HideForReuse();
+
+            UnseenPaint.Cloak = (_, _) => true;
+            Animate(PanelAnimation.None);
+            int middle = (bar.Top + bar.Bottom) / 2;
+            var place = new Point(bar.Left + 900, middle);
+            int Across() { GetWindowRect(hwnd, out RECT r); return (r.Left + r.Right) / 2; }
+            async Task<Point> Slow() { await Task.Delay(200); return place; }
+            async Task OpenByThePointer()
+            {
+                panel.ShowFor(Read("Red"), null, new Point(bar.Left + 500, middle), fromTray: true);
+                await Task.Delay(400);
+            }
+
+            await OpenByThePointer();
+            int before = Across();
+            panel.FollowLate(Slow());
+            await Task.Delay(600);
+            int after = Across();
+            panel.HideForReuse();
+            await Task.Delay(200);
+
+            await OpenByThePointer();
+            panel.FollowLate(Slow());
+            panel.HideForReuse();
+            await Task.Delay(600);
+            late = new Late(place.X, before, after, Across());
             app.Shutdown();
         };
         app.Run();
+        return late;
     }
 
     private static Category Read(string group) => new(Path.Combine(Paths.ConfigPath, group));

@@ -1125,6 +1125,36 @@ public partial class PopupWindow : Window
     }
 
     /// <summary>
+    /// How long the panel waits to know where its button is. The first time a process
+    /// asks takes from a quarter to half a second, measured, so this can run out.
+    /// </summary>
+    private static readonly TimeSpan ButtonPatience = TimeSpan.FromMilliseconds(350);
+
+    /// <summary>
+    /// The button's place did not come in time, so the panel opens where the pointer was,
+    /// which the mouse may have left far from the button. It goes to its button as soon
+    /// as that is known; the answer used to be thrown away, and the panel stayed by the
+    /// pointer (issue #37).
+    /// </summary>
+    internal void FollowLate(System.Threading.Tasks.Task<System.Drawing.Point> lookup)
+    {
+        int listing = _listing;
+        lookup.ContinueWith(found => Dispatcher.BeginInvoke(() =>
+        {
+            // Another group by now, on its way out, or already in use with a subgroup beside it.
+            if (_listing != listing || _closing || _child is not null || (Reusable && IsParked) || _clickPosition == found.Result) return;
+            _clickPosition = found.Result;
+            // Straight there: it already came in once.
+            StopSlide();
+            ContentHost.Opacity = 1;
+            Point target = TargetOverTaskbar();
+            Left = target.X;
+            Top = target.Y;
+            SetWindowPos(new WindowInteropHelper(this).Handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        }), System.Threading.Tasks.TaskContinuationOptions.OnlyOnRanToCompletion);
+    }
+
+    /// <summary>
     /// Where the panel goes: against the taskbar of the screen it was opened on, above
     /// the icon it belongs to. Only worked out here; <see cref="Arrive"/> puts it there.
     /// </summary>
@@ -1134,7 +1164,8 @@ public partial class PopupWindow : Window
         // prevent opening, and later resizing must keep the same anchor.
         if (_buttonLookup is { } lookup)
         {
-            if (lookup.Wait(TimeSpan.FromMilliseconds(350))) _clickPosition = lookup.Result;
+            if (lookup.Wait(ButtonPatience)) _clickPosition = lookup.Result;
+            else FollowLate(lookup);
             _buttonLookup = null;
         }
 
