@@ -19,9 +19,14 @@ public static class TaskbarHelper
 {
     public enum Edge { Left, Top, Right, Bottom }
 
+    /// <summary>
+    /// A taskbar, where it sits when it shows. One that hides itself may be out of sight
+    /// or sliding at this moment, and Away is how far it is from that place.
+    /// </summary>
     public struct TaskbarInfo
     {
         public int Left, Top, Right, Bottom;
+        public int AwayX, AwayY;
         public Edge Edge;
         public IntPtr Handle;                  // zero if that screen has no taskbar
         public int WorkLeft, WorkTop, WorkRight, WorkBottom;   // of the taskbar's screen
@@ -71,8 +76,7 @@ public static class TaskbarHelper
         var point = new POINT { X = x, Y = y };
         MONITORINFO screen = ScreenOf(MonitorFromPoint(point, MONITOR_DEFAULTTONEAREST));
 
-        // The one under the point, which is the usual case and the only way to tell
-        // for one that hides itself: only while it is showing is it on its screen.
+        // The one under the point, which is the usual case.
         foreach (IntPtr bar in Taskbars())
         {
             if (GetWindowRect(bar, out RECT r) && Inside(r, point, 0))
@@ -88,12 +92,59 @@ public static class TaskbarHelper
                 return Describe(bar, r, screen);
         }
 
+        // One that hides itself, out of sight or on its way. The panel goes where it
+        // would with the taskbar showing: against the edge of the screen instead, it
+        // ended up behind the taskbar once that came back (issue #37).
+        foreach (IntPtr bar in Taskbars())
+        {
+            if (GetWindowRect(bar, out RECT r) && Peeks(ToRectangle(r), ToRectangle(screen.rcMonitor)))
+                return Describe(bar, r, screen);
+        }
+
         return WithoutTaskbar(screen);
     }
 
     /// <summary>
-    /// A screen with no taskbar of its own, or one that has hidden itself: the panel
-    /// sits against the edge of the screen where the main taskbar is on its own.
+    /// True for a taskbar hidden past an edge of this screen, or partly: all along the
+    /// edge, with no more than a couple of pixels left to bring it back by. One parked
+    /// off every screen is nowhere near, and the neighbour's only touches a corner.
+    /// </summary>
+    internal static bool Peeks(System.Drawing.Rectangle bar, System.Drawing.Rectangle screen)
+    {
+        const int Sliver = 2;
+        var near = System.Drawing.Rectangle.Inflate(screen, Sliver, Sliver);
+        near.Intersect(bar);
+        if (near.Width <= 0 || near.Height <= 0) return false;
+        return bar.Width >= bar.Height ? near.Width >= bar.Width * OnScreenShare : near.Height >= bar.Height * OnScreenShare;
+    }
+
+    /// <summary>The taskbar's place when it shows: the same size, pushed inside its screen.</summary>
+    internal static System.Drawing.Rectangle Shown(System.Drawing.Rectangle bar, System.Drawing.Rectangle screen)
+    {
+        if (bar.Width > screen.Width || bar.Height > screen.Height) return bar;
+        bar.X = Math.Clamp(bar.X, screen.Left, screen.Right - bar.Width);
+        bar.Y = Math.Clamp(bar.Y, screen.Top, screen.Bottom - bar.Height);
+        return bar;
+    }
+
+    /// <summary>
+    /// A button read while its taskbar was away from <paramref name="bar"/>, its place
+    /// when it shows: the button is taken back with it. What matters of a button is where
+    /// it is along the taskbar, so one caught halfway goes to the middle of it.
+    /// </summary>
+    internal static System.Drawing.Rectangle InPlace(System.Drawing.Rectangle button, System.Drawing.Rectangle bar, int awayX, int awayY)
+    {
+        if ((awayX == 0 && awayY == 0) || bar.Contains(TaskbarGroups.Core.TaskbarButtonCache.CenterOf(button))) return button;
+        button.Offset(awayX, awayY);
+        if (bar.Contains(TaskbarGroups.Core.TaskbarButtonCache.CenterOf(button))) return button;
+        if (bar.Width >= bar.Height) button.Y = bar.Y + (bar.Height - button.Height) / 2;
+        else button.X = bar.X + (bar.Width - button.Width) / 2;
+        return button;
+    }
+
+    /// <summary>
+    /// A screen with no taskbar of its own: the panel sits against the edge of the
+    /// screen where the main taskbar is on its own.
     /// </summary>
     private static TaskbarInfo WithoutTaskbar(MONITORINFO screen)
     {
@@ -115,14 +166,35 @@ public static class TaskbarHelper
         return info;
     }
 
-    private static TaskbarInfo Describe(IntPtr bar, RECT r, MONITORINFO screen) => new()
+    private static TaskbarInfo Describe(IntPtr bar, RECT now, MONITORINFO screen)
     {
-        Left = r.Left, Top = r.Top, Right = r.Right, Bottom = r.Bottom,
-        Edge = ResolveEdge(r, screen.rcMonitor),
-        Handle = bar,
-        WorkLeft = screen.rcWork.Left, WorkTop = screen.rcWork.Top,
-        WorkRight = screen.rcWork.Right, WorkBottom = screen.rcWork.Bottom
-    };
+        var at = bar == IntPtr.Zero ? ToRectangle(now) : Shown(ToRectangle(now), ToRectangle(screen.rcMonitor));
+        var r = new RECT { Left = at.Left, Top = at.Top, Right = at.Right, Bottom = at.Bottom };
+        var info = new TaskbarInfo
+        {
+            Left = r.Left, Top = r.Top, Right = r.Right, Bottom = r.Bottom,
+            AwayX = r.Left - now.Left, AwayY = r.Top - now.Top,
+            Edge = ResolveEdge(r, screen.rcMonitor),
+            Handle = bar,
+            WorkLeft = screen.rcWork.Left, WorkTop = screen.rcWork.Top,
+            WorkRight = screen.rcWork.Right, WorkBottom = screen.rcWork.Bottom
+        };
+        if (bar == IntPtr.Zero) return info;
+
+        // A taskbar that hides itself takes nothing from the work area, and the panel
+        // has to stay clear of it all the same.
+        switch (info.Edge)
+        {
+            case Edge.Top: info.WorkTop = Math.Max(info.WorkTop, r.Bottom); break;
+            case Edge.Left: info.WorkLeft = Math.Max(info.WorkLeft, r.Right); break;
+            case Edge.Right: info.WorkRight = Math.Min(info.WorkRight, r.Left); break;
+            default: info.WorkBottom = Math.Min(info.WorkBottom, r.Top); break;
+        }
+        return info;
+    }
+
+    private static System.Drawing.Rectangle ToRectangle(RECT r)
+        => System.Drawing.Rectangle.FromLTRB(r.Left, r.Top, r.Right, r.Bottom);
 
     private static MONITORINFO ScreenOf(IntPtr monitor)
     {
@@ -384,7 +456,7 @@ public static class TaskbarHelper
             if (matches.Count > 0)
             {
                 var rects = new List<System.Drawing.Rectangle>(matches.Count);
-                foreach (var box in matches) rects.Add(ToRectangle(box));
+                foreach (var box in matches) rects.Add(InPlace(ToRectangle(box), barRect, bar.AwayX, bar.AwayY));
                 if (allButtons is null)
                     ButtonCache.StoreGroup(bar.Handle, barRect, stamp, group, rects);
 
