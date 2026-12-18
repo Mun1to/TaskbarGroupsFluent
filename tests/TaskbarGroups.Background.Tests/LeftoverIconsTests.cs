@@ -68,7 +68,7 @@ public class LeftoverIconsTests
         var ui = new Thread(() => { try { late = OpenInTurn(shown); } catch (Exception ex) { failure = ex; } });
         ui.SetApartmentState(ApartmentState.STA);
         ui.Start();
-        Assert.True(ui.Join(TimeSpan.FromSeconds(90)), "The panel never finished opening.");
+        Assert.True(ui.Join(TimeSpan.FromMinutes(5)), "The panel never finished opening.");
         Assert.Null(failure);
         Assert.NotNull(late);
         return (shown, late);
@@ -84,7 +84,7 @@ public class LeftoverIconsTests
         app.DispatcherUnhandledException += (_, e) => throw new InvalidOperationException("panel", e.Exception);
         app.Startup += async (_, _) =>
         {
-            var panel = new PopupWindow(Read("Red"));
+            var panel = new PopupWindow(Read("Red")) { LeavesFocusAlone = true };
             panel.SourceInitialized += (_, _) =>
             {
                 int on = 1;
@@ -119,10 +119,16 @@ public class LeftoverIconsTests
                 foreach (string next in new[] { "Red", "Blue", "Red", "Wide", "Red", "Blue" })
                 {
                     panel.ShowFor(Read(group = next), button);
-                    await Task.Delay(700);
+                    KeepOpen(panel);
+                    // The moment it has arrived, with its last frame drawn: its icons are there by then.
+                    await Until(() => !Moving(panel));
+                    UnseenPaint.Finish(panel.Dispatcher);
                     Note(settled: true);
                     // Every other one goes straight from one group to the next.
-                    if (next != "Red") { panel.HideForReuse(); await Task.Delay(200); }
+                    if (next == "Red") continue;
+                    panel.HideForReuse();
+                    // Parked, it gives its memory back as soon as it has nothing else to do.
+                    await panel.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.SystemIdle);
                 }
             }
             panel.HideForReuse();
@@ -132,31 +138,54 @@ public class LeftoverIconsTests
             int middle = (bar.Top + bar.Bottom) / 2;
             var place = new Point(bar.Left + 900, middle);
             int Across() { GetWindowRect(hwnd, out RECT r); return (r.Left + r.Right) / 2; }
-            async Task<Point> Slow() { await Task.Delay(200); return place; }
-            async Task OpenByThePointer()
+            void OpenByThePointer()
             {
                 panel.ShowFor(Read("Red"), null, new Point(bar.Left + 500, middle), fromTray: true);
-                await Task.Delay(400);
+                KeepOpen(panel);
             }
 
-            await OpenByThePointer();
+            OpenByThePointer();
+            var answer = new TaskCompletionSource<Point>();
+            Task followed = panel.FollowLate(answer.Task);
             int before = Across();
-            panel.FollowLate(Slow());
-            await Task.Delay(600);
+            answer.SetResult(place);
+            await followed;
             int after = Across();
             panel.HideForReuse();
-            await Task.Delay(200);
 
-            await OpenByThePointer();
-            panel.FollowLate(Slow());
+            OpenByThePointer();
+            answer = new TaskCompletionSource<Point>();
+            followed = panel.FollowLate(answer.Task);
             panel.HideForReuse();
-            await Task.Delay(600);
+            answer.SetResult(place);
+            await followed;
             late = new Late(place.X, before, after, Across());
             app.Shutdown();
         };
         app.Run();
         return late;
     }
+
+    // Waits for what is being looked at and not for a while, which on a busy PC is
+    // never the right one. A wait for something that never comes ends in a failure.
+    private static async Task Until(Func<bool> there)
+    {
+        var waited = System.Diagnostics.Stopwatch.StartNew();
+        while (!there())
+        {
+            if (waited.Elapsed > TimeSpan.FromSeconds(30)) throw new TimeoutException("The panel never arrived.");
+            await Task.Delay(15);
+        }
+    }
+
+    // Opened with the mouse somewhere else, or with somebody at work on this PC, the
+    // panel puts itself away in a moment, as it should, and there would be nothing to look at.
+    private static void KeepOpen(PopupWindow panel) => ((System.Windows.Threading.DispatcherTimer)Own(panel, "_guard")).Stop();
+
+    private static bool Moving(PopupWindow panel) => Own(panel, "_frame") is not null;
+
+    private static object Own(PopupWindow panel, string field)
+        => typeof(PopupWindow).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic).GetValue(panel);
 
     private static Category Read(string group) => new(Path.Combine(Paths.ConfigPath, group));
 

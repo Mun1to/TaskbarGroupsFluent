@@ -46,6 +46,10 @@ internal static class UnseenPaint
             if (Context is not null && Complete is not null)
             {
                 Complete.Invoke(Context.Invoke(null, new object[] { dispatcher }), null);
+                // Drawn is not yet in the window: Windows puts it there at its next turn of
+                // the screen. On a busy PC that was measured up to 27 ms later, with the
+                // panel already in sight wearing the icons of the group before.
+                DwmFlush();
                 return;
             }
         }

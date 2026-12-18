@@ -1134,12 +1134,12 @@ public partial class PopupWindow : Window
     /// The button's place did not come in time, so the panel opens where the pointer was,
     /// which the mouse may have left far from the button. It goes to its button as soon
     /// as that is known; the answer used to be thrown away, and the panel stayed by the
-    /// pointer (issue #37).
+    /// pointer (issue #37). The task ends once the answer has been dealt with.
     /// </summary>
-    internal void FollowLate(System.Threading.Tasks.Task<System.Drawing.Point> lookup)
+    internal System.Threading.Tasks.Task FollowLate(System.Threading.Tasks.Task<System.Drawing.Point> lookup)
     {
         int listing = _listing;
-        lookup.ContinueWith(found => Dispatcher.BeginInvoke(() =>
+        return lookup.ContinueWith(found => Dispatcher.InvokeAsync(() =>
         {
             // Another group by now, on its way out, or already in use with a subgroup beside it.
             if (_listing != listing || _closing || _child is not null || (Reusable && IsParked) || _clickPosition == found.Result) return;
@@ -1151,7 +1151,7 @@ public partial class PopupWindow : Window
             Left = target.X;
             Top = target.Y;
             SetWindowPos(new WindowInteropHelper(this).Handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-        }), System.Threading.Tasks.TaskContinuationOptions.OnlyOnRanToCompletion);
+        }).Task, System.Threading.Tasks.TaskContinuationOptions.OnlyOnRanToCompletion).Unwrap();
     }
 
     /// <summary>
@@ -1301,6 +1301,9 @@ public partial class PopupWindow : Window
     [DllImport("user32.dll")] private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
     [DllImport("user32.dll")] private static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO info);
 
+    /// <summary>For tests, which must not take the keyboard from whoever runs them.</summary>
+    internal bool LeavesFocusAlone;
+
     // Activate() alone is not enough. Windows only lets the process that already
     // owns the foreground hand it to someone else, and a flyout launched from a
     // pinned shortcut does not always inherit that right, so Activate() silently
@@ -1309,7 +1312,7 @@ public partial class PopupWindow : Window
     private void TakeFocus()
     {
         IntPtr hwnd = new WindowInteropHelper(this).Handle;
-        if (hwnd == IntPtr.Zero) return;
+        if (hwnd == IntPtr.Zero || LeavesFocusAlone) return;
 
         Activate();
         if (GetForegroundWindow() == hwnd) return;
