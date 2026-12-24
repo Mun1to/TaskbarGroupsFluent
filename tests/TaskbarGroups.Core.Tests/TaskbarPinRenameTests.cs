@@ -39,4 +39,25 @@ public class TaskbarPinRenameTests
             Directory.Delete(root, true);
         }
     }
+
+    // Issue #43: with an app called the same on the taskbar, Windows calls the group
+    // "Harness (2)" however many times it is pinned again.
+    [Theory]
+    [InlineData("Harness (2).lnk", true, false)]
+    [InlineData("Harness (12).lnk", true, false)]
+    [InlineData("Harness (2).lnk", false, true)]     // the other one is gone: now it would help
+    [InlineData("Harness.lnk", false, false)]
+    [InlineData("harness.lnk", false, true)]
+    [InlineData("Harness (old).lnk", true, true)]
+    [InlineData("Tools.lnk", true, true)]
+    public void PinningAgainIsOnlyAskedForWhenItWouldChangeTheName(string pinned, bool nameTaken, bool asked)
+    {
+        string pins = Directory.CreateTempSubdirectory("tbg-repin-").FullName;
+        try
+        {
+            if (nameTaken) File.WriteAllText(Path.Combine(pins, "Harness.lnk"), "");
+            Assert.Equal(asked, TaskbarPin.NeedsRepin(Path.Combine(pins, pinned), @"C:\groups\Harness.lnk"));
+        }
+        finally { Directory.Delete(pins, true); }
+    }
 }

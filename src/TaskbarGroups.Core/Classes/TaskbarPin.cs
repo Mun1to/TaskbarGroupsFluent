@@ -63,8 +63,21 @@ namespace TaskbarGroups.Core
             return null;
         }
 
+        /// <summary>
+        /// Whether pinning the group again would give its button the name it should
+        /// have. Not when something else on the taskbar goes by that name already:
+        /// Windows then calls this one "Name (2)" however many times it is pinned, so
+        /// asking for it sent the user round in circles (issue #43).
+        /// </summary>
         public static bool NeedsRepin(string pinnedLnk, string freshLnk)
-            => !string.Equals(Path.GetFileName(pinnedLnk), Path.GetFileName(freshLnk), StringComparison.Ordinal);
+        {
+            string pinned = Path.GetFileNameWithoutExtension(pinnedLnk), fresh = Path.GetFileNameWithoutExtension(freshLnk);
+            if (string.Equals(pinned, fresh, StringComparison.Ordinal)) return false;
+
+            bool numbered = pinned.StartsWith(fresh + " (", StringComparison.OrdinalIgnoreCase) && pinned.EndsWith(")")
+                && int.TryParse(pinned.Substring(fresh.Length + 2, pinned.Length - fresh.Length - 3), out _);
+            return !numbered || !File.Exists(Path.Combine(Path.GetDirectoryName(pinnedLnk) ?? "", Path.GetFileName(freshLnk)));
+        }
 
         /// <summary>
         /// Overwrites the pinned copy with the freshly built shortcut (new icon /
