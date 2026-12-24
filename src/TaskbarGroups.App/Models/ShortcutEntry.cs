@@ -27,7 +27,7 @@ public class ShortcutEntry
                 ? Loc.Get("Loc_Editor_Separator")
                 : (Shortcut.isWindowsApp
                     ? Shortcut.FilePath
-                    : Path.GetFileNameWithoutExtension(Shortcut.FilePath));
+                    : ProgramShortcut.NameFor(Shortcut.FilePath, Directory.Exists(Shortcut.FilePath)));
 
     public string SubtitleText =>
         Shortcut.IsSeparator ? Loc.Get("Loc_Sub_Separator")

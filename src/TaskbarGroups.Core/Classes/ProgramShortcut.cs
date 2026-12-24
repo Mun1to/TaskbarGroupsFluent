@@ -45,17 +45,33 @@
         /// <summary>
         /// An entry for a file or folder on disk, made the same way whether it was
         /// picked with Browse… or dropped on the editor or on a panel: a file is
-        /// named after itself without its extension, a folder by Windows' own name.
+        /// named after itself without its extension, a folder after itself whole.
         /// </summary>
         public static ProgramShortcut ForPath(string path)
-            => System.IO.Directory.Exists(path)
-                ? new ProgramShortcut { FilePath = path, isWindowsApp = false }
-                : new ProgramShortcut
-                {
-                    FilePath = path,
-                    isWindowsApp = false,
-                    name = System.IO.Path.GetFileNameWithoutExtension(path)
-                };
+            => new ProgramShortcut
+            {
+                FilePath = path,
+                isWindowsApp = false,
+                name = NameFor(path, System.IO.Directory.Exists(path))
+            };
+
+        /// <summary>
+        /// What a file or folder is called when nobody gave it a name. Never empty:
+        /// in ".dsh" all of it is extension, and taking that away left nothing (issue
+        /// #42). A folder has no extension to take away, so "v1.2" is not "v1".
+        /// </summary>
+        public static string NameFor(string path, bool isFolder)
+        {
+            if (string.IsNullOrEmpty(path)) return string.Empty;
+            try
+            {
+                string own = System.IO.Path.GetFileName(path.TrimEnd('\\', '/'));
+                string bare = isFolder ? own : System.IO.Path.GetFileNameWithoutExtension(own);
+                // A whole drive has no name of its own, only its path.
+                return !string.IsNullOrWhiteSpace(bare) ? bare : own.Length > 0 ? own : path;
+            }
+            catch { return path; }
+        }
 
         /// <summary>
         /// Marks an entry that is a line across the panel rather than something to

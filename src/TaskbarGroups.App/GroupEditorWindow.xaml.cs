@@ -448,6 +448,11 @@ public partial class GroupEditorWindow : FluentWindow
     {
         if (ps.IsSeparator) return new ShortcutEntry { Shortcut = ps, Icon = ShortcutEntry.SeparatorGlyph };
 
+        // A folder added before it was given its name: the panel cannot tell it from a
+        // file without asking its drive, so it is settled here, where it is saved.
+        if (string.IsNullOrWhiteSpace(ps.name) && !ps.isWindowsApp && Directory.Exists(ps.FilePath))
+            ps.name = ProgramShortcut.NameFor(ps.FilePath, isFolder: true);
+
         ImageSource_TryResolve(ps, out var icon);
         return new ShortcutEntry { Shortcut = ps, Icon = icon };
     }

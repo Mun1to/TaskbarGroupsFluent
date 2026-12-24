@@ -724,8 +724,7 @@ public partial class PopupWindow : Window
     {
         if (!string.IsNullOrWhiteSpace(ps.name)) return ps.name;
         if (ps.isWindowsApp) return ps.FilePath;
-        try { return Path.GetFileNameWithoutExtension(ps.FilePath); }
-        catch { return ps.FilePath; }
+        return ProgramShortcut.NameFor(ps.FilePath, isFolder: false);
     }
 
     /// <summary>
