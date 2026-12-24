@@ -153,7 +153,7 @@ namespace TaskbarGroups.Core
             using (StreamReader file = new StreamReader(fullPath))
             {
                 Category category = (Category)reader.Deserialize(file);
-                this.Name = category.Name;
+                this.Name = NameIn(Path.GetDirectoryName(fullPath), category.Name);
                 this.ShortcutList = category.ShortcutList;
                 this.IsSeparator = category.IsSeparator;
                 this.Width = category.Width;
@@ -293,6 +293,50 @@ namespace TaskbarGroups.Core
             }
         }
 
+
+        // Through shellLink.cs class, pass through into the function information on how to construct the icon
+        // Needed due to needing to set a unique AppUserModelID so the shortcut applications don't stack on the taskbar with the main application
+        // Tricks Windows to think they are from different applications even though they are from the same .exe
+        // The pinned shortcut launches the background flyout with the group
+        // name as its argument. A unique AppUserModelID keeps each pinned
+        // group from stacking with the main app on the taskbar.
+        private void InstallShortcut(string file)
+        {
+            string folder = Path.Combine(Paths.ConfigPath, this.Name);
+            ShellLink.InstallShortcut(
+                Paths.PanelLauncher,
+                (IsSeparator ? SeparatorAppIdPrefix : AppIdPrefix) + this.Name,
+                "\"" + this.Name + "\"",
+                folder,
+                Path.Combine(folder, "GroupIcon.ico"),
+                file,
+                IsSeparator ? SeparatorArgument : this.Name
+            );
+        }
+
+        /// <summary>
+        /// The name of the group kept in <paramref name="folder"/>. Among the user's own
+        /// groups that is the folder's: it is what its button opens, and what editing and
+        /// deleting it go by, so a file saying otherwise (a folder copied by hand, or one
+        /// made to) would have them done to another folder.
+        /// </summary>
+        private static string NameIn(string folder, string written)
+        {
+            string own = Path.GetFileName(folder);
+            bool usersOwn = string.Equals(Path.GetDirectoryName(folder),
+                Path.TrimEndingDirectorySeparator(Path.GetFullPath(Paths.ConfigPath)), StringComparison.OrdinalIgnoreCase);
+            return usersOwn && !string.Equals(own, written, StringComparison.OrdinalIgnoreCase) ? own : written;
+        }
+
+        /// <summary>
+        /// Makes the group's shortcut again if it is gone: what a group brought back
+        /// from the Recycle Bin needs to be pinned (issue #44).
+        /// </summary>
+        public void EnsureShortcut()
+        {
+            string file = Paths.ShortcutFileFor(this.Name);
+            if (!File.Exists(file)) InstallShortcut(file);
+        }
 
         /// <summary>
         /// Adds files and folders to the end of the group and saves it, with their

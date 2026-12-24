@@ -72,7 +72,7 @@ namespace TaskbarGroups.Core
 
                     var category = new Category
                     {
-                        Name = GroupTransfer.UniqueName(SafeName(name)),
+                        Name = GroupTransfer.UniqueName(GroupTransfer.SafeName(name, "AppGroup")),
                         ShortcutList = shortcuts,
                         ShowHeader = Flag(entry.Value, "groupHeader", false),
                         ShowLabels = Flag(entry.Value, "showLabels", false),
@@ -136,14 +136,6 @@ namespace TaskbarGroups.Core
                 return new Bitmap(loaded);
             }
             catch { return null; }
-        }
-
-        // A group name becomes a folder name here, so drop what Windows refuses.
-        private static string SafeName(string name)
-        {
-            var bad = Path.GetInvalidFileNameChars();
-            string clean = new string(name.Where(c => !bad.Contains(c)).ToArray()).Trim().TrimEnd('.');
-            return clean.Length > 0 ? clean : "AppGroup";
         }
 
         private static string Text(JsonElement e, string key)

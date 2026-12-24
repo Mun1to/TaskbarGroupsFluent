@@ -140,11 +140,22 @@ namespace TaskbarGroups.Core
             catch { return null; }
         }
 
+        /// <summary>
+        /// A group name becomes a folder name, so it loses what Windows refuses in one,
+        /// and with it any way out of the folder of the groups: a file from somebody
+        /// else can say its group is called "..\..\anything".
+        /// </summary>
+        internal static string SafeName(string name, string fallback = "Group")
+        {
+            var bad = Path.GetInvalidFileNameChars();
+            string clean = new string((name ?? "").Where(c => !bad.Contains(c)).ToArray()).Trim().TrimEnd('.', ' ');
+            return clean.Length > 0 ? clean : fallback;
+        }
+
         /// <summary>The name itself if free, else "name (2)", "name (3)" and so on.</summary>
         internal static string UniqueName(string name)
         {
-            name = (name ?? "").Trim();
-            if (name.Length == 0) name = "Group";
+            name = SafeName(name);
             if (!Directory.Exists(Path.Combine(Paths.ConfigPath, name))) return name;
 
             for (int n = 2; ; n++)
