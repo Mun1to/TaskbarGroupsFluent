@@ -348,8 +348,11 @@ public partial class App : Application
         ShowGroup(window, group, new HoverAnchor(left, top, right, bottom));
     }
 
-    private static void ShowGroup(PopupWindow window, string group, HoverAnchor? anchor, System.Drawing.Point? origin = null, bool fromTray = false)
+    internal static void ShowGroup(PopupWindow window, string group, HoverAnchor? anchor, System.Drawing.Point? origin = null, bool fromTray = false)
     {
+        // Clicked while it was already up by hover: there is nothing to show again.
+        if (anchor is null && !fromTray && window.HoldOpen(group)) return;
+
         string dir = Path.Combine(Paths.ConfigPath, group);
         if (!File.Exists(Path.Combine(dir, "ObjectData.xml"))) return;
 

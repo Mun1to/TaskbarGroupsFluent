@@ -174,6 +174,7 @@ public partial class PopupWindow : Window
     {
         if (_closing || InFamily(GetForegroundWindow())) return;
         var root = Root;
+        if (root.AwaitsItsClick()) return;
         if (!root.Reusable || !root.IsParked)
         {
             root.NoteTaskbarPress();
@@ -190,7 +191,42 @@ public partial class PopupWindow : Window
     private void NoteTaskbarPress()
     {
         if (_parent is not null || _anchor is not null) return;
-        if (ClickToggle.CursorOnTaskbar()) ClickToggle.Remember(_category.Name);
+        if (MouseOnTaskbar()) ClickToggle.Remember(_category.Name);
+    }
+
+    /// <summary>
+    /// Whether the cursor is on the button this panel was opened from by hover, so a
+    /// press there is a click on its way to <see cref="HoldOpen"/>. Closing for it
+    /// only had the panel vanish and come right back (issue #47).
+    ///
+    /// Only for the panel kept loaded, which is the one that click reaches. Left to
+    /// hover either way: if no click arrives, it still goes once the cursor does.
+    /// </summary>
+    private bool AwaitsItsClick()
+    {
+        if (!Reusable || _parent is not null || _anchor is null || IsParked) return false;
+        if (!MouseAt(out POINT p) || !_anchor.Contains(p.X, p.Y) || !MouseOnTaskbar()) return false;
+        _hadFocus = false;
+        return true;
+    }
+
+    /// <summary>
+    /// A click on the button of the group this panel already shows by hover: it stays
+    /// where it is and becomes a clicked one, with the focus, so it waits for the user
+    /// instead of for the cursor and the next click closes it (issue #47). False when
+    /// it is not showing that group by hover, and then it has to be shown.
+    /// </summary>
+    public bool HoldOpen(string group)
+    {
+        if (IsParked || _closing || _anchor is null || !CursorIsInHoverZone()
+            || !string.Equals(_category.Name, group, StringComparison.OrdinalIgnoreCase)) return false;
+
+        _anchor = null;
+        _hadFocus = false;
+        _mouseWentUp = false;
+        _cursorLeftAt = null;
+        System.Linq.Enumerable.Last(Family()).TakeFocus();
+        return true;
     }
 
     // Follow the Windows light/dark setting: a light panel with dark text under a
@@ -1370,10 +1406,9 @@ public partial class PopupWindow : Window
 
             // A subgroup open beside the panel counts as the panel itself.
             if (InFamily(GetForegroundWindow())) { _hadFocus = true; _cursorLeftAt = null; return; }
-            if (_hadFocus) { NoteTaskbarPress(); CloseOnce(); return; }
+            if (_hadFocus && !AwaitsItsClick()) { NoteTaskbarPress(); CloseOnce(); return; }
 
-            bool pressed = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0
-                        || (GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0;
+            bool pressed = ButtonDown(VK_LBUTTON) || ButtonDown(VK_RBUTTON);
 
             if (pressed)
             {
@@ -1381,7 +1416,11 @@ public partial class PopupWindow : Window
                 // here, and it landed on the taskbar, which is outside us. Wait for
                 // the mouse to come up once so we never dismiss on the press that
                 // opened us.
-                if (_mouseWentUp && !CursorIsOverFamily(0)) { NoteTaskbarPress(); CloseOnce(); }
+                // Nor on a click on its own button; a right one asks for the taskbar's menu.
+                if (!_mouseWentUp || CursorIsOverFamily(0)) return;
+                if (!ButtonDown(VK_RBUTTON) && AwaitsItsClick()) return;
+                NoteTaskbarPress();
+                CloseOnce();
                 return;
             }
 
@@ -1396,12 +1435,32 @@ public partial class PopupWindow : Window
         _guard.Start();
     }
 
+    /// <summary>
+    /// For tests only: a mouse for the panel to go by, so that nobody's own is moved to
+    /// try what the panel does when it is pressed on its button.
+    /// </summary>
+    internal static Func<(int X, int Y, bool Left, bool Right, bool OnTaskbar)>? MouseForTests { get; set; }
+
+    private static bool MouseAt(out POINT p)
+    {
+        if (MouseForTests is null) return GetCursorPos(out p);
+        var mouse = MouseForTests();
+        p = new POINT { X = mouse.X, Y = mouse.Y };
+        return true;
+    }
+
+    private static bool ButtonDown(int button)
+        => MouseForTests is null ? (GetAsyncKeyState(button) & 0x8000) != 0
+            : button == VK_LBUTTON ? MouseForTests().Left : MouseForTests().Right;
+
+    private static bool MouseOnTaskbar() => MouseForTests?.Invoke().OnTaskbar ?? ClickToggle.CursorOnTaskbar();
+
     // Over the panel or a subgroup open beside it, give or take margin pixels.
     private bool CursorIsOverFamily(int margin)
     {
         // Cannot tell where the cursor is: assume it is still here. Erring the other
         // way would close the flyout under the user's hand.
-        if (!GetCursorPos(out POINT p)) return true;
+        if (!MouseAt(out POINT p)) return true;
         foreach (var w in Family())
         {
             // Both are physical screen pixels, so they compare without DPI scaling.
@@ -1417,7 +1476,7 @@ public partial class PopupWindow : Window
     // that gap would read as "the cursor left" every time it travelled between them.
     private bool CursorIsInHoverZone()
     {
-        if (_anchor is not null && GetCursorPos(out POINT p) && _anchor.Contains(p.X, p.Y, HoverMargin)) return true;
+        if (_anchor is not null && MouseAt(out POINT p) && _anchor.Contains(p.X, p.Y, HoverMargin)) return true;
         return CursorIsOverFamily(HoverMargin);
     }
 

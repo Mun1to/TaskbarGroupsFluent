@@ -26,9 +26,33 @@ public class LeftoverIconsTests
     // Where the panel was, across the screen, around a button that answered late.
     private sealed record Late(int Button, int ByThePointer, int After, int ClosedMeanwhile);
 
-    // A process can hold one WPF application, so the panel is driven once and both
+    // What a panel opened by hover did as its button was clicked, step by step: whether
+    // it was on screen, and how many times it had moved since it opened.
+    private sealed record Step(string After, bool OnScreen, int Moves);
+
+    // A process can hold one WPF application, so the panel is driven once and all the
     // tests read what came of it.
-    private static readonly Lazy<(List<Shot> Shown, Late Late)> Panel = new(Drive);
+    private static readonly Lazy<(List<Shot> Shown, Late Late, List<Step> Clicked)> Panel = new(Drive);
+
+    // Issue #47: a click on the button of a panel open by hover closed it and opened it again.
+    [Theory]
+    [InlineData("pressed", true)]
+    [InlineData("clicked", true)]
+    [InlineData("clicked, and the mouse gone", true)]       // it is a clicked panel now: it waits
+    [InlineData("clicked again", false)]                    // and a second click closes it (issue #17)
+    [InlineData("pressed, never clicked, mouse gone", false)]
+    [InlineData("right click", false)]                      // that one asks for the taskbar's menu
+    [InlineData("pressed on another button", false)]
+    public void AClickOnTheButtonOfAPanelOpenByHoverLeavesItWhereItIs(string after, bool onScreen)
+    {
+        Step step = Assert.Single(Panel.Value.Clicked, s => s.After == after);
+        Assert.Equal(onScreen, step.OnScreen);
+        if (onScreen) Assert.Equal(0, step.Moves);
+    }
+
+    [Fact]
+    public void AClickOnAnotherGroupStillShowsThatOne()
+        => Assert.True(Assert.Single(Panel.Value.Clicked, s => s.After == "Blue clicked over Red").OnScreen);
 
     [Fact]
     public void APanelIsNeverShownWithTheIconsOfTheGroupBefore()
@@ -53,7 +77,7 @@ public class LeftoverIconsTests
         Assert.True(late.ClosedMeanwhile < -10000, $"{late} came back after it was closed");
     }
 
-    private static (List<Shot>, Late) Drive()
+    private static (List<Shot>, Late, List<Step>) Drive()
     {
         string home = AppContext.BaseDirectory.TrimEnd('\\');
         Animate(PanelAnimation.None);
@@ -63,21 +87,22 @@ public class LeftoverIconsTests
         MakeGroup("Wide", Color.Blue, apps: 6);
 
         var shown = new List<Shot>();
+        var clicked = new List<Step>();
         Exception failure = null;
         Late late = null;
-        var ui = new Thread(() => { try { late = OpenInTurn(shown); } catch (Exception ex) { failure = ex; } });
+        var ui = new Thread(() => { try { late = OpenInTurn(shown, clicked); } catch (Exception ex) { failure = ex; } });
         ui.SetApartmentState(ApartmentState.STA);
         ui.Start();
         Assert.True(ui.Join(TimeSpan.FromMinutes(5)), "The panel never finished opening.");
         Assert.Null(failure);
         Assert.NotNull(late);
-        return (shown, late);
+        return (shown, late, clicked);
     }
 
     [Fact] // Without it the panel only guesses when its icons are painted.
     public void ThisWpfCanSayWhenItIsDoneDrawing() => Assert.True(UnseenPaint.CanTell);
 
-    private static Late OpenInTurn(List<Shot> shown)
+    private static Late OpenInTurn(List<Shot> shown, List<Step> clicked)
     {
         Late late = null;
         var app = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
@@ -160,10 +185,79 @@ public class LeftoverIconsTests
             answer.SetResult(place);
             await followed;
             late = new Late(place.X, before, after, Across());
+
+            await ClickOnIt(panel, button, clicked);
             app.Shutdown();
         };
         app.Run();
         return late;
+    }
+
+    // With a mouse of its own, so nobody's is moved. The panel looks at it every 50 ms.
+    private static async Task ClickOnIt(PopupWindow panel, HoverAnchor button, List<Step> steps)
+    {
+        var on = (X: button.CenterX, Y: button.CenterY, Left: false, Right: false, OnTaskbar: true);
+        var other = (X: button.CenterX + 200, Y: button.CenterY, Left: false, Right: false, OnTaskbar: true);
+        var away = (X: button.CenterX, Y: button.CenterY - 900, Left: false, Right: false, OnTaskbar: false);
+        var mouse = on;
+        PopupWindow.MouseForTests = () => mouse;
+        int moves = 0;
+        panel.LocationChanged += (_, _) => moves++;
+
+        async Task Hover()
+        {
+            panel.HideForReuse();
+            mouse = on;
+            App.ShowGroup(panel, "Red", button);
+            await Task.Delay(250);
+            moves = 0;
+        }
+        void Click(string group) => App.ShowGroup(panel, group, null, new Point(mouse.X, mouse.Y));
+        async Task Then(string after, int wait = 250)
+        {
+            await Task.Delay(wait);
+            steps.Add(new Step(after, !panel.IsParked, moves));
+        }
+
+        try
+        {
+            await Hover();
+            mouse = on with { Left = true };
+            await Then("pressed");
+            mouse = on;
+            Click("Red");
+            await Then("clicked");
+            mouse = away;
+            await Then("clicked, and the mouse gone", 1100);
+            mouse = on;
+            await Task.Delay(150);
+            mouse = on with { Left = true };
+            await Then("clicked again");
+
+            await Hover();
+            mouse = on with { Left = true };
+            await Task.Delay(150);
+            mouse = away;
+            await Then("pressed, never clicked, mouse gone", 1100);
+
+            await Hover();
+            mouse = on with { Right = true };
+            await Then("right click");
+
+            await Hover();
+            mouse = other with { Left = true };
+            await Then("pressed on another button");
+
+            await Hover();
+            mouse = other;
+            Click("Blue");
+            await Then("Blue clicked over Red", 100);
+        }
+        finally
+        {
+            PopupWindow.MouseForTests = null;
+            panel.HideForReuse();
+        }
     }
 
     // Waits for what is being looked at and not for a while, which on a busy PC is
