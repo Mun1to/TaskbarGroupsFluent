@@ -50,6 +50,27 @@ public class LeftoverIconsTests
         if (onScreen) Assert.Equal(0, step.Moves);
     }
 
+    // Issue #48: each time the mouse stopped again on the icon of the group already open,
+    // the panel went away and came back.
+    [Theory]
+    [InlineData("hovered again", true)]
+    [InlineData("clicked, then hovered again", true)]
+    [InlineData("and the mouse gone", true)]                // still the clicked panel it was
+    public void HoveringTheGroupAlreadyOpenLeavesItsPanelAlone(string after, bool onScreen)
+    {
+        Step step = Assert.Single(Panel.Value.Clicked, s => s.After == after);
+        Assert.Equal(onScreen, step.OnScreen);
+        Assert.Equal(0, step.Moves);
+    }
+
+    [Fact] // Dropping a file on it works its place out again: by its button, not by the mouse.
+    public void APanelLeftOpenByAClickStillKnowsItsButton()
+        => Assert.InRange(Assert.Single(Panel.Value.Clicked, s => s.After == "clicked, how far from its button").Moves, 0, 2);
+
+    [Fact] // The same group can have a button on the taskbar of each screen.
+    public void HoveringItOnAnotherButtonTakesThePanelThere()
+        => Assert.True(Assert.Single(Panel.Value.Clicked, s => s.After == "hovered on its other button") is { OnScreen: true, Moves: > 0 });
+
     [Fact]
     public void AClickOnAnotherGroupStillShowsThatOne()
         => Assert.True(Assert.Single(Panel.Value.Clicked, s => s.After == "Blue clicked over Red").OnScreen);
@@ -252,6 +273,24 @@ public class LeftoverIconsTests
             mouse = other;
             Click("Blue");
             await Then("Blue clicked over Red", 100);
+
+            // As a button told by its icon comes: a few pixels from where it was before.
+            HoverAnchor again = button with { Left = button.Left + 3, Right = button.Right + 3 };
+            await Hover();
+            App.ShowGroup(panel, "Red", again);
+            await Then("hovered again");
+            Click("Red");
+            var place = ((int X, int Y))typeof(PopupWindow).GetMethod("OpeningPoint", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(panel, null);
+            steps.Add(new Step("clicked, how far from its button", true, Math.Abs(place.X - again.InOwnPixels().CenterX)));
+            App.ShowGroup(panel, "Red", again);
+            await Then("clicked, then hovered again");
+            mouse = away;
+            await Then("and the mouse gone", 1100);
+
+            await Hover();
+            mouse = other;
+            App.ShowGroup(panel, "Red", button with { Left = button.Left + 200, Right = button.Right + 200 });
+            await Then("hovered on its other button", 100);
         }
         finally
         {

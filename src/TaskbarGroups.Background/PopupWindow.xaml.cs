@@ -29,6 +29,7 @@ public partial class PopupWindow : Window
     {
         _clickPosition = origin;
         _buttonLookup = null;
+        _heldAt = null;
         if (origin is not { } point) return;
 
         // A click on the group's icon by the clock opens right there. The same group
@@ -52,6 +53,14 @@ public partial class PopupWindow : Window
     // The taskbar this panel opened from. Worked out once, on the way in: the cursor
     // has every right to be on another screen by the time the panel leaves.
     private TaskbarHelper.TaskbarInfo _bar;
+
+    // The spot on it that this panel sits over: the middle of its button, mostly.
+    private (int X, int Y) _openedAt;
+
+    // The same for a panel opened by hover that a click left open: with no anchor any
+    // more and no click of its own, it would otherwise go by the mouse.
+    private (int X, int Y)? _heldAt;
+
     private Color _tint = Color.FromRgb(0x20, 0x20, 0x20);
     private bool _isDark = true;
     private DispatcherTimer? _guard;
@@ -221,11 +230,28 @@ public partial class PopupWindow : Window
         if (IsParked || _closing || _anchor is null || !CursorIsInHoverZone()
             || !string.Equals(_category.Name, group, StringComparison.OrdinalIgnoreCase)) return false;
 
+        _heldAt = OpeningPoint();
         _anchor = null;
         _hadFocus = false;
         _mouseWentUp = false;
         _cursorLeftAt = null;
         System.Linq.Enumerable.Last(Family()).TakeFocus();
+        return true;
+    }
+
+    /// <summary>
+    /// Whether hovering <paramref name="button"/> asks for what is on screen already:
+    /// this group, opened from that very button. Showing it again put the panel away
+    /// and brought it back, a flicker each time the mouse stopped on the icon (issue
+    /// #48), and turned one the user had clicked into one that closes by itself.
+    /// </summary>
+    public bool AlreadyShows(string group, HoverAnchor button)
+    {
+        if (IsParked || _closing || !string.Equals(_category.Name, group, StringComparison.OrdinalIgnoreCase)) return false;
+
+        HoverAnchor here = button.InOwnPixels();
+        if (!here.Contains(_openedAt.X, _openedAt.Y)) return false;
+        if (_anchor is not null) _anchor = here;
         return true;
     }
 
@@ -1154,7 +1180,7 @@ public partial class PopupWindow : Window
     private (int X, int Y) OpeningPoint()
     {
         if (_anchor is not null) return (_anchor.CenterX, _anchor.CenterY);
-        if (_clickPosition is not { } click) return TaskbarHelper.GetCursor();
+        if (_clickPosition is not { } click) return _heldAt ?? TaskbarHelper.GetCursor();
         var point = TaskbarHelper.FromRealPixels(click.X, click.Y, click.X, click.Y);
         return (point.Left, point.Top);
     }
@@ -1204,7 +1230,7 @@ public partial class PopupWindow : Window
             _buttonLookup = null;
         }
 
-        var (cursorX, cursorY) = OpeningPoint();
+        var (cursorX, cursorY) = _openedAt = OpeningPoint();
 
         double scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
         if (scale <= 0) scale = 1;

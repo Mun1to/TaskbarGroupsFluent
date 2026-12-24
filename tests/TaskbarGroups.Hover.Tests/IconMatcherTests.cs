@@ -130,6 +130,50 @@ public sealed class IconMatcherTests : IDisposable
         Assert.Null(watcher.MatchByIcon(At(1), 0, Bar, false));
     }
 
+    // Issue #48: every small move over the icon counted as leaving the group and coming
+    // back to it, so its panel was asked for again, and it flickered.
+    [Fact]
+    public void AGroupIsNotLeftByMovingWithinItsButton()
+    {
+        Pin("One");
+        Pin("Two");
+        using var watcher = new TaskbarWatcher();
+        Taskbar(1, "One", "Two", "Games");
+        string Look(int x) => watcher.MatchByIcon(new POINT { X = x, Y = Thick / 2 }, 0, Bar, false)?.Group;
+
+        int two = At(1).X;
+        Look(two);
+        Thread.Sleep(120);
+        Assert.Equal("Two", Look(two));
+
+        Assert.Equal("Two", Look(two - 10));
+        Assert.Equal("Two", Look(two - Thick / 2 + 4));     // its edge, where the report has it
+        Thread.Sleep(120);
+        Assert.Equal("Two", Look(two - Thick / 2 + 4));
+
+        Assert.Null(Look(At(0).X));                         // and out of it, it is left at once
+        Thread.Sleep(120);
+        Assert.Equal("One", Look(At(0).X));
+    }
+
+    [Fact] // What is under the mouse can change without it leaving: the taskbar makes room.
+    public void ButItIsLookedAtAgainWhenTheMouseStops()
+    {
+        Pin("One");
+        Pin("Two");
+        using var watcher = new TaskbarWatcher();
+        Taskbar(1, "One", "Two");
+        watcher.MatchByIcon(At(1), 0, Bar, false);
+        Thread.Sleep(120);
+        Assert.Equal("Two", watcher.MatchByIcon(At(1), 0, Bar, false)?.Group);
+
+        Taskbar(1, "Two", "One");
+        POINT near = At(1) with { X = At(1).X + 6 };
+        watcher.MatchByIcon(near, 0, Bar, false);
+        Thread.Sleep(120);
+        Assert.Equal("One", watcher.MatchByIcon(near, 0, Bar, false)?.Group);
+    }
+
     private Bitmap _bar;
     private static RECT Bar => new() { Right = Button * 5, Bottom = Thick };
     private static POINT At(int button) => new() { X = Button * (button + 1) + Button / 2, Y = Thick / 2 };

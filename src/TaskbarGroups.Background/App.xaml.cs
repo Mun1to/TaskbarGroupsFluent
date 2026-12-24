@@ -352,6 +352,7 @@ public partial class App : Application
     {
         // Clicked while it was already up by hover: there is nothing to show again.
         if (anchor is null && !fromTray && window.HoldOpen(group)) return;
+        if (anchor is not null && window.AlreadyShows(group, anchor)) return;
 
         string dir = Path.Combine(Paths.ConfigPath, group);
         if (!File.Exists(Path.Combine(dir, "ObjectData.xml"))) return;

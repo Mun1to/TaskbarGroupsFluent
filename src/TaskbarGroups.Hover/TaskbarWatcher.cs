@@ -395,8 +395,12 @@ internal sealed class TaskbarWatcher : IDisposable
             _matchSince = DateTime.UtcNow;
             _matchDone = false;
             _matchLooks = 0;
-            _matched = null;
-            return null;
+            // Still on the button it was on: a small move over an icon is not leaving
+            // it. Taken for that, its group was asked for again at every stop, and the
+            // panel already open flickered (issue #48). Once the cursor stops, the icon
+            // is looked at again all the same.
+            if (_matched is { } on && !on.Rect.Contains(cursor)) _matched = null;
+            return _matched;
         }
         // Looked at already for this stop, unless the pinned groups have changed
         // since: a group dropped on the taskbar leaves the cursor resting right on
@@ -410,7 +414,7 @@ internal sealed class TaskbarWatcher : IDisposable
             _matchDone = false;
         }
         if (_matchDone && _pinCache.Changes == _matchPins) return _matched;
-        if (still < MatchAfter) return null;
+        if (still < MatchAfter) return _pinCache.Changes == _matchPins ? _matched : null;
 
         _matchDone = true;
         _matchPins = _pinCache.Changes;
