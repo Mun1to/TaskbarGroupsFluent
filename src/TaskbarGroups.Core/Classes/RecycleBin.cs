@@ -76,6 +76,27 @@ namespace TaskbarGroups.Core
         }
 
         /// <summary>
+        /// Sends a file or folder to the bin (issue #44). Where there is no bin, as on
+        /// a network drive, Windows asks before deleting it for good; false if the user
+        /// said no, and then it is still there.
+        /// </summary>
+        public static bool Send(string path, IntPtr owner)
+        {
+            var operation = new SHFILEOPSTRUCT
+            {
+                hwnd = owner,
+                wFunc = FO_DELETE,
+                // A list of paths, ended by an empty one.
+                pFrom = System.IO.Path.GetFullPath(path) + "\0\0",
+                fFlags = FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_WANTNUKEWARNING | FOF_SILENT
+            };
+            int error = SHFileOperation(ref operation);
+            if (error == 0) return !operation.fAnyOperationsAborted;
+            if (error == ERROR_CANCELLED || error == DE_OPCANCELLED) return false;
+            throw new System.IO.IOException($"{path}: 0x{error:X}");
+        }
+
+        /// <summary>
         /// Runs a bin command away from the caller's thread, which draws a panel or
         /// watches the taskbar and must not stop for it: a bin of several hundred
         /// items takes a while either way. Not a background thread, so a panel that
@@ -155,6 +176,27 @@ namespace TaskbarGroups.Core
             public long i64Size;
             public long i64NumItems;
         }
+
+        // Same 64-bit layout, and the paths go in one string with its own zeros.
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        private struct SHFILEOPSTRUCT
+        {
+            public IntPtr hwnd;
+            public uint wFunc;
+            public string pFrom;
+            public string? pTo;
+            public ushort fFlags;
+            [MarshalAs(UnmanagedType.Bool)] public bool fAnyOperationsAborted;
+            public IntPtr hNameMappings;
+            public string? lpszProgressTitle;
+        }
+
+        private const uint FO_DELETE = 3;
+        private const ushort FOF_SILENT = 0x4, FOF_NOCONFIRMATION = 0x10, FOF_ALLOWUNDO = 0x40, FOF_WANTNUKEWARNING = 0x4000;
+        private const int ERROR_CANCELLED = 1223, DE_OPCANCELLED = 0x75;
+
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode, EntryPoint = "SHFileOperationW")]
+        private static extern int SHFileOperation(ref SHFILEOPSTRUCT operation);
 
         private const uint MB_YESNO = 0x4, MB_ICONQUESTION = 0x20, MB_SETFOREGROUND = 0x10000, MB_TOPMOST = 0x40000;
         private const int IDYES = 6;

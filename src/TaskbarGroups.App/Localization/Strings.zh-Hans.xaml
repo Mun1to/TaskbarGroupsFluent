@@ -57,7 +57,7 @@
 
     <!-- Delete group -->
     <s:String x:Key="Loc_Del_Title">删除分组</s:String>
-    <s:String x:Key="Loc_Del_Message" xml:space="preserve">确定要删除分组“{0}”吗？&#10;&#10;如果此分组已固定到任务栏，还需手动取消固定。</s:String>
+    <s:String x:Key="Loc_Del_Message" xml:space="preserve">确定要删除分组“{0}”吗？&#10;&#10;分组会移到回收站，需要时可以从回收站还原。如果此分组已固定到任务栏，还需手动取消固定。</s:String>
     <s:String x:Key="Loc_Del_FailTitle">删除失败</s:String>
 
     <!-- Pin -->

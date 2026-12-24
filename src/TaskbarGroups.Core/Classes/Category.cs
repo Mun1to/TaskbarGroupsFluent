@@ -258,22 +258,7 @@ namespace TaskbarGroups.Core
                 }
 
 
-                // Through shellLink.cs class, pass through into the function information on how to construct the icon
-                // Needed due to needing to set a unique AppUserModelID so the shortcut applications don't stack on the taskbar with the main application
-                // Tricks Windows to think they are from different applications even though they are from the same .exe
-                // The pinned shortcut launches the background flyout with the group
-                // name as its argument. A unique AppUserModelID keeps each pinned
-                // group from stacking with the main app on the taskbar.
-                ShellLink.InstallShortcut(
-                    Paths.PanelLauncher,
-                    (IsSeparator ? SeparatorAppIdPrefix : AppIdPrefix) + this.Name,
-                    "\"" + this.Name + "\"",
-                    path,
-                    Path.Combine(path, "GroupIcon.ico"),
-                    Path.Combine(path, this.Name + ".lnk"),
-                    IsSeparator ? SeparatorArgument : this.Name
-                );
-
+                InstallShortcut(Path.Combine(path, this.Name + ".lnk"));
 
                 // Build the icon cache
                 cacheIcons();

@@ -57,7 +57,7 @@
 
     <!-- Delete group -->
     <s:String x:Key="Loc_Del_Title">Delete group</s:String>
-    <s:String x:Key="Loc_Del_Message" xml:space="preserve">Are you sure you want to delete the group "{0}"?&#10;&#10;If it was pinned, unpin it from the taskbar separately.</s:String>
+    <s:String x:Key="Loc_Del_Message" xml:space="preserve">Are you sure you want to delete the group "{0}"?&#10;&#10;It goes to the Recycle Bin: restore it from there to get it back. If it was pinned, unpin it from the taskbar separately.</s:String>
     <s:String x:Key="Loc_Del_FailTitle">Couldn't delete</s:String>
 
     <!-- Pin -->

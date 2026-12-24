@@ -57,7 +57,7 @@
 
     <!-- Eliminar grupo -->
     <s:String x:Key="Loc_Del_Title">Eliminar grupo</s:String>
-    <s:String x:Key="Loc_Del_Message" xml:space="preserve">¿Seguro que quieres eliminar el grupo "{0}"?&#10;&#10;Si lo tenías anclado, desánclalo de la barra de tareas aparte.</s:String>
+    <s:String x:Key="Loc_Del_Message" xml:space="preserve">¿Seguro que quieres eliminar el grupo "{0}"?&#10;&#10;Va a la Papelera de reciclaje: restáuralo desde allí si lo quieres de vuelta. Si lo tenías anclado, desánclalo de la barra de tareas aparte.</s:String>
     <s:String x:Key="Loc_Del_FailTitle">No se pudo eliminar</s:String>
 
     <!-- Anclar -->

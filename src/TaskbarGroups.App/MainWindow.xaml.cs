@@ -33,6 +33,14 @@ public partial class MainWindow : FluentWindow
             // button there and the one in the bottom bar still look when asked.
             if (Settings.settingInfo.checkUpdatesOnStart) _ = CheckForUpdatesAsync(manual: false);
         };
+        // A group restored from the Recycle Bin is in the list by the time the user is
+        // back here (issue #44).
+        Activated += (_, _) =>
+        {
+            if (!IsLoaded || PinnedGroups.GroupsStamp(Paths.ConfigPath) == _groupsListed) return;
+            RefreshGroups();
+            App.RegisterJumpListsInBackground();
+        };
     }
 
     // ---- The quick bar ------------------------------------------------------
@@ -287,8 +295,12 @@ public partial class MainWindow : FluentWindow
         System.Windows.Automation.AutomationProperties.SetName(UpdateStatusButton, tip);
     }
 
+    /// <summary>What the folder of the groups looked like when it was last listed.</summary>
+    private string _groupsListed = "";
+
     private void RefreshGroups()
     {
+        _groupsListed = PinnedGroups.GroupsStamp(Paths.ConfigPath);
         var groups = GroupService.LoadAll();
         GroupsItemsControl.ItemsSource = groups;
 
@@ -366,7 +378,9 @@ public partial class MainWindow : FluentWindow
         try
         {
             string configDir = Path.Combine(Paths.ConfigPath, group.Name);
-            if (Directory.Exists(configDir)) Directory.Delete(configDir, true);
+            // To the Recycle Bin, from where it can be brought back whole; its shortcut
+            // is made again when it is.
+            if (Directory.Exists(configDir) && !RecycleBin.Send(configDir, new System.Windows.Interop.WindowInteropHelper(this).Handle)) return;
             if (File.Exists(group.ShortcutPath)) File.Delete(group.ShortcutPath);
             GroupJumpList.Remove(group.Name);
 

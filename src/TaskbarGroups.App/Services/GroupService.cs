@@ -29,6 +29,7 @@ public static class GroupService
             try
             {
                 var category = new Category(dir);
+                try { category.EnsureShortcut(); } catch { /* the group still opens and can be edited */ }
                 groups.Add(new GroupItem
                 {
                     Name = category.Name,
