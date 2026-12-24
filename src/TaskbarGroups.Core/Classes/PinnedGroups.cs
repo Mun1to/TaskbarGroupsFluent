@@ -87,9 +87,18 @@ namespace TaskbarGroups.Core
         /// and last change, from a single listing of the folder. No shortcut is
         /// opened, so it costs next to nothing beside <see cref="Scan"/>, and it
         /// tells when a reading of that has gone stale: a group pinned, unpinned or
-        /// renamed changes it.
+        /// renamed changes it. So does a group deleted or made again with its button
+        /// still on the taskbar, which no shortcut tells of (issue #45): the folder
+        /// the groups live in does, by when something in it last came or went.
         /// </summary>
-        public static string Stamp() => Stamp(PinFolder);
+        public static string Stamp() => Stamp(PinFolder) + GroupsStamp(Paths.ConfigPath);
+
+        /// <summary>When a group was last made, deleted or renamed in <paramref name="folder"/>.</summary>
+        public static string GroupsStamp(string folder)
+        {
+            try { return "groups|" + Directory.GetLastWriteTimeUtc(folder).Ticks; }
+            catch { return string.Empty; }
+        }
 
         /// <summary>As <see cref="Stamp()"/>, for the shortcuts in <paramref name="folder"/>.</summary>
         public static string Stamp(string folder)

@@ -16,10 +16,9 @@ namespace TaskbarGroups.Core
     /// On a taskbar where a group is told by its icon (StartAllBack, Start11) an
     /// unknown group cannot be found at all, and resting on it opened nothing.
     ///
-    /// So the reading is thrown away as soon as the folder of taskbar shortcuts
-    /// looks any different (<see cref="PinnedGroups.Stamp()"/>), and after
-    /// <c>life</c> regardless: a group can also be deleted, or made again, without
-    /// any shortcut changing.
+    /// So the reading is thrown away as soon as the folder of taskbar shortcuts or
+    /// the one of the groups looks any different (<see cref="PinnedGroups.Stamp()"/>),
+    /// and after <c>life</c> regardless.
     /// </summary>
     public sealed class PinnedGroupsCache
     {

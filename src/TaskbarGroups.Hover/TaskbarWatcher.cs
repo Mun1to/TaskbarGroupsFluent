@@ -23,7 +23,7 @@ namespace TaskbarGroups.Hover;
 /// </summary>
 internal sealed class TaskbarWatcher : IDisposable
 {
-    private sealed record GroupButton(string Group, RECT Rect);
+    internal sealed record GroupButton(string Group, RECT Rect);
 
     /// <summary>
     /// How often the cursor is checked. Two P/Invoke calls on all but a few ticks,
@@ -221,7 +221,7 @@ internal sealed class TaskbarWatcher : IDisposable
             // which stays underneath with its buttons squeezed out of place, so its
             // buttons would name the wrong group. The icon on screen is what counts.
             how = "icon";
-            hit = MatchByIcon(cursor, bar, barRect);
+            hit = MatchByIcon(cursor, bar, barRect, pressed);
         }
         else
         {
@@ -239,7 +239,7 @@ internal sealed class TaskbarWatcher : IDisposable
             // The older taskbar's list of apps, as Windows 10 has it and as
             // StartAllBack brings back, may not say which button is which: then the
             // icon on screen does.
-            if (hit is null && under == TaskListClass) hit = MatchByIcon(cursor, bar, barRect);
+            if (hit is null && under == TaskListClass) hit = MatchByIcon(cursor, bar, barRect, pressed);
         }
 
         _trace.Note("cursor", $"{how} under={(under.Length == 0 ? "?" : under)} group={hit?.Group ?? "-"}");
@@ -380,15 +380,21 @@ internal sealed class TaskbarWatcher : IDisposable
     /// <summary>
     /// The group whose icon the cursor rests on, told by the icon itself (see
     /// <see cref="IconMatcher"/>). Looking costs tens of milliseconds, so it is
-    /// done once the cursor has stopped, and once per stop.
+    /// done once the cursor has stopped, and once per stop when it finds a group.
+    ///
+    /// Finding none, it looks again a little later: what the first look saw can be on
+    /// its way out, as the panel of the group before is when the cursor goes from one
+    /// group to the next (issue #46), and the cursor resting there will not bring
+    /// another look by itself. Not after a right click, whose menu is what was wanted.
     /// </summary>
-    private GroupButton? MatchByIcon(POINT cursor, nint barWindow, RECT bar)
+    internal GroupButton? MatchByIcon(POINT cursor, nint barWindow, RECT bar, bool pressed)
     {
         if (Math.Abs(cursor.X - _matchPoint.X) > 3 || Math.Abs(cursor.Y - _matchPoint.Y) > 3)
         {
             _matchPoint = cursor;
             _matchSince = DateTime.UtcNow;
             _matchDone = false;
+            _matchLooks = 0;
             _matched = null;
             return null;
         }
@@ -396,8 +402,15 @@ internal sealed class TaskbarWatcher : IDisposable
         // since: a group dropped on the taskbar leaves the cursor resting right on
         // its new icon (issue #28), and that icon was nobody's a moment ago.
         RefreshPins();
+        if (pressed) _matchLooks = LookAgainAfter.Length;
+        TimeSpan still = DateTime.UtcNow - _matchSince;
+        if (_matchDone && _matched is null && _matchLooks < LookAgainAfter.Length && still >= LookAgainAfter[_matchLooks])
+        {
+            _matchLooks++;
+            _matchDone = false;
+        }
         if (_matchDone && _pinCache.Changes == _matchPins) return _matched;
-        if (DateTime.UtcNow - _matchSince < MatchAfter) return null;
+        if (still < MatchAfter) return null;
 
         _matchDone = true;
         _matchPins = _pinCache.Changes;
@@ -426,6 +439,14 @@ internal sealed class TaskbarWatcher : IDisposable
 
     /// <summary>How still the cursor has to be before its icon is looked at.</summary>
     private static readonly TimeSpan MatchAfter = TimeSpan.FromMilliseconds(80);
+
+    /// <summary>
+    /// When to look again at an icon that was no group's: once the panel before has had
+    /// time to go, which takes it under a second, and once more for good measure.
+    /// </summary>
+    private static readonly TimeSpan[] LookAgainAfter = { TimeSpan.FromMilliseconds(900), TimeSpan.FromMilliseconds(2500) };
+
+    private int _matchLooks;
 
     private void RefreshPins()
     {

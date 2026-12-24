@@ -38,6 +38,38 @@ internal static class IconMatcher
     internal const double Threshold = 16;
 
     /// <summary>
+    /// How closely the drawing itself has to follow the icon's, from 0 (nothing in
+    /// common) to 1 (the same), as <see cref="Compare"/> counts it. The mean
+    /// difference alone cannot tell apart two icons that are mostly one colour: a
+    /// group without an icon of its own gets its initial on a blue square, and "D"
+    /// came within 9.5 of "1" (issue #45), so while the group under the cursor was
+    /// not known, the other one opened. Measured on that taskbar: the wrong
+    /// group reached 0.54 at most and the right one 0.93 to 0.97; on another, of
+    /// Windows 11, the right ones went from 0.97 to 0.99.
+    /// </summary>
+    internal const double MinLikeness = 0.75;
+
+    /// <summary>An icon with less detail than this, in levels out of 255, is one flat colour: only its colour can be told.</summary>
+    private const double FlatDetail = 6;
+
+    /// <summary>
+    /// How many of an icon's pixels the first pass over the taskbar goes by, at
+    /// least. Going by all of them takes a tenth of a second at 200% scale.
+    /// </summary>
+    private const int CoarseSample = 150;
+
+    /// <summary>How many places the first pass leaves for the second to look at closely.</summary>
+    private const int CoarseSpots = 4;
+
+    /// <summary>
+    /// The darkest a taskbar's icons may be drawn and still be read, as a share of
+    /// their own brightness. An open panel lays its shadow over the taskbar, and on
+    /// the one of issue #46 the icons under it came down to 0.8: none of them was
+    /// recognised, so going from one group to the next showed nothing.
+    /// </summary>
+    private const double DarkestShade = 0.6;
+
+    /// <summary>
     /// A pixel of the icon is compared when it is at least this opaque, and taken
     /// as background when it is less than <see cref="Clear"/>.
     /// </summary>
@@ -54,7 +86,7 @@ internal static class IconMatcher
 
     /// <summary>As above, and with every group's best score, for tests and reports.</summary>
     public static (string Group, RECT Icon, RECT Row)? GroupAt(POINT cursor, RECT bar, IReadOnlyList<PinnedGroup> pins,
-        int dpi, out List<(string Group, double Score, RECT Icon)> scores)
+        int dpi, out List<(string Group, double Score, double Likeness, RECT Icon)> scores)
     {
         scores = new();
         if (pins.Count == 0) return null;
@@ -69,11 +101,11 @@ internal static class IconMatcher
         if (rows > 1)
         {
             RECT row = RowAt(cursor, bar, rows);
-            var found = Find(cursor, row, pins, scores, maxShare: 0.80, reachShare: 0.70);
+            var found = Look(cursor, row, pins, scores, maxShare: 0.80, reachShare: 0.70);
             if (found is not null) return found;
             scores = new();
         }
-        return Find(cursor, bar, pins, scores, maxShare: 0.70, reachShare: 0.50);
+        return Look(cursor, bar, pins, scores, maxShare: 0.70, reachShare: 0.50);
     }
 
     /// <summary>
@@ -108,8 +140,8 @@ internal static class IconMatcher
     /// away from the icon's centre: half a button where buttons are square, as on
     /// Windows 11, and more on the older taskbar, whose buttons are wider than high.
     /// </summary>
-    private static (string Group, RECT Icon, RECT Row)? Find(POINT cursor, RECT bar, IReadOnlyList<PinnedGroup> pins,
-        List<(string Group, double Score, RECT Icon)> scores, double maxShare, double reachShare)
+    private static (string Group, RECT Icon, RECT Row)? Look(POINT cursor, RECT bar, IReadOnlyList<PinnedGroup> pins,
+        List<(string Group, double Score, double Likeness, RECT Icon)> scores, double maxShare, double reachShare)
     {
         bool across = bar.Width >= bar.Height;          // a taskbar along the top or bottom
         int thick = across ? bar.Height : bar.Width;
@@ -136,19 +168,28 @@ internal static class IconMatcher
 
         foreach (var pin in pins)
         {
-            double best = double.MaxValue;
-            RECT bestRect = default;
+            Find best = Nothing;
             foreach (int size in Sizes(thick, maxShare))
             foreach (var template in Template.For(pin.GroupName, size))
             {
-                var (score, x, y) = Search(screen, template, across, cursor, bar, along, acrossSlack);
-                if (score < best)
+                Find here = Search(screen, template, across, cursor, bar, along, acrossSlack);
+                if (here.IsBetterThan(best)) best = here;
+            }
+            if (best == Nothing) continue;
+
+            // A thick taskbar is not tried at every size, and thin lines do not line up
+            // in one that is a pixel off: the ones in between are tried in that place.
+            RECT found = best.Icon;
+            for (int size = found.Width - SizeStep(thick) + 1; size < found.Width + SizeStep(thick); size++)
+            {
+                if (size == found.Width) continue;
+                foreach (var template in Template.For(pin.GroupName, size))
                 {
-                    best = score;
-                    bestRect = new RECT { Left = x, Top = y, Right = x + size, Bottom = y + size };
+                    Find here = Settle(screen, template, (found.Left + found.Right - size) / 2, (found.Top + found.Bottom - size) / 2);
+                    if (here.IsBetterThan(best)) best = here;
                 }
             }
-            if (best < double.MaxValue) scores.Add((pin.GroupName, best, bestRect));
+            scores.Add((pin.GroupName, best.Score, best.Likeness, best.Icon));
         }
 
         scores.Sort((a, b) => a.Score.CompareTo(b.Score));
@@ -158,11 +199,11 @@ internal static class IconMatcher
         // one meant is the one the cursor is on, which is the nearest. Two found in
         // the same place are the same icon used by two groups, and the closer
         // likeness wins.
-        (string Group, double Score, RECT Icon)? pick = null;
+        (string Group, double Score, double Likeness, RECT Icon)? pick = null;
         double pickDistance = double.MaxValue;
         foreach (var s in scores)
         {
-            if (s.Score > Threshold) continue;
+            if (s.Score > Threshold || s.Likeness < MinLikeness) continue;
             double centre = across ? (s.Icon.Left + s.Icon.Right) / 2.0 : (s.Icon.Top + s.Icon.Bottom) / 2.0;
             double distance = Math.Abs(centre - (across ? cursor.X : cursor.Y));
             if (distance > thick * reachShare) continue;
@@ -174,44 +215,111 @@ internal static class IconMatcher
     /// <summary>The icon sizes worth trying on a taskbar, or a row of one, this thick.</summary>
     private static IEnumerable<int> Sizes(int thick, double maxShare)
     {
-        int step = Math.Max(1, thick / 24);
-        for (int s = (int)Math.Round(thick * 0.30); s <= (int)Math.Round(thick * maxShare); s += step)
+        for (int s = (int)Math.Round(thick * 0.30); s <= (int)Math.Round(thick * maxShare); s += SizeStep(thick))
             yield return s;
     }
 
+    private static int SizeStep(int thick) => Math.Max(1, thick / 24);
+
     /// <summary>
     /// The best place for <paramref name="t"/> in the search range: a coarse pass
-    /// every two pixels, then every pixel around the best of it.
+    /// every two pixels, going by a sample of the icon, then every pixel around the
+    /// best few of it with the whole icon. It goes by the drawing and not by the
+    /// colours: in a shadow, a dark icon is no further from an empty stretch of the
+    /// taskbar than from itself a pixel off its place.
     /// </summary>
-    private static (double Score, int X, int Y) Search(Screen screen, Template t, bool across,
+    private static Find Search(Screen screen, Template t, bool across,
         POINT cursor, RECT bar, int along, int acrossSlack)
     {
         int midAcross = across ? (bar.Top + bar.Bottom) / 2 : (bar.Left + bar.Right) / 2;
         int centreAlong = across ? cursor.X : cursor.Y;
+        int half = t.Size / 2;
 
-        double best = double.MaxValue;
-        int bestA = 0, bestB = 0;
+        // Best first, and no two of them side by side: those are the same place.
+        Span<(double Fit, int A, int B)> spots = stackalloc (double, int, int)[CoarseSpots];
+        spots.Fill((double.MinValue, 0, 0));
+        int step = Math.Max(1, t.Count / CoarseSample);
         for (int a = centreAlong - along; a <= centreAlong + along; a += 2)
             for (int b = midAcross - acrossSlack; b <= midAcross + acrossSlack; b += 2)
-                Try(a, b);
+            {
+                double fit = Fit(screen, t, X(a, b), Y(a, b), step);
+                if (fit > spots[^1].Fit) Keep(spots, (fit, a, b));
+            }
 
-        int coarseA = bestA, coarseB = bestB;
-        for (int a = coarseA - 1; a <= coarseA + 1; a++)
-            for (int b = coarseB - 1; b <= coarseB + 1; b++)
-                Try(a, b);
-
-        int half = t.Size / 2;
-        return across
-            ? (best, bestA - half, bestB - half)
-            : (best, bestB - half, bestA - half);
-
-        void Try(int a, int b)
+        Find best = Nothing;
+        foreach (var spot in spots)
         {
-            int cx = across ? a : b, cy = across ? b : a;
-            double s = Score(screen, t, cx - t.Size / 2, cy - t.Size / 2, best);
-            if (s < best) { best = s; bestA = a; bestB = b; }
+            if (spot.Fit == double.MinValue) break;
+            Find here = Settle(screen, t, X(spot.A, spot.B), Y(spot.A, spot.B));
+            if (here.IsBetterThan(best)) best = here;
+        }
+        return best;
+
+        int X(int a, int b) => (across ? a : b) - half;
+        int Y(int a, int b) => (across ? b : a) - half;
+
+        static void Keep(Span<(double Fit, int A, int B)> spots, (double Fit, int A, int B) spot)
+        {
+            int slot = spots.Length - 1;
+            for (int i = 0; i < spots.Length; i++)
+            {
+                if (spots[i].Fit == double.MinValue || Math.Abs(spots[i].A - spot.A) > 2 || Math.Abs(spots[i].B - spot.B) > 2) continue;
+                if (spots[i].Fit >= spot.Fit) return;
+                slot = i;
+                break;
+            }
+            for (; slot > 0 && spots[slot - 1].Fit < spot.Fit; slot--) spots[slot] = spots[slot - 1];
+            spots[slot] = spot;
         }
     }
+
+    /// <summary>The very place of <paramref name="t"/>, a pixel at most from (<paramref name="left"/>, <paramref name="top"/>).</summary>
+    private static Find Settle(Screen screen, Template t, int left, int top)
+    {
+        double fit = double.MinValue;
+        int x = 0, y = 0;
+        for (int i = left - 1; i <= left + 1; i++)
+            for (int j = top - 1; j <= top + 1; j++)
+            {
+                double here = Fit(screen, t, i, j, 1);
+                if (here > fit) { fit = here; x = i; y = j; }
+            }
+        if (fit == double.MinValue) return Nothing;
+
+        var (likeness, shade) = Compare(screen, t, x, y, 1);
+        return new Find(Score(screen, t, x, y, shade), likeness ?? 1, new RECT { Left = x, Top = y, Right = x + t.Size, Bottom = y + t.Size });
+    }
+
+    /// <summary>
+    /// How good a place looks while searching, more being better: by its drawing, or
+    /// by its colour when the icon has none to go by.
+    /// </summary>
+    private static double Fit(Screen screen, Template t, int left, int top, int step)
+    {
+        if (!Inside(screen, t, left, top)) return double.MinValue;
+        var (likeness, shade) = Compare(screen, t, left, top, step);
+        return likeness ?? 1 - Score(screen, t, left, top, shade) / (2 * Threshold);
+    }
+
+    private static bool Inside(Screen screen, Template t, int left, int top)
+        => left >= screen.Left && top >= screen.Top
+        && left + t.Size <= screen.Left + screen.Width && top + t.Size <= screen.Top + screen.Height;
+
+    /// <summary>A place on the taskbar an icon was looked for in, with what was found there.</summary>
+    private readonly record struct Find(double Score, double Likeness, RECT Icon)
+    {
+        /// <summary>
+        /// One that follows the drawing comes before any that only has the colour: a
+        /// small copy of an icon fits in the plain part of a big one.
+        /// </summary>
+        public bool IsBetterThan(Find other)
+        {
+            bool drawn = Likeness >= MinLikeness;
+            return drawn == other.Likeness >= MinLikeness ? Score < other.Score : drawn;
+        }
+    }
+
+    private static readonly Find Nothing = new(double.MaxValue, 0, default);
 
     /// <summary>
     /// How unlike the icon the screen is with the icon's top-left corner at
@@ -220,14 +328,28 @@ internal static class IconMatcher
     /// icon, and all of an icon drawn in thin lines, with whatever is behind it, so
     /// the icon is laid over the background seen around it in the same spot (a
     /// highlight, a translucent bar) and compared as the taskbar would show it,
-    /// each pixel counting as much as it is opaque.
+    /// each pixel counting as much as it is opaque, and in the <paramref name="shade"/> it is in.
     /// </summary>
-    private static double Score(Screen screen, Template t, int left, int top, double giveUpAbove)
+    private static double Score(Screen screen, Template t, int left, int top, double shade)
     {
         int x0 = left - screen.Left, y0 = top - screen.Top;
-        if (x0 < 0 || y0 < 0 || x0 + t.Size > screen.Width || y0 + t.Size > screen.Height)
-            return double.MaxValue;
+        var (br, bg, bb) = Background(screen, t, x0, y0);
 
+        double sum = 0;
+        for (int i = 0; i < t.Count; i++)
+        {
+            int px = screen.Pixels[(y0 + t.Y[i]) * screen.Width + x0 + t.X[i]];
+            double a = t.A[i], rest = 1 - a, lit = a * shade;
+            sum += a * (Math.Abs(((px >> 16) & 0xFF) - (lit * t.R[i] + rest * br))
+                      + Math.Abs(((px >> 8) & 0xFF) - (lit * t.G[i] + rest * bg))
+                      + Math.Abs((px & 0xFF) - (lit * t.B[i] + rest * bb)));
+        }
+        return sum / (t.Weight * 3.0);
+    }
+
+    /// <summary>The colour behind the icon, from the pixels it leaves clear.</summary>
+    private static (double R, double G, double B) Background(Screen screen, Template t, int x0, int y0)
+    {
         double br = 0, bg = 0, bb = 0;
         int nb = t.BackX.Length;
         for (int i = 0; i < nb; i++)
@@ -235,20 +357,67 @@ internal static class IconMatcher
             int px = screen.Pixels[(y0 + t.BackY[i]) * screen.Width + x0 + t.BackX[i]];
             br += (px >> 16) & 0xFF; bg += (px >> 8) & 0xFF; bb += px & 0xFF;
         }
-        if (nb > 0) { br /= nb; bg /= nb; bb /= nb; }
+        return nb > 0 ? (br / nb, bg / nb, bb / nb) : (0, 0, 0);
+    }
 
-        double limit = giveUpAbove * t.Weight * 3;
-        double sum = 0;
-        for (int i = 0; i < t.Count; i++)
+    /// <summary>
+    /// How closely the drawing on screen follows the icon's, and how bright it is.
+    ///
+    /// The likeness is the correlation between the two, whatever the shade or the
+    /// tint they are in, over the icon and the background it leaves clear; null for an
+    /// icon too flat here to have a drawing. The shade is 1 for an icon as it is and
+    /// less under a shadow: the share of its own colours that comes closest to what is
+    /// on screen. An icon with no drawing is only taken as it is. Only one of every <paramref name="step"/> pixels is looked at.
+    /// </summary>
+    private static (double? Likeness, double Shade) Compare(Screen screen, Template t, int left, int top, int step)
+    {
+        int x0 = left - screen.Left, y0 = top - screen.Top;
+        var (br, bg, bb) = Background(screen, t, x0, y0);
+
+        // The icon as the taskbar would show it is shade * own + back, one part from
+        // the icon and one from what is behind it, and the shade is only known at the
+        // end: so the sums of each part are kept apart.
+        double ownR = 0, ownG = 0, ownB = 0, backR = 0, backG = 0, backB = 0, seenR = 0, seenG = 0, seenB = 0;
+        double ownOwn = 0, ownBack = 0, backBack = 0, ownSeen = 0, backSeen = 0, seenSeen = 0;
+        int n = 0, all = t.Count + t.BackX.Length;
+        for (int i = 0; i < all; i += step)
         {
-            int px = screen.Pixels[(y0 + t.Y[i]) * screen.Width + x0 + t.X[i]];
-            double a = t.A[i], rest = 1 - a;
-            sum += a * (Math.Abs(((px >> 16) & 0xFF) - (a * t.R[i] + rest * br))
-                      + Math.Abs(((px >> 8) & 0xFF) - (a * t.G[i] + rest * bg))
-                      + Math.Abs((px & 0xFF) - (a * t.B[i] + rest * bb)));
-            if (sum > limit) return double.MaxValue;
+            int x, y;
+            double a = 0, r = 0, g = 0, b = 0;
+            if (i < t.Count)
+            {
+                x = t.X[i]; y = t.Y[i]; a = t.A[i];
+                r = a * t.R[i]; g = a * t.G[i]; b = a * t.B[i];
+            }
+            else { x = t.BackX[i - t.Count]; y = t.BackY[i - t.Count]; }
+            double kr = (1 - a) * br, kg = (1 - a) * bg, kb = (1 - a) * bb;
+
+            int px = screen.Pixels[(y0 + y) * screen.Width + x0 + x];
+            double sr = (px >> 16) & 0xFF, sg = (px >> 8) & 0xFF, sb = px & 0xFF;
+            ownR += r; ownG += g; ownB += b;
+            backR += kr; backG += kg; backB += kb;
+            seenR += sr; seenG += sg; seenB += sb;
+            ownOwn += r * r + g * g + b * b;
+            ownBack += r * kr + g * kg + b * kb;
+            backBack += kr * kr + kg * kg + kb * kb;
+            ownSeen += r * sr + g * sg + b * sb;
+            backSeen += kr * sr + kg * sg + kb * sb;
+            seenSeen += sr * sr + sg * sg + sb * sb;
+            n++;
         }
-        return sum / (t.Weight * 3.0);
+
+        double shade = ownOwn <= 0 ? 1 : Math.Clamp((ownSeen - ownBack) / ownOwn, DarkestShade, 1);
+
+        double iconVar = shade * shade * (ownOwn - (ownR * ownR + ownG * ownG + ownB * ownB) / n)
+            + 2 * shade * (ownBack - (ownR * backR + ownG * backG + ownB * backB) / n)
+            + backBack - (backR * backR + backG * backG + backB * backB) / n;
+        double seenVar = seenSeen - (seenR * seenR + seenG * seenG + seenB * seenB) / n;
+        double shared = shade * (ownSeen - (ownR * seenR + ownG * seenG + ownB * seenB) / n)
+            + backSeen - (backR * seenR + backG * seenG + backB * seenB) / n;
+
+        // With no drawing to go by, a shade would let any darker patch pass for it.
+        if (iconVar / (3 * n) < FlatDetail * FlatDetail) return (null, 1);
+        return (seenVar <= 0 ? 0 : shared / Math.Sqrt(iconVar * seenVar), shade);
     }
 
     /// <summary>
@@ -316,11 +485,17 @@ internal static class IconMatcher
             foreach (int from in new[] { size, 32, 48 })
             {
                 if (from < size && from != size) continue;
-                try { if (Build(path, size, from) is { } t) list.Add(t); } catch { }
+                // An icon file with a single picture gives the same one every time.
+                try { if (Build(path, size, from) is { } t && !list.Exists(t.IsSameAs)) list.Add(t); } catch { }
             }
             Cache[(group, size)] = (written, list);
             return list;
         }
+
+        private bool IsSameAs(Template other)
+            => Count == other.Count && X.AsSpan().SequenceEqual(other.X) && Y.AsSpan().SequenceEqual(other.Y)
+            && R.AsSpan().SequenceEqual(other.R) && G.AsSpan().SequenceEqual(other.G) && B.AsSpan().SequenceEqual(other.B)
+            && A.AsSpan().SequenceEqual(other.A);
 
         private static Template? Build(string path, int size, int from)
         {

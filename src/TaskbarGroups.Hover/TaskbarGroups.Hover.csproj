@@ -26,6 +26,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="..\assets\Icon.ico" Link="Icon.ico" />
+    <InternalsVisibleTo Include="TaskbarGroups.Hover.Tests" />
   </ItemGroup>
 
 </Project>

@@ -29,11 +29,12 @@ namespace TaskbarGroups.Hover;
 internal static class TaskbarTooltip
 {
     /// <summary>
-    /// The window a taskbar tooltip lives in: a XAML popup on Windows 11, the
-    /// classic common-control tooltip on the older taskbar of Windows 10.
+    /// The windows a taskbar tooltip lives in: a XAML popup on Windows 11, the
+    /// classic common-control tooltip on the older taskbar of Windows 10. Windows 11
+    /// can have either, with a program that brings the older taskbar back (issue #46:
+    /// its tooltip stayed on top of the panel).
     /// </summary>
-    private static readonly string PopupClass =
-        WindowsVersion.IsWindows11 ? "Xaml_WindowedPopupClass" : "tooltips_class32";
+    private const string XamlPopup = "Xaml_WindowedPopupClass", ClassicTooltip = "tooltips_class32";
 
     /// <summary>
     /// Tallest a tooltip can be. The taskbar's right-click menu is the same class
@@ -138,7 +139,8 @@ internal static class TaskbarTooltip
     {
         ClassName.Clear();
         if (Native.GetClassName(hwnd, ClassName, ClassName.Capacity) == 0) return false;
-        if (!ClassName.Equals(PopupClass.AsSpan())) return false;
+        if (!ClassName.Equals(ClassicTooltip.AsSpan())
+            && !(WindowsVersion.IsWindows11 && ClassName.Equals(XamlPopup.AsSpan()))) return false;
 
         Native.GetWindowThreadProcessId(hwnd, out int pid);
         return pid == _owner;
