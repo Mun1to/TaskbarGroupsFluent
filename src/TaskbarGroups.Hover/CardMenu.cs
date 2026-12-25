@@ -139,9 +139,11 @@ internal sealed class CardMenuWindow : Form
         _p = Palette.Current();
         _rounded = Environment.OSVersion.Version.Build >= 22000;
 
-        _label = FontOf(15, FontStyle.Regular, "Segoe UI Variable Text Semibold", "Segoe UI Semibold");
+        // The weights of Windows 11's own menus: plain for what can be picked, and only the
+        // name at the top a little heavier. All of it bold was hard on the eye (issue #37).
+        _label = FontOf(15, FontStyle.Regular, "Segoe UI Variable Text", "Segoe UI");
         _note = FontOf(13, FontStyle.Regular, "Segoe UI Variable Text", "Segoe UI");
-        _title = FontOf(15, FontStyle.Bold, "Segoe UI Variable Text", "Segoe UI");
+        _title = FontOf(15, FontStyle.Regular, "Segoe UI Variable Text Semibold", "Segoe UI Semibold");
         _detail = FontOf(13, FontStyle.Regular, "Segoe UI Variable Text", "Segoe UI");
         _glyph = FontOf(16, FontStyle.Regular, "Segoe Fluent Icons", "Segoe MDL2 Assets");
 
