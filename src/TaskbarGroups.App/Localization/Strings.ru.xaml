@@ -95,6 +95,7 @@
     <s:String x:Key="Loc_Editor_TitleEdit">Изменить группу</s:String>
     <s:String x:Key="Loc_Editor_NameLabel">Название группы</s:String>
     <s:String x:Key="Loc_Editor_NamePlaceholder">Моя группа</s:String>
+    <s:String x:Key="Loc_Editor_NameTaken">На панели задач уже закреплено что-то с таким названием, и это не группа, поэтому Windows назовет эту группу «{0} (2)». Другое название решит проблему.</s:String>
     <s:String x:Key="Loc_Editor_ChangeIcon">Сменить значок</s:String>
     <s:String x:Key="Loc_Editor_Emoji">Эмодзи</s:String>
     <s:String x:Key="Loc_Editor_Shortcuts">Ярлыки</s:String>
@@ -262,10 +263,17 @@
     <s:String x:Key="Loc_Settings_DelayNormal">Обычная</s:String>
     <s:String x:Key="Loc_Settings_DelayRelaxed">Длинная</s:String>
     <s:String x:Key="Loc_Settings_AnimateTitle">Анимация панели</s:String>
-    <s:String x:Key="Loc_Settings_AnimateSubtitle">Как группа появляется и исчезает: слегка приподнимается, пока проявляются ее приложения, или выезжает из-за панели задач, как меню «Пуск». Если в Windows отключены эффекты анимации, панель не двигается.</s:String>
+    <s:String x:Key="Loc_Settings_AnimateSubtitle">Как появляется и исчезает группа: слегка приподнимаясь, из-за панели задач, как меню «Пуск», или так же, а значки поднимаются следом. Если в Windows отключены эффекты анимации, панель не двигается.</s:String>
     <s:String x:Key="Loc_Settings_AnimateNone">Нет</s:String>
     <s:String x:Key="Loc_Settings_AnimatePeek">Всплытие</s:String>
     <s:String x:Key="Loc_Settings_AnimateRise">Из-за панели задач</s:String>
+    <s:String x:Key="Loc_Settings_AnimateApps">Значки снизу</s:String>
+    <s:String x:Key="Loc_Settings_RunningTitle">Отмечать открытые приложения</s:String>
+    <s:String x:Key="Loc_Settings_RunningSubtitle">Короткая черта под приложениями группы, которые уже открыты, как на панели задач.</s:String>
+    <s:String x:Key="Loc_Settings_MenuTitle">Контекстное меню приложений</s:String>
+    <s:String x:Key="Loc_Settings_MenuSubtitle">Для приложений в группе: классическое меню Windows или короткое современное с пунктом «Показать дополнительные параметры» внизу, который открывает классическое.</s:String>
+    <s:String x:Key="Loc_Settings_MenuWindows">Классическое меню Windows</s:String>
+    <s:String x:Key="Loc_Settings_MenuModern">Современное</s:String>
     <s:String x:Key="Loc_Settings_UpdatesTitle">Проверять обновления при запуске</s:String>
     <s:String x:Key="Loc_Settings_UpdatesSubtitle">Если вышла новая версия, приложение предложит её при запуске. Если выключить, проверка будет только по запросу.</s:String>
     <s:String x:Key="Loc_Settings_UpdatesCheckNow">Проверить сейчас</s:String>

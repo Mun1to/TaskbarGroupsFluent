@@ -95,6 +95,7 @@
     <s:String x:Key="Loc_Editor_TitleEdit">编辑分组</s:String>
     <s:String x:Key="Loc_Editor_NameLabel">分组名称</s:String>
     <s:String x:Key="Loc_Editor_NamePlaceholder">我的分组</s:String>
+    <s:String x:Key="Loc_Editor_NameTaken">任务栏上已固定了一个同名项目，它不是分组，因此 Windows 会将此分组显示为“{0} (2)”。换一个名称即可避免。</s:String>
     <s:String x:Key="Loc_Editor_ChangeIcon">更换图标</s:String>
     <s:String x:Key="Loc_Editor_Emoji">表情符号</s:String>
     <s:String x:Key="Loc_Editor_Shortcuts">快捷方式</s:String>
@@ -262,10 +263,17 @@
     <s:String x:Key="Loc_Settings_DelayNormal">标准</s:String>
     <s:String x:Key="Loc_Settings_DelayRelaxed">长</s:String>
     <s:String x:Key="Loc_Settings_AnimateTitle">面板动画</s:String>
-    <s:String x:Key="Loc_Settings_AnimateSubtitle">展开和收起时，面板可轻轻浮起并淡入应用图标，也可像“开始”菜单一样从任务栏滑出。关闭 Windows 动画效果时将不播放动画。</s:String>
+    <s:String x:Key="Loc_Settings_AnimateSubtitle">展开和收起时，面板可轻轻浮起并淡入应用图标，可像“开始”菜单一样从任务栏滑出，也可在滑出后让图标从下方升起。关闭 Windows 动画效果时将不播放动画。</s:String>
     <s:String x:Key="Loc_Settings_AnimateNone">无</s:String>
     <s:String x:Key="Loc_Settings_AnimatePeek">轻轻浮起</s:String>
     <s:String x:Key="Loc_Settings_AnimateRise">从任务栏滑出</s:String>
+    <s:String x:Key="Loc_Settings_AnimateApps">图标从下方升起</s:String>
+    <s:String x:Key="Loc_Settings_RunningTitle">标记已打开的应用</s:String>
+    <s:String x:Key="Loc_Settings_RunningSubtitle">在分组中已打开的应用下方显示一条短线，与任务栏一致。</s:String>
+    <s:String x:Key="Loc_Settings_MenuTitle">应用的右键菜单</s:String>
+    <s:String x:Key="Loc_Settings_MenuSubtitle">分组中应用的右键菜单：Windows 经典菜单，或简洁的现代菜单，其底部的“显示更多选项”可打开经典菜单。</s:String>
+    <s:String x:Key="Loc_Settings_MenuWindows">Windows 经典菜单</s:String>
+    <s:String x:Key="Loc_Settings_MenuModern">现代菜单</s:String>
     <s:String x:Key="Loc_Settings_UpdatesTitle">打开应用时检查更新</s:String>
     <s:String x:Key="Loc_Settings_UpdatesSubtitle">有新版本时，应用会在打开时提示你。关闭后，只有在你要求时才会检查。</s:String>
     <s:String x:Key="Loc_Settings_UpdatesCheckNow">立即检查</s:String>

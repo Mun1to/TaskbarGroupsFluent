@@ -247,7 +247,7 @@ namespace TaskbarGroups.Core
             return ids;
         }
 
-        private static bool IsOurFlyout(string target)
+        internal static bool IsOurFlyout(string target)
         {
             if (string.IsNullOrEmpty(target)) return false;
             try

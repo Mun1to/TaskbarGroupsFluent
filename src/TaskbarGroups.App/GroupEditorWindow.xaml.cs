@@ -71,7 +71,7 @@ public partial class GroupEditorWindow : FluentWindow
             if (_gridIcon) RebuildGridIcon();
             UpdatePreview();
         };
-        NameTextBox.TextChanged += (_, _) => UpdatePreview();
+        NameTextBox.TextChanged += (_, _) => { UpdatePreview(); WarnOfTakenName(); };
 
         ColumnsCombo.Items.Add(Loc.Get("Loc_Editor_ColumnsAuto"));
         for (int n = 1; n <= 8; n++) ColumnsCombo.Items.Add(n.ToString());
@@ -135,6 +135,19 @@ public partial class GroupEditorWindow : FluentWindow
 
         _loadingPanel = false;
         UpdatePreview();
+    }
+
+    /// <summary>
+    /// Says it while the name is being typed when Windows will not show it as it is: with
+    /// something else on the taskbar called the same, this group comes out as "Name (2)",
+    /// which read as a fault of the app (issue #43).
+    /// </summary>
+    private void WarnOfTakenName()
+    {
+        string name = (NameTextBox.Text ?? "").Trim();
+        bool taken = TaskbarPin.IsNameTaken(name);
+        if (taken) NameTakenText.Text = Loc.Format("Loc_Editor_NameTaken", name);
+        NameTakenNote.Visibility = taken ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void LoadPanelOptions(Category category)

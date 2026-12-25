@@ -80,6 +80,25 @@ namespace TaskbarGroups.Core
         }
 
         /// <summary>
+        /// Whether something pinned to the taskbar that is not a group goes by
+        /// <paramref name="name"/> already. Windows then calls the group's button
+        /// "Name (2)", which looked like a fault of this app until its user found the
+        /// program with the same name (issue #43).
+        /// </summary>
+        public static bool IsNameTaken(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name)) return false;
+            try
+            {
+                string link = Path.Combine(PinnedDir, name.Trim() + ".lnk");
+                return File.Exists(link)
+                    && !(ShellLink.TryReadPinnedShortcut(link, requireArguments: true, out string target, out _, out _)
+                        && PinnedGroups.IsOurFlyout(target));
+            }
+            catch { return false; } // a folder that can't be read
+        }
+
+        /// <summary>
         /// Overwrites the pinned copy with the freshly built shortcut (new icon /
         /// target) and notifies the shell of the change.
         /// </summary>

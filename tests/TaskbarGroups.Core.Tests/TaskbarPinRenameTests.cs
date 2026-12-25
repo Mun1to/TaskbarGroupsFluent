@@ -60,4 +60,38 @@ public class TaskbarPinRenameTests
         }
         finally { Directory.Delete(pins, true); }
     }
+
+    // Issue #43 again: the editor says it before the group is pinned, when something
+    // on the taskbar already goes by the name the group is given.
+    [Fact]
+    public void ANameIsTakenByAnythingPinnedThatIsNotAGroup()
+    {
+        string root = Directory.CreateTempSubdirectory("tbg-taken-").FullName;
+        string pins = Directory.CreateDirectory(Path.Combine(root, "pins")).FullName;
+        string oldPins = Environment.GetEnvironmentVariable("TBGF_PINNED_DIR");
+        try
+        {
+            Environment.SetEnvironmentVariable("TBGF_PINNED_DIR", pins);
+            string program = Path.Combine(root, "Harness.exe"), panel = Path.Combine(root, "TaskbarGroups.Background.exe");
+            File.WriteAllText(program, "");
+            File.WriteAllText(panel, "");
+            ShellLink.InstallShortcut(program, "", "Harness", root, program, Path.Combine(pins, "Harness.lnk"), "");
+            ShellLink.InstallShortcut(panel, Category.AppIdPrefix + "Games", "Games", root, panel, Path.Combine(pins, "Games.lnk"), "Games");
+
+            Assert.True(TaskbarPin.IsNameTaken("Harness"));
+            Assert.True(TaskbarPin.IsNameTaken(" harness "));
+            Assert.False(TaskbarPin.IsNameTaken("Games"));   // a group: its own button, or one of the same name
+            Assert.False(TaskbarPin.IsNameTaken("Fun"));
+            Assert.False(TaskbarPin.IsNameTaken(""));
+            Assert.False(TaskbarPin.IsNameTaken("a:b|c?"));
+
+            File.WriteAllText(Path.Combine(pins, "Broken.lnk"), "");
+            Assert.True(TaskbarPin.IsNameTaken("Broken"));   // Windows goes by the file, whatever is in it
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("TBGF_PINNED_DIR", oldPins);
+            Directory.Delete(root, true);
+        }
+    }
 }

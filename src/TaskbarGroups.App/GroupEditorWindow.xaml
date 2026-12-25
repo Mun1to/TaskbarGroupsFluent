@@ -136,22 +136,32 @@
                         <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="{DynamicResource Loc_Editor_NameLabel}" FontSize="13" Margin="0,0,0,4"
                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                            <ui:TextBox x:Name="NameTextBox" PlaceholderText="{DynamicResource Loc_Editor_NamePlaceholder}"
-                                        Margin="0,0,0,10" />
-                            <StackPanel Orientation="Horizontal">
+                            <ui:TextBox x:Name="NameTextBox" PlaceholderText="{DynamicResource Loc_Editor_NamePlaceholder}" />
+                            <!-- Issue #43: something else on the taskbar goes by this name. It stops nothing. -->
+                            <DockPanel x:Name="NameTakenNote" Margin="0,8,0,0" Visibility="Collapsed">
+                                <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Warning24" FontSize="16"
+                                               VerticalAlignment="Top" Margin="0,1,8,0"
+                                               Foreground="{DynamicResource SystemFillColorCautionBrush}" />
+                                <TextBlock x:Name="NameTakenText" FontSize="13" TextWrapping="Wrap"
+                                           AutomationProperties.LiveSetting="Polite"
+                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            </DockPanel>
+                            <!-- It wraps: in Russian the three don't fit in a row. -->
+                            <WrapPanel Margin="0,4,0,0">
                                 <ui:Button Content="{DynamicResource Loc_Editor_ChangeIcon}"
                                            Icon="{ui:SymbolIcon Image24}"
-                                           Margin="0,0,8,0"
+                                           Margin="0,6,8,0"
                                            Click="ChangeIcon_Click" />
                                 <ui:Button Content="{DynamicResource Loc_Editor_Emoji}"
                                            Icon="{ui:SymbolIcon Emoji24}"
-                                           Margin="0,0,8,0"
+                                           Margin="0,6,8,0"
                                            Click="ChangeEmoji_Click" />
                                 <ui:Button Content="{DynamicResource Loc_Editor_GridIcon}"
                                            Icon="{ui:SymbolIcon Grid24}"
+                                           Margin="0,6,0,0"
                                            ToolTip="{DynamicResource Loc_Editor_GridIconTip}"
                                            Click="GridIcon_Click" />
-                            </StackPanel>
+                            </WrapPanel>
                         </StackPanel>
                     </Grid>
                 </ui:Card>
