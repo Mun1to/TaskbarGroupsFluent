@@ -56,12 +56,13 @@ namespace TaskbarGroups.Core
             if (entry == null || _windows.Count == 0 || entry.IsSeparator || entry.IsGroup) return false;
             try
             {
-                if (entry.isWindowsApp)
+                string? app = entry.isWindowsApp ? entry.FilePath : ShellFolder.AppIdOf(entry.ShellItem);
+                if (app is not null)
                 {
-                    if (Matches(ProgramOf(string.Empty, entry.FilePath), entry.FilePath)) return true;
+                    if (Matches(ProgramOf(string.Empty, app), app)) return true;
                     // A desktop app from the list is known there by an id of its own,
                     // which its windows often don't carry: then its program tells.
-                    return Known(AppCatalog.DesktopLaunchPath(entry.FilePath));
+                    return Known(AppCatalog.DesktopLaunchPath(app));
                 }
                 return Known(entry.IsShellItem ? ShellFolder.PathOf(entry.ShellItem) : entry.FilePath);
             }
@@ -98,7 +99,9 @@ namespace TaskbarGroups.Core
                 {
                     if (string.Equals(appId, window.AppId, StringComparison.OrdinalIgnoreCase)) return true;
                 }
-                else if (program && string.Equals(path, window.Path, StringComparison.OrdinalIgnoreCase)) return true;
+                // Without an id to go by, a window that says it is a web app is not the browser's own.
+                else if (program && !window.AppId.Contains("._crx_", StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(path, window.Path, StringComparison.OrdinalIgnoreCase)) return true;
             }
             return false;
         }

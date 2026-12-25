@@ -47,6 +47,26 @@ public class ProgramPlaceTests : IDisposable
         Assert.Null(ProgramPlace.ToElevate(ProgramShortcut.ForGroup("Games")));
     }
 
+    [Fact] // It is still a program on disk, under another name.
+    public void WhatIsInTheRecycleBinIsNeitherRunNorShown()
+    {
+        Directory.CreateDirectory(Path.Combine(_root, "$Recycle.Bin", "S-1-5-21"));
+        string gone = Make(Path.Combine("$Recycle.Bin", "S-1-5-21", "$RABC123.exe"));
+        Assert.Null(ProgramPlace.ToElevate(Entry(gone)));
+        Assert.Null(ProgramPlace.ToShow(Entry(gone)));
+        Assert.Null(ProgramPlace.ToShow(new ProgramShortcut { ShellItem = gone, name = "x" }));
+    }
+
+    [Fact]
+    public void TheMenuGetsBothAtOnceAndNeverWaitsForThem()
+    {
+        string exe = Make("a program.exe");
+        Assert.Equal((exe, exe), ProgramPlace.Of(Entry(exe), 5000));
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        ProgramPlace.Of(Entry(@"\\192.0.2.1\nowhere\program.exe"), 100); // an address no machine has
+        Assert.True(clock.ElapsedMilliseconds < 2000, $"{clock.ElapsedMilliseconds} ms");
+    }
+
     [Fact]
     public void ItsPlaceIsTheProgramsAndNotTheShortcuts()
     {

@@ -632,22 +632,28 @@ public partial class PopupWindow : Window
     /// <summary>
     /// Marks the programs of the panel that are open, as they are found, on a thread of
     /// its own: the panel never waits for it. Looked at once per showing, since picking
-    /// something closes the panel.
+    /// something closes the panel. One thread per drive, as in <see cref="CheckAppsLater"/>.
     /// </summary>
     private void MarkRunningLater(System.Collections.Generic.List<PopupItem> items)
     {
         if (Settings.settingInfo?.showRunning == false || items.Count == 0) return;
 
+        var open = new Lazy<RunningPrograms>(RunningPrograms.Now);
+        foreach (var drive in items.Where(i => !i.IsSeparator).GroupBy(i => DriveOf(i.Shortcut), StringComparer.OrdinalIgnoreCase))
+            MarkRunning(drive.ToList(), open);
+    }
+
+    private void MarkRunning(System.Collections.Generic.List<PopupItem> items, Lazy<RunningPrograms> open)
+    {
         int listing = _listing;
         var thread = new System.Threading.Thread(() =>
         {
             try
             {
-                var open = RunningPrograms.Now();
                 foreach (var item in items)
                 {
                     if (_listing != listing) return;
-                    if (!open.Has(item.Shortcut)) continue;
+                    if (!open.Value.Has(item.Shortcut)) continue;
                     var running = item;
                     Dispatcher.BeginInvoke(() => { if (_listing == listing) running.IsRunning = true; }, DispatcherPriority.Background);
                 }
@@ -1118,6 +1124,7 @@ public partial class PopupWindow : Window
             var move = new TranslateTransform(from.X, from.Y);
             element.RenderTransform = move;
             element.Opacity = 0;
+            element.IsHitTestVisible = false;
             apps.Add((element, move, from));
         }
         return apps;
@@ -1138,6 +1145,8 @@ public partial class PopupWindow : Window
             apps[i].Move.Y = apps[i].From.Y * left;
             // Out of sight while the edge of the panel would still cut its name off.
             apps[i].Element.Opacity = Math.Clamp(1 - left * 2.6, 0, 1);
+            // Nor can it be clicked before it is seen: it is still where another one goes.
+            apps[i].Element.IsHitTestVisible = apps[i].Element.Opacity > 0.5;
         }
     }
 
@@ -1151,6 +1160,7 @@ public partial class PopupWindow : Window
                 || element.RenderTransform is not TranslateTransform) continue;
             element.ClearValue(RenderTransformProperty);
             element.ClearValue(OpacityProperty);
+            element.ClearValue(IsHitTestVisibleProperty);
         }
     }
 
@@ -1875,15 +1885,16 @@ public partial class PopupWindow : Window
         if (name is null) return;
         if (!ItemMenu.Wanted) { ShowMenu(name, x, y, null); return; }
 
+        var (program, file) = ProgramPlace.Of(entry);
         var lines = new System.Collections.Generic.List<ItemMenu.Line?>
         { new(ItemMenu.OpenGlyph, ItemMenu.Open, () => { Launch(entry); Root.CloseOnce(); }) };
-        if (ProgramPlace.ToElevate(entry) is { } program)
+        if (program is not null)
             lines.Add(new(ItemMenu.AdminGlyph, ItemMenu.RunAsAdmin, () =>
             {
                 Launch(new ProgramShortcut { FilePath = program, name = entry.name, Arguments = entry.Arguments, RunAsAdmin = true });
                 Root.CloseOnce();
             }));
-        if (ProgramPlace.ToShow(entry) is { } file)
+        if (file is not null)
             lines.Add(new(ItemMenu.FolderGlyph, ItemMenu.FileLocation, () => { ProgramPlace.Show(file); Root.CloseOnce(); }));
         lines.Add(null);
         lines.Add(new(ItemMenu.MoreGlyph, ItemMenu.More, () => ShowMenu(name, x, y, null)));

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using TaskbarGroups.Core;
 using Xunit;
 
@@ -55,6 +56,25 @@ public class RunningProgramsTests : IDisposable
         var onlyMail = Open((browser, "Chrome._crx_mail"));
         Assert.False(onlyMail.Has(Program(chrome)));
         Assert.True(onlyMail.Has(Program(mail)));
+
+        // Added by its .exe, the browser has no id of its own to tell.
+        Assert.True(onlyBrowser.Has(Program(browser)));
+        Assert.False(onlyMail.Has(Program(browser)));
+    }
+
+    [Fact] // In a group that shows "All apps" an app is an item of that folder.
+    public void AnAppOfTheApplicationsFolderGoesByItsIdToo()
+    {
+        foreach (var real in ShellFolder.List(ShellFolder.AllApps, out _).Take(20))
+        {
+            string id = ShellFolder.AppIdOf(real.Id);
+            Assert.False(string.IsNullOrEmpty(id), real.Name);
+            var app = new ProgramShortcut { ShellItem = real.Id, name = real.Name };
+            Assert.True(Open((@"C:\Windows\System32\ApplicationFrameHost.exe", id)).Has(app), real.Name);
+            Assert.False(Open((@"C:\Windows\System32\ApplicationFrameHost.exe", "Other.App_abc!App")).Has(app), real.Name);
+        }
+        Assert.Null(ShellFolder.AppIdOf(Path.Combine(Environment.SystemDirectory, "notepad.exe")));
+        Assert.Null(ShellFolder.AppIdOf(null));
     }
 
     [Fact]

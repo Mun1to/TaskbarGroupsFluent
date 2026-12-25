@@ -3,6 +3,7 @@
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Threading;
 
 namespace TaskbarGroups.Core
 {
@@ -12,6 +13,24 @@ namespace TaskbarGroups.Core
     /// </summary>
     public static class ProgramPlace
     {
+        /// <summary>
+        /// Both answers, found away from the caller's thread and without waiting for a
+        /// drive that is asleep or a server that is gone: what is not known in time is null.
+        /// </summary>
+        public static (string? Elevate, string? Show) Of(ProgramShortcut entry, int waitMs = 400)
+        {
+            string? elevate = null, show = null;
+            var ask = new Thread(() =>
+            {
+                Volatile.Write(ref elevate, ToElevate(entry));
+                Volatile.Write(ref show, ToShow(entry));
+            }) { IsBackground = true, Name = "program-place" };
+            ask.SetApartmentState(ApartmentState.STA);
+            ask.Start();
+            ask.Join(waitMs);
+            return (Volatile.Read(ref elevate), Volatile.Read(ref show));
+        }
+
         /// <summary>
         /// What to start to run <paramref name="entry"/> as administrator, or null when
         /// that makes no sense for it: a document, a folder, a web address, a Store app,
@@ -64,10 +83,13 @@ namespace TaskbarGroups.Core
         private static string? PathOf(ProgramShortcut entry)
         {
             if (entry.IsGroup || entry.IsSeparator) return null;
-            if (entry.IsShellItem) return ShellFolder.PathOf(entry.ShellItem);
-            return entry.isWindowsApp
-                ? AppCatalog.DesktopLaunchPath(entry.FilePath)
+            string? app = entry.isWindowsApp ? entry.FilePath : ShellFolder.AppIdOf(entry.ShellItem);
+            string? path = app is not null ? AppCatalog.DesktopLaunchPath(app)
+                : entry.IsShellItem ? ShellFolder.PathOf(entry.ShellItem)
                 : Environment.ExpandEnvironmentVariables(entry.FilePath ?? string.Empty);
+            // What was deleted is still on disk, inside the Recycle Bin and under another
+            // name: nothing to run, and nowhere to take anyone.
+            return path is null || path.Contains(@"\$Recycle.Bin\", StringComparison.OrdinalIgnoreCase) ? null : path;
         }
 
         private static string TargetOf(string path)

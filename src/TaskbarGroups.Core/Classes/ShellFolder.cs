@@ -211,6 +211,32 @@ namespace TaskbarGroups.Core
 
         private const string AppsFolderPrefix = @"shell:AppsFolder\";
 
+        /// <summary>
+        /// The app id of an item of <see cref="AllApps"/>, or null for one from anywhere
+        /// else. The item gives the id as its name, but not which folder it is from.
+        /// </summary>
+        public static string? AppIdOf(string? source)
+        {
+            if (string.IsNullOrWhiteSpace(source)) return null;
+            IntPtr folder = IntPtr.Zero, pidl = IntPtr.Zero;
+            IShellItem? item = null;
+            try
+            {
+                folder = IdList(AllApps);
+                pidl = IdList(source);
+                if (folder == IntPtr.Zero || pidl == IntPtr.Zero || !ILIsParent(folder, pidl, true)) return null;
+                item = Create(source);
+                return item is not null && item.GetDisplayName(SIGDN_PARENTRELATIVEPARSING, out string? id) == 0 ? id : null;
+            }
+            catch { return null; }
+            finally
+            {
+                if (item is not null) Marshal.ReleaseComObject(item);
+                Marshal.FreeCoTaskMem(pidl);
+                Marshal.FreeCoTaskMem(folder);
+            }
+        }
+
         // The shell centres a small logo when it has no image at the requested size
         // (see AppCatalog.IsPaddedTile). Use the item's real icon when there is one;
         // otherwise crop the logo out of the tile so it fills its slot.
@@ -379,6 +405,7 @@ namespace TaskbarGroups.Core
         }
 
         private const uint SIGDN_NORMALDISPLAY = 0;
+        private const uint SIGDN_PARENTRELATIVEPARSING = 0x80018001;
         private const uint SFGAO_FOLDER = 0x20000000;
         private const uint SFGAO_STREAM = 0x00400000;
         private const uint SFGAO_HIDDEN = 0x00080000;
@@ -446,6 +473,9 @@ namespace TaskbarGroups.Core
 
         [DllImport("shell32.dll")]
         private static extern uint ILGetSize(IntPtr pidl);
+
+        [DllImport("shell32.dll")]
+        private static extern bool ILIsParent(IntPtr folder, IntPtr item, bool immediate);
 
         [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
         private static extern int SHParseDisplayName(string name, IntPtr pbc, out IntPtr pidl, uint sfgaoIn, out uint sfgaoOut);
