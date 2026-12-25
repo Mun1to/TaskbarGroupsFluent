@@ -11,7 +11,7 @@ namespace TaskbarGroups.App;
 /// <summary>
 /// Application settings. Hover-to-open needs more than a stored flag: it runs as a
 /// resident process, so the switch starts and stops it and registers it to run at
-/// sign-in. The panel animation is only stored, and every panel reads it as it shows.
+/// sign-in. What only changes the panel is just stored, and every panel reads it as it shows.
 /// </summary>
 public partial class SettingsWindow : FluentWindow
 {
@@ -31,8 +31,14 @@ public partial class SettingsWindow : FluentWindow
         AnimationBox.Items.Add(Loc.Get("Loc_Settings_AnimateNone"));
         AnimationBox.Items.Add(Loc.Get("Loc_Settings_AnimatePeek"));
         AnimationBox.Items.Add(Loc.Get("Loc_Settings_AnimateRise"));
+        AnimationBox.Items.Add(Loc.Get("Loc_Settings_AnimateApps"));
         AnimationBox.SelectedIndex = System.Math.Max(0,
             System.Array.IndexOf(PanelAnimation.All, Settings.settingInfo.panelAnimation));
+        RunningToggle.IsChecked = Settings.settingInfo.showRunning;
+        MenuBox.Items.Add(Loc.Get("Loc_Settings_MenuWindows"));
+        MenuBox.Items.Add(Loc.Get("Loc_Settings_MenuModern"));
+        MenuBox.SelectedIndex = System.Math.Max(0,
+            System.Array.IndexOf(ProgramMenu.All, Settings.settingInfo.programMenu));
 
         UpdatesToggle.IsChecked = Settings.settingInfo.checkUpdatesOnStart;
 
@@ -116,6 +122,25 @@ public partial class SettingsWindow : FluentWindow
         if (index < 0 || index >= PanelAnimation.All.Length) return;
 
         Settings.settingInfo.panelAnimation = PanelAnimation.All[index];
+        Settings.writeXML();
+    }
+
+    private void RunningToggle_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+
+        Settings.settingInfo.showRunning = RunningToggle.IsChecked == true;
+        Settings.writeXML();
+    }
+
+    private void MenuBox_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading) return;
+
+        int index = MenuBox.SelectedIndex;
+        if (index < 0 || index >= ProgramMenu.All.Length) return;
+
+        Settings.settingInfo.programMenu = ProgramMenu.All[index];
         Settings.writeXML();
     }
 

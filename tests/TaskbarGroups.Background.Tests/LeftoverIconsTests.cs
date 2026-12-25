@@ -67,6 +67,25 @@ public class LeftoverIconsTests
     public void APanelLeftOpenByAClickStillKnowsItsButton()
         => Assert.InRange(Assert.Single(Panel.Value.Clicked, s => s.After == "clicked, how far from its button").Moves, 0, 2);
 
+    // Issue #37: the app's own right-click menu. It reaches outside the panel, so the panel
+    // waits while it is up; and one that has closed must not leave the panel waiting.
+    [Theory]
+    [InlineData("its menu open, and the mouse gone", true)]
+    [InlineData("a press on that menu", true)]
+    [InlineData("the menu closed, and the mouse gone", false)]
+    [InlineData("a line of the menu picked", false)]
+    public void ThePanelStaysForAsLongAsItsOwnMenuIsOpen(string after, bool onScreen)
+        => Assert.Equal(onScreen, Assert.Single(Panel.Value.Clicked, s => s.After == after).OnScreen);
+
+    [Fact]
+    public void TheModernMenuOffersWhatMakesSenseForTheEntry()
+    {
+        Assert.Equal(new[] { ItemMenu.Open, ItemMenu.FileLocation, "", ItemMenu.More }, _document);
+        Assert.Equal(new[] { ItemMenu.Open, ItemMenu.RunAsAdmin, ItemMenu.FileLocation, "", ItemMenu.More }, _program);
+    }
+
+    private static string[] _document = [], _program = [];
+
     [Fact] // The same group can have a button on the taskbar of each screen.
     public void HoveringItOnAnotherButtonTakesThePanelThere()
         => Assert.True(Assert.Single(Panel.Value.Clicked, s => s.After == "hovered on its other button") is { OnScreen: true, Moves: > 0 });
@@ -79,7 +98,7 @@ public class LeftoverIconsTests
     public void APanelIsNeverShownWithTheIconsOfTheGroupBefore()
     {
         var shown = Panel.Value.Shown;
-        Assert.Equal(36, shown.Count);
+        Assert.Equal(48, shown.Count);
         Assert.All(shown.Where(s => !s.Settled),
             s => Assert.True(s.Other == 0, $"{s} came in with the icons of the group before"));
         // The animated ones start with no icons in sight, faded out or behind the taskbar.
@@ -159,7 +178,7 @@ public class LeftoverIconsTests
 
             GetWindowRect(FindWindow("Shell_TrayWnd", null), out RECT bar);
             var button = new HoverAnchor(bar.Left + 600, bar.Top, bar.Left + 644, bar.Bottom);
-            foreach (string style in new[] { PanelAnimation.None, PanelAnimation.Peek, PanelAnimation.Rise })
+            foreach (string style in PanelAnimation.All)
             {
                 Animate(animation = style);
                 foreach (string next in new[] { "Red", "Blue", "Red", "Wide", "Red", "Blue" })
@@ -240,6 +259,54 @@ public class LeftoverIconsTests
             steps.Add(new Step(after, !panel.IsParked, moves));
         }
 
+        async Task OwnMenu()
+        {
+            // Cloaked as its window is made, before it is shown.
+            bool hidden = true;
+            ItemMenu.Built = built => System.Windows.PresentationSource.AddSourceChangedHandler(built, (_, e) =>
+            {
+                if (e.NewSource is not HwndSource source) return;
+                int cloak = 1;
+                hidden &= !IsWindowVisible(source.Handle) && DwmSetWindowAttribute(source.Handle, DWMWA_CLOAK, ref cloak, sizeof(int)) == 0;
+            });
+            Animate(PanelAnimation.None, ProgramMenu.Modern);
+            System.Windows.Controls.ContextMenu Open(ProgramShortcut entry)
+            {
+                typeof(PopupWindow).GetMethod("ShowItemMenu", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(panel, new object[] { new PopupItem { Shortcut = entry }, button.CenterX, button.CenterY - 200, false });
+                Assert.True(hidden, "the menu would have been seen");
+                return (System.Windows.Controls.ContextMenu)Own(panel, "_menu");
+            }
+            string[] Says(System.Windows.Controls.ContextMenu menu)
+                => menu.Items.Cast<object>().Select(l => (l as System.Windows.Controls.MenuItem)?.Header as string ?? "").ToArray();
+
+            await Hover();
+            ProgramShortcut document = Read("Red").ShortcutList[0];
+            var menu = Open(new ProgramShortcut { FilePath = Environment.ProcessPath, name = "Program" });
+            _program = Says(menu);
+            menu.IsOpen = false;
+
+            await Hover();
+            menu = Open(document);
+            _document = Says(menu);
+            mouse = away;
+            await Then("its menu open, and the mouse gone", 1100);
+            mouse = away with { Left = true };
+            await Then("a press on that menu");
+            mouse = away;
+            menu.IsOpen = false;
+            await Then("the menu closed, and the mouse gone", 1100);
+
+            await Hover();
+            bool ran = false;
+            menu = ItemMenu.Build(panel, new ItemMenu.Line[] { new("", "x", () => { ran = true; panel.HideForReuse(); }) }, true, run => run());
+            ((System.Windows.Automation.Provider.IInvokeProvider)new System.Windows.Automation.Peers.MenuItemAutomationPeer(
+                (System.Windows.Controls.MenuItem)menu.Items[0])).Invoke();
+            await Then("a line of the menu picked");
+            Assert.True(ran);
+            Animate(PanelAnimation.None);
+        }
+
         try
         {
             await Hover();
@@ -291,9 +358,12 @@ public class LeftoverIconsTests
             mouse = other;
             App.ShowGroup(panel, "Red", button with { Left = button.Left + 200, Right = button.Right + 200 });
             await Then("hovered on its other button", 100);
+
+            await OwnMenu();
         }
         finally
         {
+            ItemMenu.Built = null;
             PopupWindow.MouseForTests = null;
             panel.HideForReuse();
         }
@@ -326,9 +396,9 @@ public class LeftoverIconsTests
 
     // A settings file next to the program is the portable mode: groups and settings
     // then live here too, and nobody's own are read or written.
-    private static void Animate(string style)
+    private static void Animate(string style, string menu = ProgramMenu.Windows)
         => File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "Settings.xml"),
-            $"<?xml version=\"1.0\"?><Setting><portableMode>true</portableMode><panelAnimation>{style}</panelAnimation></Setting>");
+            $"<?xml version=\"1.0\"?><Setting><portableMode>true</portableMode><panelAnimation>{style}</panelAnimation><programMenu>{menu}</programMenu></Setting>");
 
     private static void MakeGroup(string name, Color color, int apps)
     {
@@ -392,6 +462,7 @@ public class LeftoverIconsTests
     private struct RECT { public int Left, Top, Right, Bottom; }
 
     [DllImport("user32.dll")] private static extern bool PrintWindow(IntPtr hwnd, IntPtr dc, uint flags);
+    [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hwnd, out RECT r);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr FindWindow(string cls, string title);
     [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);

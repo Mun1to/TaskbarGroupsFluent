@@ -100,7 +100,22 @@ namespace TaskbarGroups.Core
         /// <summary>It slides out from behind the taskbar, as the Start menu does.</summary>
         public const string Rise = "rise";
 
-        public static readonly string[] All = { None, Peek, Rise };
+        /// <summary>The empty panel comes in first, and then its apps slide up inside it (issue #37).</summary>
+        public const string Apps = "apps";
+
+        public static readonly string[] All = { None, Peek, Rise, Apps };
+    }
+
+    /// <summary>The menus a right click on a program of a group can show.</summary>
+    public static class ProgramMenu
+    {
+        /// <summary>The one Windows makes, with what other programs add to it.</summary>
+        public const string Windows = "windows";
+
+        /// <summary>A short one of the app's own, with Windows' behind "Show more options" (issue #37).</summary>
+        public const string Modern = "modern";
+
+        public static readonly string[] All = { Windows, Modern };
     }
 
     [Serializable()]
@@ -148,6 +163,18 @@ namespace TaskbarGroups.Core
         /// </summary>
         [XmlElement]
         public string panelAnimation { get; set; } = PanelAnimation.None;
+
+        /// <summary>
+        /// The menu of a program in the panel, one of <see cref="ProgramMenu"/>. Windows'
+        /// own by default: it has always been that one, and what somebody uses from it
+        /// must not end up a click further away by itself.
+        /// </summary>
+        [XmlElement]
+        public string programMenu { get; set; } = ProgramMenu.Windows;
+
+        /// <summary>Mark the programs of a group that are open, as the taskbar does (issue #37).</summary>
+        [XmlElement]
+        public bool showRunning { get; set; } = true;
 
         /// <summary>
         /// Look for a new version when the app opens (issue #36). On by default, as it

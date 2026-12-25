@@ -272,6 +272,9 @@ public partial class PopupWindow : Window
             ? Color.FromArgb(0x11, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x22, 0x00, 0x00, 0x00));
         Resources["FlyoutLineBrush"] = Frozen(_isDark
             ? Color.FromArgb(0x55, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x40, 0x00, 0x00, 0x00));
+        // The mark of an open program: the grey the taskbar gives the ones behind.
+        Resources["FlyoutRunningBrush"] = Frozen(_isDark
+            ? Color.FromArgb(0xB4, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x90, 0x00, 0x00, 0x00));
         // The strip at the bottom that holds the group's name: a shade darker than the
         // panel, as the Start menu's is.
         Resources["FlyoutFooterBrush"] = Frozen(_isDark
@@ -623,6 +626,37 @@ public partial class PopupWindow : Window
         _itemCount = _category.AppCount;
         ItemsHost.ItemsSource = items;
         CheckAppsLater(items);
+        MarkRunningLater(items);
+    }
+
+    /// <summary>
+    /// Marks the programs of the panel that are open, as they are found, on a thread of
+    /// its own: the panel never waits for it. Looked at once per showing, since picking
+    /// something closes the panel.
+    /// </summary>
+    private void MarkRunningLater(System.Collections.Generic.List<PopupItem> items)
+    {
+        if (Settings.settingInfo?.showRunning == false || items.Count == 0) return;
+
+        int listing = _listing;
+        var thread = new System.Threading.Thread(() =>
+        {
+            try
+            {
+                var open = RunningPrograms.Now();
+                foreach (var item in items)
+                {
+                    if (_listing != listing) return;
+                    if (!open.Has(item.Shortcut)) continue;
+                    var running = item;
+                    Dispatcher.BeginInvoke(() => { if (_listing == listing) running.IsRunning = true; }, DispatcherPriority.Background);
+                }
+            }
+            catch { /* no marks this time */ }
+        })
+        { IsBackground = true, Name = "running-programs" };
+        thread.SetApartmentState(System.Threading.ApartmentState.STA);
+        thread.Start();
     }
 
     /// <summary>
@@ -732,6 +766,7 @@ public partial class PopupWindow : Window
 
         FillInLater(items, PanelLayouts.Plan(_category.PanelLayout, _category.ShowLabels, _category.Width, items.Count)
             .Template.StartsWith("Tile", StringComparison.Ordinal) ? 96 : 64);
+        MarkRunningLater(items);
     }
 
     /// <summary>
@@ -822,6 +857,7 @@ public partial class PopupWindow : Window
     {
         if (!Reusable) return;
         CloseChild();
+        CloseMenu();
         _guard?.Stop();
         StopSlide();
         _closing = false;
@@ -870,6 +906,7 @@ public partial class PopupWindow : Window
         // panel, nor finish by putting it away.
         StopSlide();
         CloseChild();
+        CloseMenu();
 
         // Still showing the group before: put away first, or that one would be seen
         // turning into this one on its way to the new place.
@@ -944,6 +981,15 @@ public partial class PopupWindow : Window
     /// <summary>How long the panel takes to come in.</summary>
     private static readonly TimeSpan ArriveTime = TimeSpan.FromMilliseconds(250);
 
+    /// <summary>
+    /// The same with the apps sliding up inside: the panel comes in during the first half
+    /// and they are all in place by the end.
+    /// </summary>
+    private static readonly TimeSpan ArriveWithAppsTime = TimeSpan.FromMilliseconds(420);
+
+    /// <summary>How far from their place the apps start, and how much of the time the last one waits for the first.</summary>
+    private const double AppsDistance = 44, AppsSpread = 0.22;
+
     /// <summary>Going away is quicker, as in Windows: by then the user is done with it.</summary>
     private static readonly TimeSpan LeaveTime = TimeSpan.FromMilliseconds(175);
 
@@ -977,6 +1023,10 @@ public partial class PopupWindow : Window
     /// through (measured: the request is turned down), so it is there whole from
     /// the first frame.
     ///
+    /// Apps: the panel comes out from behind the taskbar empty, and then its apps slide
+    /// up into place inside it, one just after another (issue #37). Leaving, it goes back
+    /// behind the taskbar whole.
+    ///
     /// Either way the apps can be clicked from the first frame. Measured on a 1080p
     /// screen at sixty moves a second or more.
     ///
@@ -1000,8 +1050,13 @@ public partial class PopupWindow : Window
             style = Animation(r, tb);
         }
 
+        // Only with a taskbar to come out from behind of.
+        bool rises = style is PanelAnimation.Rise or PanelAnimation.Apps && tb.Handle != IntPtr.Zero;
+
         // A peeking panel starts with its apps faded out, and is painted that way.
-        ContentHost.Opacity = style == PanelAnimation.Peek ? 0 : 1;
+        ShowContent();
+        if (style == PanelAnimation.Peek) ContentHost.Opacity = 0;
+        var apps = rises && style == PanelAnimation.Apps ? HideApps(tb.Edge) : null;
 
         // At the target even when it starts somewhere else: WPF only draws the part of a
         // window that is on a screen, and behind the taskbar there is next to none.
@@ -1012,8 +1067,7 @@ public partial class PopupWindow : Window
             UnseenPaint.Finish(Dispatcher);
         }
 
-        bool animated = style == PanelAnimation.Peek || (style == PanelAnimation.Rise && tb.Handle != IntPtr.Zero);
-        if (!animated)
+        if (style != PanelAnimation.Peek && !rises)
         {
             Left = target.X;
             Top = target.Y;
@@ -1026,18 +1080,77 @@ public partial class PopupWindow : Window
 
         var end = new POINT { X = x, Y = y };
 
-        if (style == PanelAnimation.Rise)
+        if (rises)
         {
             POINT from = Tucked(r, tb);
             SetWindowPos(hwnd, tb.Handle, from.X, from.Y, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE);
-            Slide(hwnd, tb.Handle, from, end, ArriveTime, EaseOut, null,
-                () => SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE));
+            Slide(hwnd, tb.Handle, from, end, apps is null ? ArriveTime : ArriveWithAppsTime,
+                apps is null ? EaseOut : p => EaseOut(Math.Min(1, p / 0.55)),
+                apps is null ? null : p => MoveApps(apps, p),
+                () =>
+                {
+                    ShowContent();
+                    SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+                });
             return;
         }
 
         POINT start = Nudged(r, tb);
         SetWindowPos(hwnd, HWND_TOPMOST, start.X, start.Y, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE);
-        Slide(hwnd, IntPtr.Zero, start, end, ArriveTime, EaseOut, e => ContentHost.Opacity = e, null);
+        Slide(hwnd, IntPtr.Zero, start, end, ArriveTime, EaseOut, p => ContentHost.Opacity = EaseOut(p), null);
+    }
+
+    // The apps of the panel, each out of sight and moved towards the taskbar, which is
+    // where they come from. The name of the group and its buttons stay with the panel.
+    private System.Collections.Generic.List<(UIElement Element, TranslateTransform Move, Vector From)> HideApps(TaskbarHelper.Edge edge)
+    {
+        Vector from = edge switch
+        {
+            TaskbarHelper.Edge.Top => new Vector(0, -AppsDistance),
+            TaskbarHelper.Edge.Left => new Vector(-AppsDistance, 0),
+            TaskbarHelper.Edge.Right => new Vector(AppsDistance, 0),
+            _ => new Vector(0, AppsDistance),
+        };
+        var apps = new System.Collections.Generic.List<(UIElement, TranslateTransform, Vector)>();
+        for (int i = 0; i < ItemsHost.Items.Count; i++)
+        {
+            if (ItemsHost.ItemContainerGenerator.ContainerFromIndex(i) is not UIElement element) continue;
+            var move = new TranslateTransform(from.X, from.Y);
+            element.RenderTransform = move;
+            element.Opacity = 0;
+            apps.Add((element, move, from));
+        }
+        return apps;
+    }
+
+    // Where the apps are at p, from 0 to 1, of the whole animation. They start once the
+    // panel is well on its way, each a little after the one before it; however many there
+    // are, the last one arrives with the end.
+    private static void MoveApps(System.Collections.Generic.List<(UIElement Element, TranslateTransform Move, Vector From)> apps, double p)
+    {
+        const double start = 0.2;
+        double each = 1 - start - AppsSpread;
+        for (int i = 0; i < apps.Count; i++)
+        {
+            double wait = start + (apps.Count > 1 ? AppsSpread * i / (apps.Count - 1) : 0);
+            double at = Math.Clamp((p - wait) / each, 0, 1), left = 1 - EaseOut(at);
+            apps[i].Move.X = apps[i].From.X * left;
+            apps[i].Move.Y = apps[i].From.Y * left;
+            apps[i].Element.Opacity = Math.Min(1, at * 2.5);
+        }
+    }
+
+    // Everything in its place and in sight, whatever an animation cut short left behind.
+    private void ShowContent()
+    {
+        ContentHost.Opacity = 1;
+        for (int i = 0; i < ItemsHost.Items.Count; i++)
+        {
+            if (ItemsHost.ItemContainerGenerator.ContainerFromIndex(i) is not UIElement element
+                || element.RenderTransform is not TranslateTransform) continue;
+            element.ClearValue(RenderTransformProperty);
+            element.ClearValue(OpacityProperty);
+        }
     }
 
     /// <summary>
@@ -1052,10 +1165,11 @@ public partial class PopupWindow : Window
         TaskbarHelper.TaskbarInfo tb = _bar;
         if (hwnd == IntPtr.Zero || !GetWindowRect(hwnd, out RECT r)) return false;
         string style = Animation(r, tb);
-        if (style != PanelAnimation.Rise && style != PanelAnimation.Peek) return false;
+        if (style is not (PanelAnimation.Rise or PanelAnimation.Apps or PanelAnimation.Peek)) return false;
+        ShowContent();
         var now = new POINT { X = r.Left, Y = r.Top };
 
-        if (style == PanelAnimation.Rise)
+        if (style != PanelAnimation.Peek)
         {
             if (tb.Handle == IntPtr.Zero) return false;
             SetWindowPos(hwnd, tb.Handle, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
@@ -1063,7 +1177,7 @@ public partial class PopupWindow : Window
             return true;
         }
 
-        Slide(hwnd, IntPtr.Zero, now, Nudged(r, tb), LeaveTime, EaseIn, e => ContentHost.Opacity = 1 - e, then);
+        Slide(hwnd, IntPtr.Zero, now, Nudged(r, tb), LeaveTime, EaseIn, p => ContentHost.Opacity = 1 - EaseIn(p), then);
         return true;
     }
 
@@ -1077,7 +1191,7 @@ public partial class PopupWindow : Window
     private string Animation(RECT r, TaskbarHelper.TaskbarInfo tb)
     {
         string style = Animation();
-        if (style != PanelAnimation.Rise || tb.Handle == IntPtr.Zero) return style;
+        if (style is not (PanelAnimation.Rise or PanelAnimation.Apps) || tb.Handle == IntPtr.Zero) return style;
 
         POINT tucked = Tucked(r, tb);
         var past = new RECT
@@ -1127,7 +1241,8 @@ public partial class PopupWindow : Window
     // Nor does a frame ever count for more than a short step: a panel opened from
     // cold is still busy for a moment after it appears (measured stalling 0.6 s),
     // and the slide waits that out instead of jumping to its end.
-    // With no window to go under, the panel keeps its place in the z-order.
+    // With no window to go under, the panel keeps its place in the z-order. The step is
+    // told how much of the time has gone by, from 0 to 1.
     private void Slide(IntPtr hwnd, IntPtr under, POINT from, POINT to, TimeSpan time,
         Func<double, double> ease, Action<double>? step, Action? done)
     {
@@ -1150,7 +1265,7 @@ public partial class PopupWindow : Window
             int x = (int)Math.Round(from.X + (to.X - from.X) * e);
             int y = (int)Math.Round(from.Y + (to.Y - from.Y) * e);
             SetWindowPos(hwnd, under, x, y, 0, 0, flags);
-            step?.Invoke(e);
+            step?.Invoke(p);
             if (p < 1) return;
 
             StopSlide();
@@ -1207,7 +1322,7 @@ public partial class PopupWindow : Window
             _clickPosition = found.Result;
             // Straight there: it already came in once.
             StopSlide();
-            ContentHost.Opacity = 1;
+            ShowContent();
             Point target = TargetOverTaskbar();
             Left = target.X;
             Top = target.Y;
@@ -1428,7 +1543,14 @@ public partial class PopupWindow : Window
             // A right-click menu is open. It reaches outside the panel, so a click
             // on it, or the cursor resting on it, would read as leaving.
             foreach (var w in Family())
+            {
                 if (w._menuOpen) return;
+                if (!w.OwnMenuOpen) continue;
+                // Once it closes, the click that closed it is not one to close the panel too.
+                _mouseWentUp = false;
+                _cursorLeftAt = null;
+                return;
+            }
 
             // A subgroup open beside the panel counts as the panel itself.
             if (InFamily(GetForegroundWindow())) { _hadFocus = true; _cursorLeftAt = null; return; }
@@ -1512,6 +1634,7 @@ public partial class PopupWindow : Window
         _closing = true;
         _guard?.Stop();
         CloseChild();
+        CloseMenu();
 
         // A subgroup leaves the cascade at once, and without a slide: a submenu
         // just goes.
@@ -1698,7 +1821,7 @@ public partial class PopupWindow : Window
 
         e.Handled = true;
         Point corner = fe.PointToScreen(new Point(0, fe.ActualHeight));
-        ShowItemMenu(item, (int)corner.X, (int)corner.Y);
+        ShowItemMenu(item, (int)corner.X, (int)corner.Y, byKeyboard: true);
     }
 
     private void Item_RightClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
@@ -1723,25 +1846,93 @@ public partial class PopupWindow : Window
         e.Handled = true;
         if (!GetCursorPos(out POINT p)) return;
 
-        System.Collections.Generic.List<(string, Action)>? extra = null;
-        if (RecycleBin.Is(_category.FolderSource))
+        string folder = _category.FolderSource;
+        System.Collections.Generic.List<(string Text, Action Run)>? extra = null;
+        if (RecycleBin.Is(folder))
             extra = new() { (RecycleBinText.RestoreAll, () => RecycleBin.RestoreAll(IntPtr.Zero, RecycleBinText.RestoreAllQuestion, RecycleBinText.Title)) };
-        ShowMenu(_category.FolderSource, p.X, p.Y, extra);
+        if (!ItemMenu.Wanted) { ShowMenu(folder, p.X, p.Y, extra); return; }
+
+        var lines = new System.Collections.Generic.List<ItemMenu.Line?>
+        { new(ItemMenu.OpenGlyph, ItemMenu.OpenFolder, () => { ShellFolder.Open(folder); Root.CloseOnce(); }) };
+        if (extra is not null)
+            foreach (var (text, run) in extra)
+                lines.Add(new(ItemMenu.RestoreGlyph, text, () => { run(); Root.CloseOnce(); }));
+        lines.Add(null);
+        lines.Add(new(ItemMenu.MoreGlyph, ItemMenu.More, () => ShowMenu(folder, p.X, p.Y, extra)));
+        ShowOwnMenu(lines, p.X, p.Y, byKeyboard: false);
     }
 
     /// <summary>
-    /// The app's own right-click menu, as File Explorer or the Start menu shows it.
-    /// A command picked from it counts as using the panel, which then closes.
+    /// The app's own right-click menu, as File Explorer or the Start menu shows it, or
+    /// the short modern one when that is what the user picked. A command picked from it
+    /// counts as using the panel, which then closes.
     /// </summary>
-    private void ShowItemMenu(PopupItem item, int x, int y)
+    private void ShowItemMenu(PopupItem item, int x, int y, bool byKeyboard = false)
     {
-        string? name = ShellContextMenu.ParsingName(item.Shortcut);
-        if (name is not null) ShowMenu(name, x, y, null);
+        ProgramShortcut entry = item.Shortcut;
+        string? name = ShellContextMenu.ParsingName(entry);
+        if (name is null) return;
+        if (!ItemMenu.Wanted) { ShowMenu(name, x, y, null); return; }
+
+        var lines = new System.Collections.Generic.List<ItemMenu.Line?>
+        { new(ItemMenu.OpenGlyph, ItemMenu.Open, () => { Launch(entry); Root.CloseOnce(); }) };
+        if (ProgramPlace.ToElevate(entry) is { } program)
+            lines.Add(new(ItemMenu.AdminGlyph, ItemMenu.RunAsAdmin, () =>
+            {
+                Launch(new ProgramShortcut { FilePath = program, name = entry.name, Arguments = entry.Arguments, RunAsAdmin = true });
+                Root.CloseOnce();
+            }));
+        if (ProgramPlace.ToShow(entry) is { } file)
+            lines.Add(new(ItemMenu.FolderGlyph, ItemMenu.FileLocation, () => { ProgramPlace.Show(file); Root.CloseOnce(); }));
+        lines.Add(null);
+        lines.Add(new(ItemMenu.MoreGlyph, ItemMenu.More, () => ShowMenu(name, x, y, null)));
+        ShowOwnMenu(lines, x, y, byKeyboard);
+    }
+
+    private System.Windows.Controls.ContextMenu? _menu;
+
+    /// <summary>
+    /// Whether the modern menu is up. Asked of the menu itself: WPF was seen not to say
+    /// when one had closed, and a panel waiting for that would never go away.
+    /// </summary>
+    private bool OwnMenuOpen => _menu is { IsOpen: true };
+
+    // The modern menu at a point of the screen, in its pixels. What was picked runs once
+    // the menu is out of the way: "Show more options" puts another one in its place.
+    private void ShowOwnMenu(System.Collections.Generic.List<ItemMenu.Line?> lines, int x, int y, bool byKeyboard)
+    {
+        if (_menuOpen || OwnMenuOpen) return;
+        TakeFocus();
+
+        System.Windows.Controls.ContextMenu? menu = null;
+        menu = ItemMenu.Build(this, lines, _isDark, run =>
+        {
+            menu!.IsOpen = false;
+            Dispatcher.BeginInvoke(run, DispatcherPriority.Background);
+        });
+        Point at = PointFromScreen(new Point(x, y));
+        menu.PlacementTarget = this;
+        menu.Placement = System.Windows.Controls.Primitives.PlacementMode.RelativePoint;
+        // The room its shadow takes, so the corner of the menu itself is at the point.
+        menu.HorizontalOffset = at.X - 16;
+        menu.VerticalOffset = at.Y - 8;
+        // Opened with the keyboard, the first line is lit, as in Windows' own menus.
+        if (byKeyboard)
+            menu.Opened += (_, _) => (menu.ItemContainerGenerator.ContainerFromIndex(0) as UIElement)?.Focus();
+        _menu = menu;
+        menu.IsOpen = true;
+    }
+
+    // The panel is going to show something else, or nothing: its menu goes with it.
+    private void CloseMenu()
+    {
+        if (_menu is { } menu) menu.IsOpen = false;
+        _menu = null;
     }
 
     private void ShowMenu(string name, int x, int y, System.Collections.Generic.IReadOnlyList<(string Text, Action Run)>? extra)
     {
-        if (_menuOpen) return;
+        if (_menuOpen || OwnMenuOpen) return;
 
         IntPtr hwnd = new WindowInteropHelper(this).Handle;
         if (hwnd == IntPtr.Zero) return;

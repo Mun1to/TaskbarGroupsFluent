@@ -182,6 +182,64 @@
                     </Grid>
                 </ui:Card>
 
+                <!-- Issue #37: which of the group's programs are open, and the menu they show. -->
+                <ui:Card Padding="16" Margin="0,10,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <ui:SymbolIcon Grid.Column="0" Symbol="AppsList24" FontSize="22"
+                                       VerticalAlignment="Center" Margin="0,0,14,0"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource Loc_Settings_RunningTitle}"
+                                       FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            <TextBlock Text="{DynamicResource Loc_Settings_RunningSubtitle}"
+                                       FontSize="12" Margin="0,3,12,0" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+
+                        <ui:ToggleSwitch Grid.Column="2" x:Name="RunningToggle"
+                                         VerticalAlignment="Center"
+                                         AutomationProperties.Name="{DynamicResource Loc_Settings_RunningTitle}"
+                                         Checked="RunningToggle_Changed"
+                                         Unchecked="RunningToggle_Changed" />
+                    </Grid>
+                </ui:Card>
+
+                <ui:Card Padding="16" Margin="0,10,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <ui:SymbolIcon Grid.Column="0" Symbol="CursorClick24" FontSize="22"
+                                       VerticalAlignment="Center" Margin="0,0,14,0"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource Loc_Settings_MenuTitle}"
+                                       FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            <TextBlock Text="{DynamicResource Loc_Settings_MenuSubtitle}"
+                                       FontSize="12" Margin="0,3,12,0" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+
+                        <ComboBox Grid.Column="2" x:Name="MenuBox" MinWidth="160"
+                                  VerticalAlignment="Center"
+                                  AutomationProperties.Name="{DynamicResource Loc_Settings_MenuTitle}"
+                                  SelectionChanged="MenuBox_Changed" />
+                    </Grid>
+                </ui:Card>
+
                 <!-- Issue #36: whether the app looks for a new version as it opens, and a
                      button to look now. -->
                 <ui:Card Padding="16" Margin="0,10,0,0">

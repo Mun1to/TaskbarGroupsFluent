@@ -83,6 +83,81 @@
             <Setter Property="Visibility" Value="{Binding HasChildren, Converter={StaticResource Visible}}" />
         </Style>
 
+        <!-- The mark on a program that is open, the one the taskbar puts under its button. -->
+        <Style x:Key="RunningMark" TargetType="Border">
+            <Setter Property="Width" Value="12" />
+            <Setter Property="Height" Value="3" />
+            <Setter Property="CornerRadius" Value="1.5" />
+            <Setter Property="Background" Value="{DynamicResource FlyoutRunningBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="Visibility" Value="{Binding IsRunning, Converter={StaticResource Visible}}" />
+        </Style>
+
+        <!-- The right-click menu of a program when the user picked the modern one, in the
+             look of Windows 11's menus. The colours come with the menu, see ItemMenu. -->
+        <Style x:Key="ItemMenu" TargetType="ContextMenu">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
+            <Setter Property="UseLayoutRounding" Value="True" />
+            <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContextMenu">
+                        <Grid Margin="16,8,16,24">
+                            <Border Background="{DynamicResource MenuBackBrush}" CornerRadius="{DynamicResource MenuCorner}">
+                                <Border.Effect>
+                                    <DropShadowEffect BlurRadius="16" ShadowDepth="5" Direction="270" Opacity="0.28" />
+                                </Border.Effect>
+                            </Border>
+                            <Border Background="{DynamicResource MenuBackBrush}" BorderBrush="{DynamicResource MenuEdgeBrush}"
+                                    BorderThickness="1" CornerRadius="{DynamicResource MenuCorner}" Padding="4">
+                                <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ItemMenuLine" TargetType="MenuItem">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="{DynamicResource MenuLineCorner}"
+                                Height="36" Padding="12,0,24,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Width="16"
+                                           VerticalAlignment="Center"
+                                           FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"
+                                           Foreground="{DynamicResource MenuGlyphBrush}" />
+                                <ContentPresenter ContentSource="Header" RecognizesAccessKey="False" Margin="12,0,0,1"
+                                                  VerticalAlignment="Center"
+                                                  TextElement.Foreground="{DynamicResource MenuTextBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource MenuHotBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ItemMenuSeparator" TargetType="Separator">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Separator">
+                        <Rectangle Height="1" Margin="-4,4" Fill="{DynamicResource MenuLineBrush}" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- The icon with its name underneath: the look every group had before the
              layouts existed, and still the default. -->
         <DataTemplate x:Key="TileWithLabel">
@@ -99,6 +174,7 @@
                     </StackPanel>
                     <TextBlock Style="{StaticResource Chevron}" HorizontalAlignment="Right"
                                VerticalAlignment="Top" Margin="0,-2,-2,0" />
+                    <Border Style="{StaticResource RunningMark}" Margin="0,0,0,-8" />
                 </Grid>
             </Button>
         </DataTemplate>
@@ -114,6 +190,7 @@
                            RenderOptions.BitmapScalingMode="HighQuality" />
                     <TextBlock Style="{StaticResource Chevron}" HorizontalAlignment="Right"
                                VerticalAlignment="Top" Margin="0,-4,-4,0" FontSize="8" />
+                    <Border Style="{StaticResource RunningMark}" Margin="0,0,0,-6" />
                 </Grid>
             </Button>
         </DataTemplate>
@@ -135,6 +212,7 @@
                                FontSize="{DynamicResource LineLabelSize}" VerticalAlignment="Center" Margin="12,0,8,0"
                                TextTrimming="CharacterEllipsis" MaxWidth="220" />
                     <TextBlock Grid.Column="2" Style="{StaticResource Chevron}" Margin="0,0,4,0" />
+                    <Border Style="{StaticResource RunningMark}" Margin="0,0,0,-5" />
                 </Grid>
             </Button>
         </DataTemplate>
@@ -156,6 +234,7 @@
                                FontSize="{DynamicResource LineLabelSize}" VerticalAlignment="Center" Margin="12,0,0,0"
                                TextTrimming="CharacterEllipsis" MaxWidth="140" />
                     <TextBlock Grid.Column="2" Style="{StaticResource Chevron}" Margin="4,0,2,0" />
+                    <Border Style="{StaticResource RunningMark}" Margin="0,0,0,-5" />
                 </Grid>
             </Button>
         </DataTemplate>

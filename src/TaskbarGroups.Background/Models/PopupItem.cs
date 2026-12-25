@@ -16,6 +16,7 @@ public class PopupItem : INotifyPropertyChanged
 {
     private ImageSource? _icon;
     private bool _hasChildren;
+    private bool _isRunning;
 
     public ProgramShortcut Shortcut { get; init; } = null!;
     public string DisplayName { get; init; } = "";
@@ -32,6 +33,13 @@ public class PopupItem : INotifyPropertyChanged
     {
         get => _hasChildren;
         set { if (_hasChildren != value) { _hasChildren = value; Changed(nameof(HasChildren)); } }
+    }
+
+    /// <summary>The program has a window open: it wears the mark the taskbar gives those (issue #37).</summary>
+    public bool IsRunning
+    {
+        get => _isRunning;
+        set { if (_isRunning != value) { _isRunning = value; Changed(nameof(IsRunning)); } }
     }
 
     /// <summary>Whether a folder entry was looked into yet; until then a click looks for itself.</summary>
