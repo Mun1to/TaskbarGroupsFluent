@@ -1,5 +1,30 @@
 [
   {
+    "version": "1.11.0",
+    "desde": "1.11.0",
+    "fecha": "2026-12-25",
+    "es": {
+      "titulo": "Mira qué apps del grupo están abiertas",
+      "puntos": [
+        "<b>Las apps abiertas, marcadas</b>: en el panel de un grupo, las que ya están en marcha llevan una línea corta debajo, como en la barra de tareas. Se puede quitar en los ajustes.",
+        "<b>Menú moderno en las apps del grupo</b>: abrir, ejecutar como administrador, abrir la ubicación del archivo y «Mostrar más opciones» para llegar al clásico de Windows. De serie sigue el clásico; el moderno se elige en los ajustes.",
+        "<b>Animación nueva, «Iconos desde abajo»</b>: el panel sale de detrás de la barra y después suben sus iconos dentro, uno detrás de otro.",
+        "<b>Avisa si el nombre ya está cogido</b>: cuando algo anclado en la barra que no es un grupo se llama igual, el editor te lo dice, que es lo que hacía que Windows llamara al grupo «Nombre (2)».",
+        "<b>El menú junto al reloj se lee mejor</b>, con la letra de los menús de Windows 11 en vez de toda en negrita."
+      ]
+    },
+    "en": {
+      "titulo": "See which apps of a group are open",
+      "puntos": [
+        "<b>Open apps are marked</b>: in a group's panel, the ones already running wear a short line under them, as on the taskbar. It can be turned off in the settings.",
+        "<b>A modern menu for the apps in a group</b>: open, run as administrator, open file location, and “Show more options” to get to the classic Windows menu. The classic one is still the default; the modern one is picked in the settings.",
+        "<b>A new animation, “Icons from below”</b>: the panel comes out from behind the taskbar and then its icons slide up inside it, one after another.",
+        "<b>It says when a name is taken</b>: if something pinned to the taskbar that is not a group is called the same, the editor tells you, which is what made Windows call the group “Name (2)”.",
+        "<b>The menu by the clock is easier to read</b>, with the lettering of the menus of Windows 11 instead of all of it bold."
+      ]
+    }
+  },
+  {
     "version": "1.10.17",
     "desde": "1.10.0",
     "fecha": "2026-12-25",

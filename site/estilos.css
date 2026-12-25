@@ -813,6 +813,7 @@ html.capa-abierta { overflow: hidden; overscroll-behavior: none; }
 .novedad .cuando { color: var(--suave); font-size: 15px; }
 .novedad h3 { margin-top: 8px; font-size: clamp(21px, 1.5vw, 25px); line-height: 1.2; letter-spacing: -0.02em; font-weight: 700; }
 .novedad h3 a { color: var(--texto); }
+@media (pointer: coarse) { .novedad h3 a { display: inline-flex; align-items: center; min-height: 44px; } }
 .novedad h3 a:hover { color: var(--azul); text-decoration: none; }
 .novedad p { margin-top: 10px; color: var(--suave); font-size: 16.5px; }
 .novedad p b { color: var(--texto); }
