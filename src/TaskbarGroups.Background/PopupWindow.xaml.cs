@@ -988,7 +988,7 @@ public partial class PopupWindow : Window
     private static readonly TimeSpan ArriveWithAppsTime = TimeSpan.FromMilliseconds(420);
 
     /// <summary>How far from their place the apps start, and how much of the time the last one waits for the first.</summary>
-    private const double AppsDistance = 44, AppsSpread = 0.22;
+    private const double AppsDistance = 32, AppsSpread = 0.22;
 
     /// <summary>Going away is quicker, as in Windows: by then the user is done with it.</summary>
     private static readonly TimeSpan LeaveTime = TimeSpan.FromMilliseconds(175);
@@ -1136,7 +1136,8 @@ public partial class PopupWindow : Window
             double at = Math.Clamp((p - wait) / each, 0, 1), left = 1 - EaseOut(at);
             apps[i].Move.X = apps[i].From.X * left;
             apps[i].Move.Y = apps[i].From.Y * left;
-            apps[i].Element.Opacity = Math.Min(1, at * 2.5);
+            // Out of sight while the edge of the panel would still cut its name off.
+            apps[i].Element.Opacity = Math.Clamp(1 - left * 2.6, 0, 1);
         }
     }
 

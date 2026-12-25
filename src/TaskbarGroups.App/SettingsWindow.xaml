@@ -175,7 +175,7 @@
                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
 
-                        <ComboBox Grid.Column="2" x:Name="AnimationBox" MinWidth="160"
+                        <ComboBox Grid.Column="2" x:Name="AnimationBox" Width="190"
                                   VerticalAlignment="Center"
                                   AutomationProperties.Name="{DynamicResource Loc_Settings_AnimateTitle}"
                                   SelectionChanged="AnimationBox_Changed" />
@@ -233,7 +233,7 @@
                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                         </StackPanel>
 
-                        <ComboBox Grid.Column="2" x:Name="MenuBox" MinWidth="160"
+                        <ComboBox Grid.Column="2" x:Name="MenuBox" Width="190"
                                   VerticalAlignment="Center"
                                   AutomationProperties.Name="{DynamicResource Loc_Settings_MenuTitle}"
                                   SelectionChanged="MenuBox_Changed" />

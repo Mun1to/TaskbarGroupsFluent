@@ -263,7 +263,7 @@
     <s:String x:Key="Loc_Settings_DelayNormal">Normal</s:String>
     <s:String x:Key="Loc_Settings_DelayRelaxed">Relaxed</s:String>
     <s:String x:Key="Loc_Settings_AnimateTitle">Panel animation</s:String>
-    <s:String x:Key="Loc_Settings_AnimateSubtitle">How a group comes and goes: rising a little, from behind the taskbar like the Start menu, or like that and with its icons coming up after it. With animation effects off in Windows, it doesn't move.</s:String>
+    <s:String x:Key="Loc_Settings_AnimateSubtitle">How a group comes and goes: rising a little, from behind the taskbar, or like that and with its icons coming up after it. With Windows' animations off, it doesn't move.</s:String>
     <s:String x:Key="Loc_Settings_AnimateNone">None</s:String>
     <s:String x:Key="Loc_Settings_AnimatePeek">Peek</s:String>
     <s:String x:Key="Loc_Settings_AnimateRise">From the taskbar</s:String>
@@ -271,8 +271,8 @@
     <s:String x:Key="Loc_Settings_RunningTitle">Mark open apps</s:String>
     <s:String x:Key="Loc_Settings_RunningSubtitle">A small line under the apps of a group that are already open, as on the taskbar.</s:String>
     <s:String x:Key="Loc_Settings_MenuTitle">Right-click menu of apps</s:String>
-    <s:String x:Key="Loc_Settings_MenuSubtitle">For the apps in a group: the classic Windows menu, or a short modern one with “Show more options” at the bottom to get to the classic one.</s:String>
-    <s:String x:Key="Loc_Settings_MenuWindows">Classic Windows menu</s:String>
+    <s:String x:Key="Loc_Settings_MenuSubtitle">The classic Windows one, or a short modern one with “Show more options” to get to the classic.</s:String>
+    <s:String x:Key="Loc_Settings_MenuWindows">Classic</s:String>
     <s:String x:Key="Loc_Settings_MenuModern">Modern</s:String>
     <s:String x:Key="Loc_Settings_UpdatesTitle">Check for updates when the app opens</s:String>
     <s:String x:Key="Loc_Settings_UpdatesSubtitle">If a new version is out, the app offers it as it opens. With this off, it only looks when you ask.</s:String>

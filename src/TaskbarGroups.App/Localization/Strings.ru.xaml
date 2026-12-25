@@ -263,7 +263,7 @@
     <s:String x:Key="Loc_Settings_DelayNormal">Обычная</s:String>
     <s:String x:Key="Loc_Settings_DelayRelaxed">Длинная</s:String>
     <s:String x:Key="Loc_Settings_AnimateTitle">Анимация панели</s:String>
-    <s:String x:Key="Loc_Settings_AnimateSubtitle">Как появляется и исчезает группа: слегка приподнимаясь, из-за панели задач, как меню «Пуск», или так же, а значки поднимаются следом. Если в Windows отключены эффекты анимации, панель не двигается.</s:String>
+    <s:String x:Key="Loc_Settings_AnimateSubtitle">Как появляется и исчезает группа: слегка приподнимаясь, из-за панели задач, или так же, а значки поднимаются следом. Без анимации Windows панель не двигается.</s:String>
     <s:String x:Key="Loc_Settings_AnimateNone">Нет</s:String>
     <s:String x:Key="Loc_Settings_AnimatePeek">Всплытие</s:String>
     <s:String x:Key="Loc_Settings_AnimateRise">Из-за панели задач</s:String>
@@ -271,8 +271,8 @@
     <s:String x:Key="Loc_Settings_RunningTitle">Отмечать открытые приложения</s:String>
     <s:String x:Key="Loc_Settings_RunningSubtitle">Короткая черта под приложениями группы, которые уже открыты, как на панели задач.</s:String>
     <s:String x:Key="Loc_Settings_MenuTitle">Контекстное меню приложений</s:String>
-    <s:String x:Key="Loc_Settings_MenuSubtitle">Для приложений в группе: классическое меню Windows или короткое современное с пунктом «Показать дополнительные параметры» внизу, который открывает классическое.</s:String>
-    <s:String x:Key="Loc_Settings_MenuWindows">Классическое меню Windows</s:String>
+    <s:String x:Key="Loc_Settings_MenuSubtitle">Классическое меню Windows или короткое современное с пунктом «Показать дополнительные параметры».</s:String>
+    <s:String x:Key="Loc_Settings_MenuWindows">Классическое</s:String>
     <s:String x:Key="Loc_Settings_MenuModern">Современное</s:String>
     <s:String x:Key="Loc_Settings_UpdatesTitle">Проверять обновления при запуске</s:String>
     <s:String x:Key="Loc_Settings_UpdatesSubtitle">Если вышла новая версия, приложение предложит её при запуске. Если выключить, проверка будет только по запросу.</s:String>

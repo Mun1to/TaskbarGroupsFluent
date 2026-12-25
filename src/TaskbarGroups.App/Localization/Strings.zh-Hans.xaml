@@ -95,7 +95,7 @@
     <s:String x:Key="Loc_Editor_TitleEdit">编辑分组</s:String>
     <s:String x:Key="Loc_Editor_NameLabel">分组名称</s:String>
     <s:String x:Key="Loc_Editor_NamePlaceholder">我的分组</s:String>
-    <s:String x:Key="Loc_Editor_NameTaken">任务栏上已固定了一个同名项目，它不是分组，因此 Windows 会将此分组显示为“{0} (2)”。换一个名称即可避免。</s:String>
+    <s:String x:Key="Loc_Editor_NameTaken">任务栏上已固定了一个同名项目，它不是分组，因此 Windows 会将此分组显示为“{0} (2)”。请换个名称。</s:String>
     <s:String x:Key="Loc_Editor_ChangeIcon">更换图标</s:String>
     <s:String x:Key="Loc_Editor_Emoji">表情符号</s:String>
     <s:String x:Key="Loc_Editor_Shortcuts">快捷方式</s:String>
@@ -272,7 +272,7 @@
     <s:String x:Key="Loc_Settings_RunningSubtitle">在分组中已打开的应用下方显示一条短线，与任务栏一致。</s:String>
     <s:String x:Key="Loc_Settings_MenuTitle">应用的右键菜单</s:String>
     <s:String x:Key="Loc_Settings_MenuSubtitle">分组中应用的右键菜单：Windows 经典菜单，或简洁的现代菜单，其底部的“显示更多选项”可打开经典菜单。</s:String>
-    <s:String x:Key="Loc_Settings_MenuWindows">Windows 经典菜单</s:String>
+    <s:String x:Key="Loc_Settings_MenuWindows">经典菜单</s:String>
     <s:String x:Key="Loc_Settings_MenuModern">现代菜单</s:String>
     <s:String x:Key="Loc_Settings_UpdatesTitle">打开应用时检查更新</s:String>
     <s:String x:Key="Loc_Settings_UpdatesSubtitle">有新版本时，应用会在打开时提示你。关闭后，只有在你要求时才会检查。</s:String>

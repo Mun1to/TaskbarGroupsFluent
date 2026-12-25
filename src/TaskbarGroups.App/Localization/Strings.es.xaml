@@ -263,7 +263,7 @@
     <s:String x:Key="Loc_Settings_DelayNormal">Normal</s:String>
     <s:String x:Key="Loc_Settings_DelayRelaxed">Relajado</s:String>
     <s:String x:Key="Loc_Settings_AnimateTitle">Animación del panel</s:String>
-    <s:String x:Key="Loc_Settings_AnimateSubtitle">Cómo entra y sale un grupo: asomando un poco, desde detrás de la barra de tareas como el menú Inicio, o así y con los iconos subiendo después. Sin los efectos de animación de Windows, no se mueve.</s:String>
+    <s:String x:Key="Loc_Settings_AnimateSubtitle">Cómo entra y sale un grupo: asomando un poco, desde detrás de la barra, o así y con los iconos subiendo después. Sin las animaciones de Windows, no se mueve.</s:String>
     <s:String x:Key="Loc_Settings_AnimateNone">Ninguna</s:String>
     <s:String x:Key="Loc_Settings_AnimatePeek">Asomar</s:String>
     <s:String x:Key="Loc_Settings_AnimateRise">Desde la barra</s:String>
@@ -271,8 +271,8 @@
     <s:String x:Key="Loc_Settings_RunningTitle">Marcar las apps abiertas</s:String>
     <s:String x:Key="Loc_Settings_RunningSubtitle">Una línea corta debajo de las apps del grupo que ya están abiertas, como en la barra de tareas.</s:String>
     <s:String x:Key="Loc_Settings_MenuTitle">Menú del clic derecho en las apps</s:String>
-    <s:String x:Key="Loc_Settings_MenuSubtitle">Para las apps de un grupo: el menú clásico de Windows, o uno moderno y corto con «Mostrar más opciones» al final para llegar al clásico.</s:String>
-    <s:String x:Key="Loc_Settings_MenuWindows">Clásico de Windows</s:String>
+    <s:String x:Key="Loc_Settings_MenuSubtitle">El clásico de Windows, o uno moderno y corto con «Mostrar más opciones» para llegar al clásico.</s:String>
+    <s:String x:Key="Loc_Settings_MenuWindows">Clásico</s:String>
     <s:String x:Key="Loc_Settings_MenuModern">Moderno</s:String>
     <s:String x:Key="Loc_Settings_UpdatesTitle">Buscar actualizaciones al abrir la app</s:String>
     <s:String x:Key="Loc_Settings_UpdatesSubtitle">Si hay una versión nueva, la app te la ofrece al abrirse. Si lo apagas, solo mira cuando se lo pides.</s:String>

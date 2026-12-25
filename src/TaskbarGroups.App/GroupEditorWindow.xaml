@@ -123,7 +123,7 @@
                         </Grid.ColumnDefinitions>
 
                         <Border Grid.Column="0" Width="72" Height="72" CornerRadius="14"
-                                Background="{DynamicResource ControlFillColorSecondaryBrush}">
+                                Background="{DynamicResource SubtleFillColorSecondaryBrush}">
                             <Grid>
                                 <ui:SymbolIcon x:Name="GroupIconPlaceholder" Symbol="AppsList24"
                                                FontSize="32"
