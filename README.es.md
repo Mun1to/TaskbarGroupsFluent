@@ -54,7 +54,8 @@ Cada grupo se convierte en **un solo botón de la barra de tareas**. Al pulsarlo
 - **Cristal de Windows 11** en cuatro formas: cuadrícula, fila, columna o lista, con vista previa mientras lo editas. En Windows 10 el panel es opaco, como sus propios menús.
 - **Sale de detrás de la barra** como el menú Inicio, o asoma, si quieres (viene apagado).
 - **Abrir al pasar el cursor**, sin hacer clic, o **abrir al instante**, con un panel preparado para que hasta el primer clic tras encender Windows sea rápido (los dos vienen apagados).
-- **Clic derecho en un grupo anclado** para **Abrir todas**, **Editar grupo** o la propia app, o **en una app del panel** para su menú de Windows.
+- **Clic derecho en un grupo anclado** para **Abrir todas**, **Editar grupo** o la propia app, o **en una app del panel** para su menú de Windows, o uno moderno y corto con «Mostrar más opciones» si lo eliges en los ajustes.
+- **Mira qué está abierto**: las apps de un grupo que ya están en marcha llevan una línea corta debajo, como en la barra de tareas.
 - **Opciones por app**: cambiarle el nombre o el icono, pasarle argumentos o abrirla como administrador.
 - **Exporta, importa y duplica** grupos, o tráelos de Taskbar Groups o de AppGroup.
 - **Claro u oscuro, en español, inglés, ruso o chino simplificado**: sigue a Windows, o lo eliges en la barra rápida.

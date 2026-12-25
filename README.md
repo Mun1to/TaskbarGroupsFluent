@@ -54,7 +54,8 @@ Each group becomes **one taskbar button**. Click it and a small panel opens abov
 - **Windows 11 glass** in four layouts: grid, row, column or list, with a live preview while you edit. On Windows 10 the panel is solid, like its own menus.
 - **Slides out from behind the taskbar** like the Start menu, or peeks up, if you want it to (off by default).
 - **Open on hover**, no click needed, or **open instantly**, with a panel kept ready so even the first click after starting Windows is quick (both off by default).
-- **Right-click a pinned group** for **Open all**, **Edit group** or the app itself, or **an app in the panel** for its own Windows menu.
+- **Right-click a pinned group** for **Open all**, **Edit group** or the app itself, or **an app in the panel** for its own Windows menu, or a short modern one with "Show more options" if you pick it in the settings.
+- **See what is open**: the apps of a group that are already running wear a small line under them, as on the taskbar.
 - **Per-app options**: rename, its own icon, launch arguments, run as administrator.
 - **Export, import and duplicate** groups, or bring them over from Taskbar Groups or AppGroup.
 - **Light or dark, in English, Spanish, Russian or Simplified Chinese**: follows Windows, or pick them in the quick bar.
