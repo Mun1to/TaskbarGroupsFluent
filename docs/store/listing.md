@@ -43,7 +43,7 @@ Make each group your own:
 • Add separators: on the taskbar to keep your groups apart from other pinned icons, and inside a panel to split it into sections.
 • Lay its panel out as a grid, a horizontal row, a vertical column or a list, with or without app names, in four icon sizes.
 • Show the group's name above or below, with a pencil that opens its editor right there.
-• Use an image, a colour emoji or an icon made of the group's own apps.
+• Use an image, an SVG, a program's icon, a colour emoji or an icon made of the group's own apps.
 • Mix apps, folders and even other groups, which open beside the panel like a submenu, and open them all with one button.
 • Or have the panel show a folder, read again each time it opens: any folder, or a Windows place like the Control Panel, This PC, the Recycle Bin or all your apps.
 • Set out a whole taskbar from one group: a group that holds groups pins them all, one after another, in its order and with its separators.
@@ -56,7 +56,7 @@ It follows your Windows theme, accent colour and language (English, Spanish, Rus
 
 **What's new in this version**
 
-The apps of a group that are already open now wear a small line under them, as on the taskbar, so you can tell at a glance what is running. The right-click menu of the apps in a group can be a modern one: open, run as administrator, open file location and "Show more options" for the classic Windows menu, which is still the default. There is a new panel animation, "Icons from below": the panel comes out from behind the taskbar and then its icons slide up inside it. And the editor tells you when the name of a group is already taken by something else pinned to the taskbar, which is what made Windows show it as "Name (2)". The menu by the clock is also easier to read.
+The icon of a group can now come from an SVG, or from inside a program or a library of icons (.exe, .dll or .icl), and the apps in a group take SVG icons too. The icons of a group have an animation of their own: they come up all at once or one after another, with any of the panel's animations. The line that marks an open app is in your Windows accent colour, and shorter and grey while the app is minimized. And the first click after hours without use is faster: the panel gets ready as the cursor nears the taskbar, and a click no longer waits for a temporary file that Windows sometimes took seconds to open.
 
 **Product features** (one per line, up to 20)
 
@@ -101,7 +101,7 @@ Haz cada grupo a tu manera:
 • Añade separadores: en la barra, para separar tus grupos del resto de iconos anclados, y dentro del panel, para dividirlo en partes.
 • Su panel en cuadrícula, en una fila horizontal, en una columna vertical o como lista, con o sin el nombre de las apps, en cuatro tamaños de icono.
 • El nombre del grupo arriba o abajo, con un lápiz que abre su editor ahí mismo.
-• Una imagen, un emoji de color o un icono hecho con las apps del grupo.
+• Una imagen, un SVG, el icono de un programa, un emoji de color o un icono hecho con las apps del grupo.
 • Apps, carpetas e incluso otros grupos, que se abren al lado del panel como un submenú, y un botón para abrirlas todas.
 • O que el panel enseñe una carpeta, leída de nuevo cada vez que se abre: cualquier carpeta, o un lugar de Windows como el Panel de control, Este equipo, la Papelera o todas tus apps.
 • Monta toda una barra desde un grupo: un grupo que lleva grupos dentro los ancla todos, uno tras otro, en su orden y con sus separadores.
@@ -114,7 +114,7 @@ Sigue el tema, el color de énfasis y el idioma de Windows (español, inglés, r
 
 **Novedades de esta versión**
 
-Las apps de un grupo que ya están abiertas llevan una línea corta debajo, como en la barra de tareas, y se ve de un vistazo qué está en marcha. El clic derecho en las apps de un grupo puede sacar un menú moderno: abrir, ejecutar como administrador, abrir la ubicación del archivo y «Mostrar más opciones» para llegar al clásico de Windows, que sigue siendo el de siempre si no lo cambias. Hay una animación nueva, «Iconos desde abajo»: el panel sale de detrás de la barra y después suben sus iconos dentro. Y el editor avisa cuando el nombre de un grupo ya lo tiene otra cosa anclada en la barra, que es lo que hacía que Windows lo llamara «Nombre (2)». El menú junto al reloj también se lee mejor.
+El icono de un grupo ya puede salir de un SVG, o de dentro de un programa o de una biblioteca de iconos (.exe, .dll o .icl), y las apps de un grupo también admiten iconos en SVG. Los iconos de un grupo tienen su propia animación: suben todos a la vez o uno tras otro, con cualquiera de las animaciones del panel. La línea que marca una app abierta lleva tu color de énfasis de Windows, y es más corta y gris si la app está minimizada. Y el primer clic tras horas sin usarlo es más rápido: el panel se prepara cuando el cursor se acerca a la barra, y un clic ya no espera a un archivo temporal que Windows a veces tardaba segundos en abrir.
 
 **Características** (una por línea, hasta 20)
 
@@ -161,7 +161,7 @@ Taskbar Groups Fluent 把一组应用收进任务栏上的一个按钮。点击�
 • 添加分隔符：在任务栏上把你的组和其他固定的图标分开，在面板里把它分成几个部分。
 • 面板可以排成网格、横排、竖排或列表，显示或不显示应用名称，图标有四种大小。
 • 在上方或下方显示组名，旁边的铅笔可以直接打开它的编辑器。
-• 用一张图片、一个彩色表情符号，或者由组里的应用拼成的图标作为组图标。
+• 用一张图片、一个 SVG 文件、某个程序的图标、一个彩色表情符号，或者由组里的应用拼成的图标作为组图标。
 • 混合放入应用、文件夹，甚至其他组（它们像子菜单一样在面板旁边打开），还能一键全部打开。
 • 或者让面板显示一个文件夹，每次打开时重新读取：任意文件夹，或者控制面板、此电脑、回收站、所有应用等 Windows 位置。
 • 用一个组布置整条任务栏：包含其他组的组会按顺序、连同分隔符，把它们依次固定到任务栏上。
@@ -174,7 +174,7 @@ Taskbar Groups Fluent 把一组应用收进任务栏上的一个按钮。点击�
 
 **此版本的新功能**
 
-分组中已打开的应用下方现在会显示一条短线，与任务栏一致，一眼就能看出哪些正在运行。分组中应用的右键菜单可改为现代样式：打开、以管理员身份运行、打开文件所在的位置，以及用于打开 Windows 经典菜单的“显示更多选项”；默认仍为经典菜单。新增面板动画“图标从下方升起”：面板先从任务栏滑出，随后图标在面板内升起。如果分组名称已被任务栏上固定的其他项目占用，编辑器会给出提示，这正是 Windows 将分组显示为“名称 (2)”的原因。托盘菜单的文字也更易阅读。
+分组图标现在可以使用 SVG 文件，也可以从程序或图标库（.exe、.dll 或 .icl）中选取；分组中的应用同样支持 SVG 图标。图标有了单独的动画设置：可以同时升起，也可以依次升起，并能与任意面板动画搭配。已打开应用下方的短线改用 Windows 强调色；应用最小化时，短线更短并显示为灰色。长时间未使用后的首次点击也更快：鼠标靠近任务栏时面板便会提前准备好，点击时也不再等待 Windows 有时需要数秒才能打开的临时文件。
 
 **产品功能**（每行一项，最多 20 项）
 
