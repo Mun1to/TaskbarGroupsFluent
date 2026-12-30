@@ -11,7 +11,10 @@ namespace TaskbarGroups.Core
     public static class GroupLetters
     {
         /// <summary>More than this nobody reads at the size of the taskbar.</summary>
-        public const int Longest = 8;
+        public const int Longest = 3;
+
+        /// <summary>What of a text goes in the icon.</summary>
+        public static string Cut(string? text) => string.Concat(Letters((text ?? "").Trim()).Take(Longest)).TrimEnd();
 
         /// <summary>
         /// Two letters for a group: the first of its first two words, past the little ones

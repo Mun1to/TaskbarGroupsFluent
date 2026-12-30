@@ -8,7 +8,7 @@
         xmlns:sys="clr-namespace:System;assembly=System.Runtime"
         mc:Ignorable="d"
         Title="{DynamicResource Loc_Editor_TitleNew}"
-        Height="700" Width="560"
+        Height="700" Width="592"
         MinHeight="520" MinWidth="460"
         WindowBackdropType="Mica"
         WindowCornerPreference="Round"
@@ -146,8 +146,9 @@
                                            AutomationProperties.LiveSetting="Polite"
                                            Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                             </DockPanel>
-                            <!-- In one row; it wraps in Russian and with larger text. -->
-                            <WrapPanel Margin="0,4,0,0">
+                            <TextBlock Text="{DynamicResource Loc_Editor_IconLabel}" FontSize="13" Margin="0,12,0,0"
+                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            <WrapPanel Margin="0,-2,0,0">
                                 <ui:Button Content="{DynamicResource Loc_Editor_ChangeIcon}"
                                            Icon="{ui:SymbolIcon Image24}"
                                            ToolTip="{DynamicResource Loc_AppOpt_IconHint}"
@@ -189,7 +190,7 @@
                 <StackPanel x:Name="AppsSection">
                 <WrapPanel Margin="0,0,0,8">
                     <ui:Button Content="{DynamicResource Loc_Editor_Program}" Icon="{ui:SymbolIcon AppGeneric24}"
-                               Appearance="Info" Margin="0,0,8,4" Click="AddProgram_Click" />
+                               Margin="0,0,8,4" Click="AddProgram_Click" />
                     <ui:Button Content="{DynamicResource Loc_Editor_FileOrShortcut}" Icon="{ui:SymbolIcon Document24}"
                                Margin="0,0,8,4" Click="AddFiles_Click" />
                     <ui:Button Content="{DynamicResource Loc_Editor_Folder}" Icon="{ui:SymbolIcon Folder24}"
@@ -294,14 +295,14 @@
                                 <TextBlock x:Name="FolderNameText" FontSize="14" TextTrimming="CharacterEllipsis"
                                            Text="{DynamicResource Loc_Editor_FolderNone}"
                                            Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                                <TextBlock x:Name="FolderPathText" FontSize="11" TextTrimming="CharacterEllipsis"
+                                <TextBlock x:Name="FolderPathText" FontSize="12" TextTrimming="CharacterEllipsis"
                                            Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                             </StackPanel>
                         </Grid>
                     </Border>
                     <WrapPanel Margin="0,0,0,8">
                         <ui:Button Content="{DynamicResource Loc_Editor_PickFolderButton}" Icon="{ui:SymbolIcon FolderOpen24}"
-                                   Appearance="Info" Margin="0,0,8,4" Click="PickFolder_Click" />
+                                   Margin="0,0,8,4" Click="PickFolder_Click" />
                         <ui:Button Content="{DynamicResource Loc_Editor_SpecialFolders}" Icon="{ui:SymbolIcon Star24}"
                                    Margin="0,0,0,4" Click="SpecialFolders_Click" />
                     </WrapPanel>

@@ -77,6 +77,12 @@ namespace TaskbarGroups.Core
         public bool GridIcon = false;
 
         /// <summary>
+        /// The letters its icon was made of, after their colour ("107C10:Dev"; no colour for
+        /// the one of Windows), so they can be changed later. Empty for any other icon.
+        /// </summary>
+        public string IconLetters = "";
+
+        /// <summary>
         /// The folder whose contents the panel shows instead of a list of apps
         /// (issue #9): a path, or a name the shell opens such as "shell:Downloads"
         /// or the Control Panel's class id. Empty for an ordinary group. What is in
@@ -175,6 +181,7 @@ namespace TaskbarGroups.Core
                 this.TextScale = category.TextScale;
                 this.PanelLook = category.PanelLook ?? "";
                 this.GridIcon = category.GridIcon;
+                this.IconLetters = category.IconLetters ?? "";
                 this.FolderSource = category.FolderSource ?? "";
                 this.ShowInTray = category.ShowInTray;
             }

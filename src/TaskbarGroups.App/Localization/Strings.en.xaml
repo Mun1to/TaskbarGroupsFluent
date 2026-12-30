@@ -102,6 +102,7 @@
     <s:String x:Key="Loc_Editor_NameLabel">Group name</s:String>
     <s:String x:Key="Loc_Editor_NamePlaceholder">My group</s:String>
     <s:String x:Key="Loc_Editor_NameTaken">Something pinned to the taskbar that is not a group already has this name, so Windows will call this one “{0} (2)”. Another name avoids it.</s:String>
+    <s:String x:Key="Loc_Editor_IconLabel">Icon</s:String>
     <s:String x:Key="Loc_Editor_ChangeIcon">Image</s:String>
     <s:String x:Key="Loc_Editor_Emoji">Emoji</s:String>
     <s:String x:Key="Loc_Editor_Shortcuts">Shortcuts</s:String>
@@ -126,7 +127,7 @@
     <s:String x:Key="Loc_Editor_RestartLater">Later</s:String>
     <s:String x:Key="Loc_Editor_PickFolder">Select a folder</s:String>
     <s:String x:Key="Loc_Editor_PickImage">Choose an icon for the group</s:String>
-    <s:String x:Key="Loc_Editor_GridIcon">Apps</s:String>
+    <s:String x:Key="Loc_Editor_GridIcon">Mosaic</s:String>
     <s:String x:Key="Loc_Editor_GridIconTip">Build the icon from the first four apps in the group</s:String>
     <s:String x:Key="Loc_Editor_GridIconNeedsApps">Add some apps first: the icon is made from them.</s:String>
     <s:String x:Key="Loc_Editor_PanelTitle">Panel</s:String>
@@ -163,7 +164,7 @@
     <s:String x:Key="Loc_Editor_LookDefault">From settings</s:String>
     <s:String x:Key="Loc_Editor_Letters">Letters</s:String>
     <s:String x:Key="Loc_Letters_Title">Icon with letters</s:String>
-    <s:String x:Key="Loc_Letters_Label">Letters</s:String>
+    <s:String x:Key="Loc_Letters_Label">Letters (up to 3)</s:String>
     <s:String x:Key="Loc_Letters_OnTaskbar">At taskbar size</s:String>
     <s:String x:Key="Loc_Letters_Color">Color</s:String>
     <s:String x:Key="Loc_Letters_Colors">Windows color|Blue|Teal|Green|Yellow|Orange|Red|Pink|Purple|Brown|Gray</s:String>

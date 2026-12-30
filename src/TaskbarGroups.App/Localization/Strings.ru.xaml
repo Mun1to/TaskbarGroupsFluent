@@ -102,6 +102,7 @@
     <s:String x:Key="Loc_Editor_NameLabel">Название группы</s:String>
     <s:String x:Key="Loc_Editor_NamePlaceholder">Моя группа</s:String>
     <s:String x:Key="Loc_Editor_NameTaken">На панели задач уже закреплено что-то с таким названием, и это не группа, поэтому Windows назовет эту группу «{0} (2)». Другое название решит проблему.</s:String>
+    <s:String x:Key="Loc_Editor_IconLabel">Значок</s:String>
     <s:String x:Key="Loc_Editor_ChangeIcon">Рисунок</s:String>
     <s:String x:Key="Loc_Editor_Emoji">Эмодзи</s:String>
     <s:String x:Key="Loc_Editor_Shortcuts">Ярлыки</s:String>
@@ -126,7 +127,7 @@
     <s:String x:Key="Loc_Editor_RestartLater">Позже</s:String>
     <s:String x:Key="Loc_Editor_PickFolder">Выберите папку</s:String>
     <s:String x:Key="Loc_Editor_PickImage">Выберите значок для группы</s:String>
-    <s:String x:Key="Loc_Editor_GridIcon">Приложения</s:String>
+    <s:String x:Key="Loc_Editor_GridIcon">Мозаика</s:String>
     <s:String x:Key="Loc_Editor_GridIconTip">Собрать значок из первых четырех приложений группы</s:String>
     <s:String x:Key="Loc_Editor_GridIconNeedsApps">Сначала добавьте приложения: значок собирается из них.</s:String>
     <s:String x:Key="Loc_Editor_PanelTitle">Панель</s:String>
@@ -163,7 +164,7 @@
     <s:String x:Key="Loc_Editor_LookDefault">Из настроек</s:String>
     <s:String x:Key="Loc_Editor_Letters">Буквы</s:String>
     <s:String x:Key="Loc_Letters_Title">Значок с буквами</s:String>
-    <s:String x:Key="Loc_Letters_Label">Буквы</s:String>
+    <s:String x:Key="Loc_Letters_Label">Буквы (до 3)</s:String>
     <s:String x:Key="Loc_Letters_OnTaskbar">Так он выглядит на панели задач</s:String>
     <s:String x:Key="Loc_Letters_Color">Цвет</s:String>
     <s:String x:Key="Loc_Letters_Colors">Цвет Windows|Синий|Бирюзовый|Зелёный|Жёлтый|Оранжевый|Красный|Розовый|Фиолетовый|Коричневый|Серый</s:String>

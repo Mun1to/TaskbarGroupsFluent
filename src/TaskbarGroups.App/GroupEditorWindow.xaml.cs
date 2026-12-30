@@ -39,6 +39,9 @@ public partial class GroupEditorWindow : FluentWindow
     // add or remove rebuilds it until the user picks an image or an emoji instead.
     private bool _gridIcon;
 
+    // What the icon was made of, if it is letters on a colour.
+    private string _iconLetters = "";
+
     // Set while the panel controls are filled in from a saved group, so their change
     // events don't redraw the preview a dozen times on the way.
     private bool _loadingPanel = true;
@@ -103,6 +106,7 @@ public partial class GroupEditorWindow : FluentWindow
             LoadExistingIcon(existing);
             LoadExistingShortcuts(existing);
             _gridIcon = existing.GridIcon;
+            _iconLetters = existing.IconLetters;
 
             // An icon made of the group's apps by an older build wears the icons that
             // build resolved; rebuild it from the icons cached now. Only one the app
@@ -344,9 +348,10 @@ public partial class GroupEditorWindow : FluentWindow
         ShowIcon(GroupIconGrid.Compose(icons));
     }
 
-    private void ShowIcon(DrawingImage? image)
+    private void ShowIcon(DrawingImage? image, string letters = "")
     {
         _groupImage = image;
+        _iconLetters = letters;
         _iconChanged = true;
         GroupIconPreview.Source = image?.ToImageSource();
         GroupIconPlaceholder.Visibility = image is null ? Visibility.Visible : Visibility.Collapsed;
@@ -354,11 +359,11 @@ public partial class GroupEditorWindow : FluentWindow
     }
 
     /// <summary>An icon the user chose, which no longer follows the apps nor the folder.</summary>
-    private void ChooseIcon(DrawingImage image)
+    private void ChooseIcon(DrawingImage image, string letters = "")
     {
         _gridIcon = false;
         _iconFromFolder = false;
-        ShowIcon(image);
+        ShowIcon(image, letters);
     }
 
     // ---- A group that shows a folder (issue #9) -----------------------------
@@ -853,8 +858,8 @@ public partial class GroupEditorWindow : FluentWindow
 
     private void Letters_Click(object sender, RoutedEventArgs e)
     {
-        var maker = new LettersIconWindow(NameTextBox.Text ?? "") { Owner = this };
-        if (maker.ShowDialog() == true && maker.Result is { } made) ChooseIcon(made);
+        var maker = new LettersIconWindow(NameTextBox.Text ?? "", _iconLetters) { Owner = this };
+        if (maker.ShowDialog() == true && maker.Result is { } made) ChooseIcon(made, maker.Letters);
     }
 
     private async void Save_Click(object sender, RoutedEventArgs e)
@@ -898,6 +903,7 @@ public partial class GroupEditorWindow : FluentWindow
             TextScale = SelectedTextScale(),
             PanelLook = SelectedLook(),
             GridIcon = _gridIcon,
+            IconLetters = _iconLetters,
             FolderSource = FolderMode ? _folderSource : "",
             ShowInTray = TrayToggle.IsChecked == true
         };

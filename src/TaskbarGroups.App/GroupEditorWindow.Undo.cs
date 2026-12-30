@@ -13,7 +13,7 @@ public partial class GroupEditorWindow
 {
     /// <summary>All that the editor holds. An entry of the list is never changed, only put in place of another.</summary>
     private sealed record EditorState(
-        string Name, ShortcutEntry[] Apps, DrawingImage? Icon, bool GridIcon, bool IconFromFolder, bool ShowsFolder, string Folder,
+        string Name, ShortcutEntry[] Apps, DrawingImage? Icon, string Letters, bool GridIcon, bool IconFromFolder, bool ShowsFolder, string Folder,
         string Layout, int Columns, int IconSize, int TextSize, int Look, bool Labels, bool Header, int HeaderAt, bool InTray)
     {
         public static bool Same(EditorState a, EditorState b) => a.Apps.SequenceEqual(b.Apps) && a with { Apps = b.Apps } == b;
@@ -27,7 +27,7 @@ public partial class GroupEditorWindow
     private bool _noting;
 
     private EditorState Now() => new(
-        NameTextBox.Text ?? "", _shortcuts.ToArray(), _groupImage, _gridIcon, _iconFromFolder, FolderMode, _folderSource,
+        NameTextBox.Text ?? "", _shortcuts.ToArray(), _groupImage, _iconLetters, _gridIcon, _iconFromFolder, FolderMode, _folderSource,
         SelectedLayout(), ColumnsCombo.SelectedIndex, IconSizeCombo.SelectedIndex, TextSizeCombo.SelectedIndex, LookCombo.SelectedIndex,
         LabelsToggle.IsChecked == true, HeaderToggle.IsChecked == true, HeaderPositionCombo.SelectedIndex, TrayToggle.IsChecked == true);
 
@@ -107,7 +107,7 @@ public partial class GroupEditorWindow
             TrayToggle.IsChecked = state.InTray;
 
             _iconFromFolder = state.IconFromFolder;
-            ShowIcon(state.Icon);
+            ShowIcon(state.Icon, state.Letters);
             _gridIcon = state.GridIcon;
         }
         finally { _loadingPanel = false; }

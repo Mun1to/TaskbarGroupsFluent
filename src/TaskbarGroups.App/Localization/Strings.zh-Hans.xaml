@@ -102,6 +102,7 @@
     <s:String x:Key="Loc_Editor_NameLabel">分组名称</s:String>
     <s:String x:Key="Loc_Editor_NamePlaceholder">我的分组</s:String>
     <s:String x:Key="Loc_Editor_NameTaken">任务栏上已固定了一个同名项目，它不是分组，因此 Windows 会将此分组显示为“{0} (2)”。请换个名称。</s:String>
+    <s:String x:Key="Loc_Editor_IconLabel">图标</s:String>
     <s:String x:Key="Loc_Editor_ChangeIcon">图片</s:String>
     <s:String x:Key="Loc_Editor_Emoji">表情符号</s:String>
     <s:String x:Key="Loc_Editor_Shortcuts">快捷方式</s:String>
@@ -126,7 +127,7 @@
     <s:String x:Key="Loc_Editor_RestartLater">稍后</s:String>
     <s:String x:Key="Loc_Editor_PickFolder">选择文件夹</s:String>
     <s:String x:Key="Loc_Editor_PickImage">为分组选择图标</s:String>
-    <s:String x:Key="Loc_Editor_GridIcon">应用图标</s:String>
+    <s:String x:Key="Loc_Editor_GridIcon">拼图</s:String>
     <s:String x:Key="Loc_Editor_GridIconTip">用分组中前四个应用的图标拼成分组图标</s:String>
     <s:String x:Key="Loc_Editor_GridIconNeedsApps">请先添加应用，再用它们生成分组图标。</s:String>
     <s:String x:Key="Loc_Editor_PanelTitle">面板</s:String>
@@ -163,7 +164,7 @@
     <s:String x:Key="Loc_Editor_LookDefault">跟随设置</s:String>
     <s:String x:Key="Loc_Editor_Letters">文字</s:String>
     <s:String x:Key="Loc_Letters_Title">文字图标</s:String>
-    <s:String x:Key="Loc_Letters_Label">文字</s:String>
+    <s:String x:Key="Loc_Letters_Label">文字（最多 3 个）</s:String>
     <s:String x:Key="Loc_Letters_OnTaskbar">在任务栏上的大小</s:String>
     <s:String x:Key="Loc_Letters_Color">颜色</s:String>
     <s:String x:Key="Loc_Letters_Colors">Windows 主题色|蓝色|青色|绿色|黄色|橙色|红色|粉色|紫色|棕色|灰色</s:String>
