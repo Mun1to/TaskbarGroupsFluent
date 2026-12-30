@@ -271,6 +271,8 @@
     <s:String x:Key="Loc_Settings_IconsInTurn">Один за другим</s:String>
     <s:String x:Key="Loc_Settings_RunningTitle">Отмечать открытые приложения</s:String>
     <s:String x:Key="Loc_Settings_RunningSubtitle">Короткая черта под приложениями группы, которые уже открыты, как на панели задач. У свёрнутых она короче.</s:String>
+    <s:String x:Key="Loc_Settings_PreviewsTitle">Показывать окна открытого приложения</s:String>
+    <s:String x:Key="Loc_Settings_PreviewsSubtitle">Задержите указатель на открытом приложении группы, чтобы увидеть его окна, как на панели задач: щелкните окно, чтобы перейти к нему, или закройте его прямо там.</s:String>
     <s:String x:Key="Loc_Settings_MenuTitle">Контекстное меню приложений</s:String>
     <s:String x:Key="Loc_Settings_MenuSubtitle">Классическое меню Windows или короткое современное с пунктом «Показать дополнительные параметры».</s:String>
     <s:String x:Key="Loc_Settings_MenuWindows">Классическое</s:String>

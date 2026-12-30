@@ -86,6 +86,134 @@ public class LeftoverIconsTests
 
     private static string[] _document = [], _program = [];
 
+    // The windows of an open app come out beside the panel when the mouse rests on it.
+    // That preview is part of the panel: going to it must not close what it came from.
+    [Theory]
+    [InlineData("passing over an open app", null)]
+    [InlineData("resting on it", "First: 1, 2")]
+    [InlineData("resting on one that is closed", null)]
+    [InlineData("crossing another open app on the way to the preview", "First: 1, 2")]
+    [InlineData("on the preview for a while", "First: 1, 2")]
+    [InlineData("a press on the preview", "First: 1, 2")]
+    [InlineData("resting on the other open app", "Second: 3")]
+    [InlineData("one of the two windows closed", "First: 1")]
+    [InlineData("both closed", null)]
+    [InlineData("the panel gone", null)]
+    [InlineData("switched off", null)]
+    public void ThePreviewOfAnOpenAppComesAndGoesWithTheMouse(string after, string preview)
+    {
+        var step = Assert.Single(Previews(), s => s.After == after);
+        Assert.Equal(preview, step.Preview);
+        Assert.Equal(after != "the panel gone", step.Panel);
+    }
+
+    [Fact]
+    public void ThePreviewNeverCoversThePanel() => Assert.False(_covered);
+
+    private static List<(string After, string Preview, bool Panel)> Previews() { _ = Panel.Value; return _previews; }
+    private static readonly List<(string After, string Preview, bool Panel)> _previews = new();
+    private static bool _covered;
+
+    private static async Task RestOnApps(PopupWindow panel, HoverAnchor button)
+    {
+        const string first = @"C:\Apps\First.exe", second = @"C:\Apps\Second.exe";
+        var open = new List<IntPtr> { 1, 2, 3 };
+        ProgramWindow.Running = () => new RunningPrograms(new RunningPrograms.Window[] { new(first, "", false, 1), new(first, "", true, 2), new(second, "", false, 3) });
+        ProgramWindow.IsThere = open.Contains;
+        bool unseen = true;
+        PreviewWindow.Made = hwnd =>
+        {
+            int on = 1;
+            unseen &= !IsWindowVisible(hwnd) && DwmSetWindowAttribute(hwnd, DWMWA_CLOAK, ref on, sizeof(int)) == 0;
+        };
+        var mouse = (X: button.CenterX, Y: button.CenterY, Left: false, Right: false, OnTaskbar: true);
+        PopupWindow.MouseForTests = () => mouse;
+        void Go(int x, int y) => mouse = (x, y, false, false, false);
+        void GoToApp(int i)
+        {
+            var app = (System.Windows.FrameworkElement)((System.Windows.Controls.ItemsControl)panel.FindName("ItemsHost")).ItemContainerGenerator.ContainerFromIndex(i);
+            var at = app.PointToScreen(new System.Windows.Point(app.ActualWidth / 2, app.ActualHeight / 2));
+            Go((int)at.X, (int)at.Y);
+        }
+        PreviewWindow Shown() => Own(panel, "_preview") is PreviewWindow { IsVisible: true } preview ? preview : null;
+        void GoToPreview() { var at = Shown().Place; Go((at.Left + at.Right) / 2, (at.Top + at.Bottom) / 2); }
+        async Task Then(string after, int wait)
+        {
+            await Task.Delay(wait);
+            string says = null;
+            if (Shown() is { } preview)
+            {
+                Assert.True(unseen, "the preview would have been seen");
+                GetWindowRect(Handle(panel), out RECT p);
+                _covered |= preview.Place.Meets(new PreviewPlace.Box(p.Left, p.Top, p.Right, p.Bottom));
+                var cards = (IEnumerable<PreviewCard>)((System.Windows.Controls.ItemsControl)preview.FindName("Cards")).ItemsSource;
+                says = ((PopupItem)Own(panel, "_previewOf")).DisplayName + ": " + string.Join(", ", cards.Select(c => c.Window));
+            }
+            _previews.Add((after, says, !panel.IsParked));
+        }
+        // Until the app has been looked up and its preview is there, however busy the PC is.
+        Task Out() => Until(() => Shown() is not null);
+        async Task Open()
+        {
+            panel.HideForReuse();
+            mouse = (button.CenterX, button.CenterY, false, false, true);
+            App.ShowGroup(panel, "Open", button);
+            await Until(() => ((IEnumerable<PopupItem>)((System.Windows.Controls.ItemsControl)panel.FindName("ItemsHost")).ItemsSource).Count(i => i.HasWindows) == 2);
+        }
+
+        try
+        {
+            await Open();
+            GoToApp(0);
+            await Then("passing over an open app", 200);
+            await Out();
+            await Then("resting on it", 50);
+            GoToApp(1);
+            await Task.Delay(150);
+            GoToPreview();
+            await Then("crossing another open app on the way to the preview", 700);
+            await Then("on the preview for a while", 1100);
+            mouse = mouse with { Left = true };
+            await Then("a press on the preview", 200);
+            mouse = mouse with { Left = false };
+            GoToApp(1);
+            await Until(() => Shown() is not null && ((PopupItem)Own(panel, "_previewOf")).DisplayName == "Second");
+            await Then("resting on the other open app", 700);
+            GoToApp(2);
+            await Then("resting on one that is closed", 700);
+            GoToApp(0);
+            await Out();
+            open.Remove(2);
+            await Then("one of the two windows closed", 250);
+            open.Remove(1);
+            await Then("both closed", 250);
+
+            open.AddRange(new IntPtr[] { 1, 2 });
+            await Open();
+            GoToApp(0);
+            await Out();
+            Go(button.CenterX, button.CenterY - 900);
+            await Then("the panel gone", 1200);
+
+            Animate(PanelAnimation.None, previews: false);
+            panel.HideForReuse();
+            mouse = (button.CenterX, button.CenterY, false, false, true);
+            App.ShowGroup(panel, "Open", button);
+            await Task.Delay(250);
+            GoToApp(0);
+            await Then("switched off", 900);
+        }
+        finally
+        {
+            Animate(PanelAnimation.None);
+            PreviewWindow.Made = null;
+            PopupWindow.MouseForTests = null;
+            ProgramWindow.Running = RunningPrograms.Now;
+            ProgramWindow.IsThere = RunningPrograms.HasButton;
+            panel.HideForReuse();
+        }
+    }
+
     // Issue #37: the first panel after hours of waiting took close to a second, bringing
     // back from the disk what the parked panel had handed over. It does that before the
     // click now, as the cursor gets near the taskbar.
@@ -156,6 +284,7 @@ public class LeftoverIconsTests
         MakeGroup("Red", Color.Red, apps: 4);
         MakeGroup("Blue", Color.Blue, apps: 4);
         MakeGroup("Wide", Color.Blue, apps: 6);
+        MakeGroup("Open", Color.Red, apps: 1, @"C:\Apps\First.exe", @"C:\Apps\Second.exe");
 
         var shown = new List<Shot>();
         var clicked = new List<Step>();
@@ -262,6 +391,7 @@ public class LeftoverIconsTests
             late = new Late(place.X, before, after, Across());
 
             await ClickOnIt(panel, button, clicked);
+            await RestOnApps(panel, button);
             app.Shutdown();
         };
         app.Run();
@@ -431,17 +561,19 @@ public class LeftoverIconsTests
 
     // A settings file next to the program is the portable mode: groups and settings
     // then live here too, and nobody's own are read or written.
-    private static void Animate(string style, string menu = ProgramMenu.Windows, string icons = IconAnimation.None)
+    private static void Animate(string style, string menu = ProgramMenu.Windows, string icons = IconAnimation.None, bool previews = true)
         => File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "Settings.xml"),
-            $"<?xml version=\"1.0\"?><Setting><portableMode>true</portableMode><panelAnimation>{style}</panelAnimation><iconAnimation>{icons}</iconAnimation><programMenu>{menu}</programMenu></Setting>");
+            $"<?xml version=\"1.0\"?><Setting><portableMode>true</portableMode><panelAnimation>{style}</panelAnimation><iconAnimation>{icons}</iconAnimation><programMenu>{menu}</programMenu><windowPreviews>{(previews ? "true" : "false")}</windowPreviews></Setting>");
 
-    private static void MakeGroup(string name, Color color, int apps)
+    private static void MakeGroup(string name, Color color, int apps, params string[] programs)
     {
         string dir = Path.Combine(Paths.ConfigPath, name);
         if (Directory.Exists(dir)) Directory.Delete(dir, true);
         Directory.CreateDirectory(dir);
 
         var group = new Category { Name = name, Width = 6, ShortcutList = new() };
+        foreach (string program in programs)
+            group.ShortcutList.Add(new ProgramShortcut { FilePath = program, name = Path.GetFileNameWithoutExtension(program) });
         for (int i = 0; i < apps; i++)
         {
             string target = Path.Combine(dir, $"app{i}.txt");

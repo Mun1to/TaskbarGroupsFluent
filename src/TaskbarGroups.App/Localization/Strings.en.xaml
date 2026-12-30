@@ -271,6 +271,8 @@
     <s:String x:Key="Loc_Settings_IconsInTurn">One after another</s:String>
     <s:String x:Key="Loc_Settings_RunningTitle">Mark open apps</s:String>
     <s:String x:Key="Loc_Settings_RunningSubtitle">A small line under the apps of a group that are already open, as on the taskbar. It is shorter for the minimized ones.</s:String>
+    <s:String x:Key="Loc_Settings_PreviewsTitle">Show the windows of an open app</s:String>
+    <s:String x:Key="Loc_Settings_PreviewsSubtitle">Rest the mouse on an open app of a group to see its windows, as on the taskbar: click one to go to it, or close it from there.</s:String>
     <s:String x:Key="Loc_Settings_MenuTitle">Right-click menu of apps</s:String>
     <s:String x:Key="Loc_Settings_MenuSubtitle">The classic Windows one, or a short modern one with “Show more options” to get to the classic.</s:String>
     <s:String x:Key="Loc_Settings_MenuWindows">Classic</s:String>

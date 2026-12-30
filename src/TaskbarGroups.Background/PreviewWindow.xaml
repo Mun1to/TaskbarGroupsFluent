@@ -1,0 +1,152 @@
+<Window x:Class="TaskbarGroups.Background.PreviewWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        Background="Transparent"
+        Topmost="True"
+        ShowActivated="False"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight"
+        FontFamily="Segoe UI Variable Text, Segoe UI">
+
+    <!-- The colours are the panel's own: its resources are added to these in code. -->
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible" />
+
+        <Style x:Key="CardButton" TargetType="Button">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="ToolTip" Value="{Binding Title}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="6">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource FlyoutHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource FlyoutPressBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CloseButton" TargetType="Button">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Foreground" Value="{DynamicResource FlyoutTextBrush}" />
+            <!-- Only on the window the mouse is on, as on the taskbar: there is no telling
+                 whose each one is in a row of them. -->
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="4">
+                            <TextBlock Text="&#xE8BB;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <!-- The red Windows gives every X. -->
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#C42B1C" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#B12719" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType={x:Type Button}}}" Value="True">
+                    <Setter Property="Opacity" Value="1" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- One window: its name over what it is showing. Windows draws the picture on top
+             of Picture, so nothing else can go in there. -->
+        <DataTemplate x:Key="Card">
+            <Button Style="{StaticResource CardButton}" Click="Card_Click" MouseUp="Card_MouseUp" Margin="2">
+                <Grid Width="{Binding Width}" Margin="0,4,0,8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="120" />
+                    </Grid.RowDefinitions>
+                    <Grid Margin="8,0,4,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Image Source="{Binding Icon}" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality" />
+                        <TextBlock Grid.Column="1" Text="{Binding Title}" Foreground="{DynamicResource FlyoutTextBrush}"
+                                   FontSize="12" Margin="8,0,4,1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        <Button Grid.Column="2" Style="{StaticResource CloseButton}" Click="Close_Click"
+                                AutomationProperties.Name="{Binding CloseName}" />
+                    </Grid>
+                    <Grid x:Name="Picture" Grid.Row="1" Width="{Binding PictureWidth}" Height="{Binding PictureHeight}">
+                        <!-- The edge of a white window on a white panel, just outside the picture. -->
+                        <Border BorderBrush="{DynamicResource FlyoutLineBrush}" BorderThickness="1" Margin="-1" CornerRadius="3"
+                                Visibility="{Binding HasPicture, Converter={StaticResource Visible}}" />
+                        <!-- Windows does not keep a picture of every minimized one. -->
+                        <StackPanel VerticalAlignment="Center"
+                                    Visibility="{Binding HasNoPicture, Converter={StaticResource Visible}}">
+                            <Image Source="{Binding Icon}" Width="48" Height="48" RenderOptions.BitmapScalingMode="HighQuality" />
+                            <TextBlock Text="{Binding NoPictureText}" Foreground="{DynamicResource FlyoutTextBrush}" Opacity="0.75"
+                                       FontSize="12" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Button>
+        </DataTemplate>
+
+        <!-- With more windows than cards fit across the screen, their names alone, as the taskbar does. -->
+        <DataTemplate x:Key="Line">
+            <Button Style="{StaticResource CardButton}" Click="Card_Click" MouseUp="Card_MouseUp" Margin="1">
+                <Grid Width="{DynamicResource LineWidth}" Height="36" Margin="8,0,4,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Image Source="{Binding Icon}" Width="16" Height="16" RenderOptions.BitmapScalingMode="HighQuality" />
+                    <TextBlock Grid.Column="1" Text="{Binding Title}" Foreground="{DynamicResource FlyoutTextBrush}"
+                               FontSize="12" Margin="8,0,4,1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    <Button Grid.Column="2" Style="{StaticResource CloseButton}" Click="Close_Click"
+                            AutomationProperties.Name="{Binding CloseName}" />
+                </Grid>
+            </Button>
+        </DataTemplate>
+
+        <ItemsPanelTemplate x:Key="Across">
+            <StackPanel Orientation="Horizontal" />
+        </ItemsPanelTemplate>
+        <ItemsPanelTemplate x:Key="Down">
+            <StackPanel Orientation="Vertical" />
+        </ItemsPanelTemplate>
+    </Window.Resources>
+
+    <Border x:Name="RootBorder" CornerRadius="8" Padding="4"
+            BorderBrush="{DynamicResource FlyoutBorderBrush}" BorderThickness="1">
+        <DockPanel>
+            <!-- The app's own name, when its panel shows no names. -->
+            <TextBlock x:Name="AppName" DockPanel.Dock="Top" Foreground="{DynamicResource FlyoutTextBrush}" FontSize="13"
+                       FontWeight="SemiBold" Margin="10,6,10,2" TextTrimming="CharacterEllipsis" />
+            <ScrollViewer x:Name="Scroll" Focusable="False"
+                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl x:Name="Cards" Focusable="False" />
+            </ScrollViewer>
+        </DockPanel>
+    </Border>
+</Window>

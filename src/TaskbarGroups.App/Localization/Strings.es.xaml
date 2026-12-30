@@ -271,6 +271,8 @@
     <s:String x:Key="Loc_Settings_IconsInTurn">Uno tras otro</s:String>
     <s:String x:Key="Loc_Settings_RunningTitle">Marcar las apps abiertas</s:String>
     <s:String x:Key="Loc_Settings_RunningSubtitle">Una línea corta debajo de las apps del grupo que ya están abiertas, como en la barra de tareas. Es más corta en las minimizadas.</s:String>
+    <s:String x:Key="Loc_Settings_PreviewsTitle">Enseñar las ventanas de una app abierta</s:String>
+    <s:String x:Key="Loc_Settings_PreviewsSubtitle">Deja el ratón quieto sobre una app abierta del grupo y verás sus ventanas, como en la barra de tareas: pulsa una para ir a ella, o ciérrala desde ahí.</s:String>
     <s:String x:Key="Loc_Settings_MenuTitle">Menú del clic derecho en las apps</s:String>
     <s:String x:Key="Loc_Settings_MenuSubtitle">El clásico de Windows, o uno moderno y corto con «Mostrar más opciones» para llegar al clásico.</s:String>
     <s:String x:Key="Loc_Settings_MenuWindows">Clásico</s:String>

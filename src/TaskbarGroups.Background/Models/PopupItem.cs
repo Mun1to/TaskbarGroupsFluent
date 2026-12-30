@@ -48,6 +48,9 @@ public class PopupItem : INotifyPropertyChanged
     public bool IsRunning => _running != RunningState.Closed;
     public bool IsMinimized => _running == RunningState.Minimized;
 
+    /// <summary>Whether it has windows to show a preview of, marked or not.</summary>
+    public bool HasWindows { get; set; }
+
     /// <summary>Whether a folder entry was looked into yet; until then a click looks for itself.</summary>
     public bool ChildrenKnown { get; set; }
 

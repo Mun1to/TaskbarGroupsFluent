@@ -32,7 +32,7 @@ namespace TaskbarGroups.Core
     public sealed class RunningPrograms
     {
         /// <summary>A window's program: where it is on disk, and the id Windows groups it by, if it says one.</summary>
-        internal readonly record struct Window(string Path, string AppId, bool Minimized = false);
+        internal readonly record struct Window(string Path, string AppId, bool Minimized = false, IntPtr Handle = default);
 
         private readonly List<Window> _windows;
 
@@ -41,7 +41,7 @@ namespace TaskbarGroups.Core
         /// <summary>Looks at every window once. A few milliseconds, but never on the thread that draws.</summary>
         public static RunningPrograms Now()
         {
-            var found = new HashSet<Window>();
+            var found = new List<Window>();
             var paths = new Dictionary<uint, (string Path, string AppId)>();
             EnumWindows((hwnd, _) =>
             {
@@ -51,7 +51,7 @@ namespace TaskbarGroups.Core
                     GetWindowThreadProcessId(hwnd, out uint pid);
                     if (!paths.TryGetValue(pid, out var process)) paths[pid] = process = ProcessOf(pid);
                     string id = AppIdOf(hwnd);
-                    found.Add(new Window(process.Path, id.Length > 0 ? id : process.AppId, IsIconic(hwnd)));
+                    found.Add(new Window(process.Path, id.Length > 0 ? id : process.AppId, IsIconic(hwnd), hwnd));
                 }
                 catch { /* a window that went away while it was looked at */ }
                 return true;
@@ -66,30 +66,43 @@ namespace TaskbarGroups.Core
         /// </summary>
         public RunningState Of(ProgramShortcut entry)
         {
-            if (entry == null || _windows.Count == 0 || entry.IsSeparator || entry.IsGroup) return RunningState.Closed;
+            var windows = Matching(entry);
+            if (windows.Count == 0) return RunningState.Closed;
+            return windows.TrueForAll(w => w.Minimized) ? RunningState.Minimized : RunningState.Open;
+        }
+
+        /// <summary>
+        /// The windows of <paramref name="entry"/>, the one used last first. None for what
+        /// <see cref="Of"/> calls closed, and it can wait on a drive just the same.
+        /// </summary>
+        public IReadOnlyList<IntPtr> WindowsOf(ProgramShortcut entry) => Matching(entry).ConvertAll(w => w.Handle);
+
+        private List<Window> Matching(ProgramShortcut entry)
+        {
+            if (entry == null || _windows.Count == 0 || entry.IsSeparator || entry.IsGroup) return new();
             try
             {
                 string? app = entry.isWindowsApp ? entry.FilePath : ShellFolder.AppIdOf(entry.ShellItem);
                 if (app is not null)
                 {
-                    RunningState state = Match(ProgramOf(string.Empty, app), app);
-                    if (state != RunningState.Closed) return state;
+                    var windows = Match(ProgramOf(string.Empty, app), app);
+                    if (windows.Count > 0) return windows;
                     // A desktop app from the list is known there by an id of its own,
                     // which its windows often don't carry: then its program tells.
                     return Known(AppCatalog.DesktopLaunchPath(app));
                 }
                 return Known(entry.IsShellItem ? ShellFolder.PathOf(entry.ShellItem) : entry.FilePath);
             }
-            catch { return RunningState.Closed; }
+            catch { return new(); }
         }
 
-        private RunningState Known(string? path)
+        private List<Window> Known(string? path)
         {
-            if (string.IsNullOrWhiteSpace(path)) return RunningState.Closed;
+            if (string.IsNullOrWhiteSpace(path)) return new();
             path = Environment.ExpandEnvironmentVariables(path);
             string kind = Path.GetExtension(path);
             if (kind.Equals(".exe", StringComparison.OrdinalIgnoreCase)) return Match(path, string.Empty);
-            if (!kind.Equals(".lnk", StringComparison.OrdinalIgnoreCase)) return RunningState.Closed;
+            if (!kind.Equals(".lnk", StringComparison.OrdinalIgnoreCase)) return new();
 
             ShellLink.ReadShortcut(path, out string target, out _, out string appId);
             return Match(ProgramOf(Environment.ExpandEnvironmentVariables(target ?? string.Empty), appId ?? string.Empty), appId ?? string.Empty);
@@ -104,17 +117,7 @@ namespace TaskbarGroups.Core
         /// The taskbar's own rule: with an id on both sides the id decides, so that a web
         /// app is not taken for the browser it runs in; if not, the program on disk does.
         /// </summary>
-        private RunningState Match(string path, string appId)
-        {
-            var state = RunningState.Closed;
-            foreach (var window in _windows)
-            {
-                if (!IsOf(window, path, appId)) continue;
-                if (!window.Minimized) return RunningState.Open;
-                state = RunningState.Minimized;
-            }
-            return state;
-        }
+        private List<Window> Match(string path, string appId) => _windows.FindAll(w => IsOf(w, path, appId));
 
         private static bool IsOf(Window window, string path, string appId)
         {
@@ -126,6 +129,9 @@ namespace TaskbarGroups.Core
             return program && !window.AppId.Contains("._crx_", StringComparison.OrdinalIgnoreCase)
                 && string.Equals(path, window.Path, StringComparison.OrdinalIgnoreCase);
         }
+
+        /// <summary>Whether a window is still there for the user, with a button on the taskbar.</summary>
+        public static bool HasButton(IntPtr window) => OnTheTaskbar(window);
 
         // The windows the taskbar gives a button to, by the rules Windows documents.
         private static bool OnTheTaskbar(IntPtr hwnd)

@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="TaskbarGroups.Core.Tests" />
+    <InternalsVisibleTo Include="TaskbarGroups.Background.Tests" />
   </ItemGroup>
 
   <ItemGroup>

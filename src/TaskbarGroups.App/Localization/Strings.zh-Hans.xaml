@@ -271,6 +271,8 @@
     <s:String x:Key="Loc_Settings_IconsInTurn">依次升起</s:String>
     <s:String x:Key="Loc_Settings_RunningTitle">标记已打开的应用</s:String>
     <s:String x:Key="Loc_Settings_RunningSubtitle">在分组中已打开的应用下方显示一条短线，与任务栏一致。已最小化的应用，短线更短。</s:String>
+    <s:String x:Key="Loc_Settings_PreviewsTitle">显示已打开应用的窗口</s:String>
+    <s:String x:Key="Loc_Settings_PreviewsSubtitle">将鼠标停在分组中已打开的应用上，即可看到它的窗口，与任务栏一致：单击窗口可切换到它，也可以直接将其关闭。</s:String>
     <s:String x:Key="Loc_Settings_MenuTitle">应用的右键菜单</s:String>
     <s:String x:Key="Loc_Settings_MenuSubtitle">分组中应用的右键菜单：Windows 经典菜单，或简洁的现代菜单，其底部的“显示更多选项”可打开经典菜单。</s:String>
     <s:String x:Key="Loc_Settings_MenuWindows">经典菜单</s:String>

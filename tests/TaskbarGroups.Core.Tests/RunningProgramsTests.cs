@@ -61,6 +61,23 @@ public class RunningProgramsTests : IDisposable
         Assert.Equal(RunningState.Open, Of(false, true));
     }
 
+    [Fact] // The previews show one card for each of these, so no more and no fewer.
+    public void AProgramHasItsOwnWindowsAndInTheOrderTheyCame()
+    {
+        const string notes = @"C:\Apps\Notes.exe", browser = @"C:\Apps\chrome.exe";
+        var open = new RunningPrograms(new RunningPrograms.Window[]
+        {
+            new(notes, "", false, 1), new(browser, "Chrome", false, 2), new(notes, "", true, 3),
+            new(browser, "Chrome._crx_mail", false, 4), new(browser, "Chrome", true, 5)
+        });
+
+        Assert.Equal(new IntPtr[] { 1, 3 }, open.WindowsOf(Program(notes)));
+        Assert.Equal(new IntPtr[] { 2, 5 }, open.WindowsOf(Program(browser)));
+        Assert.Equal(new IntPtr[] { 4 }, open.WindowsOf(Program(Link("Mail", Path.Combine(_root, "chrome.exe"), "Chrome._crx_mail", "--app-id=mail"))));
+        Assert.Empty(open.WindowsOf(Program(@"C:\Apps\Other.exe")));
+        Assert.Empty(open.WindowsOf(ProgramShortcut.ForGroup("Games")));
+    }
+
     [Fact] // Both are chrome.exe: the id is what tells the web app from the browser.
     public void AWebAppIsNotTakenForItsBrowser()
     {

@@ -139,6 +139,7 @@ public partial class PopupWindow : Window
         Deactivated += (_, _) => Dispatcher.BeginInvoke(DismissIfFocusLeft, DispatcherPriority.Background);
         PreviewKeyDown += OnKey;
         ItemsHost.PreviewMouseRightButtonUp += Item_RightClick;
+        ItemsHost.AddHandler(ToolTipOpeningEvent, new System.Windows.Controls.ToolTipEventHandler(Item_ToolTipOpening));
         MouseRightButtonUp += Background_RightClick;
         AllowDrop = true;
         DragOver += OnDragOver;
@@ -176,7 +177,7 @@ public partial class PopupWindow : Window
         if (hwnd == IntPtr.Zero) return false;
         foreach (var w in Family())
             if (new WindowInteropHelper(w).Handle == hwnd) return true;
-        return false;
+        return Root._preview?.Is(hwnd) == true;
     }
 
     private void DismissIfFocusLeft()
@@ -398,39 +399,13 @@ public partial class PopupWindow : Window
     {
         base.OnSourceInitialized(e);
         IntPtr hwnd = new WindowInteropHelper(this).Handle;
-        bool glass = false;
 
         // Out of Alt+Tab, like Windows' own flyouts (issue #21). Not being in the
         // taskbar is not enough: Alt+Tab still listed the panel, and the warm one,
         // waiting off every screen, showed there all the time and switched to nothing.
         SetWindowLong(hwnd, GWL_EXSTYLE, GetWindowLong(hwnd, GWL_EXSTYLE) | WS_EX_TOOLWINDOW);
 
-        if (WindowsVersion.IsWindows11)
-        {
-            int dark = _isDark ? 1 : 0;
-            DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref dark, sizeof(int));
-            int round = DWMWCP_ROUND;
-            DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref round, sizeof(int));
-            glass = TransparencyEffectsOn() && ApplyAcrylicBlur(hwnd);
-        }
-
-        if (glass)
-        {
-            // The tint lives in the blur itself, so nothing is painted over it.
-            Background = Brushes.Transparent;
-            RootBorder.Background = Brushes.Transparent;
-        }
-        else
-        {
-            // No glass: opaque so nothing shows through (avoids a black backdrop).
-            var solid = new SolidColorBrush(Color.FromArgb(255, _tint.R, _tint.G, _tint.B));
-            Background = solid;
-            RootBorder.Background = solid;
-        }
-
-        // Windows 10 keeps every window square, so the border goes square with it;
-        // drawn round, its line would curve away inside the corners of the window.
-        if (!WindowsVersion.IsWindows11) RootBorder.CornerRadius = new CornerRadius(0);
+        PanelGlass.Dress(this, RootBorder, _isDark, _tint);
     }
 
     // WPF sizes the window once while it is still creating it, and at that moment
@@ -477,100 +452,9 @@ public partial class PopupWindow : Window
         RootBorder.MaxHeight = room > 160 ? room : double.PositiveInfinity;
     }
 
-    // The system backdrop that WPF-UI applies (DWMWA_SYSTEMBACKDROP_TYPE) was
-    // measured never painting on this window: a borderless popup gets no acrylic
-    // from it, active or not, and the panel came out flat black over a striped
-    // test pattern. The accent policy is the route Windows' own taskbar flyouts
-    // and apps like EarTrumpet use for borderless glass, and it does not depend on
-    // the window being active, which a hover-opened flyout never is.
-    private bool ApplyAcrylicBlur(IntPtr hwnd)
-    {
-        var source = HwndSource.FromHwnd(hwnd);
-        if (source?.CompositionTarget is null) return false;
-        source.CompositionTarget.BackgroundColor = Colors.Transparent;
-
-        byte alpha = _isDark ? DarkTintAlpha : LightTintAlpha;
-        var accent = new AccentPolicy
-        {
-            AccentState = ACCENT_ENABLE_ACRYLICBLURBEHIND,
-            // AABBGGRR, the byte order the accent policy expects.
-            GradientColor = (uint)(alpha << 24 | _tint.B << 16 | _tint.G << 8 | _tint.R)
-        };
-
-        int size = Marshal.SizeOf<AccentPolicy>();
-        IntPtr ptr = Marshal.AllocHGlobal(size);
-        try
-        {
-            Marshal.StructureToPtr(accent, ptr, false);
-            var data = new WindowCompositionAttributeData
-            {
-                Attribute = WCA_ACCENT_POLICY,
-                Data = ptr,
-                SizeOfData = size
-            };
-            return SetWindowCompositionAttribute(hwnd, ref data) != 0;
-        }
-        catch
-        {
-            return false;
-        }
-        finally
-        {
-            Marshal.FreeHGlobal(ptr);
-        }
-    }
-
-    // Windows' own "Transparency effects" switch. With it off, every flyout in the
-    // system goes opaque, and this one should not be the exception.
-    private static bool TransparencyEffectsOn()
-    {
-        try
-        {
-            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
-                @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
-            return key?.GetValue("EnableTransparency") is not int v || v != 0;
-        }
-        catch { return true; }
-    }
-
-    // How much of the theme colour covers the blur, out of 255. Light needs more,
-    // or dark wallpaper bleeds through and the black text loses contrast.
-    private const byte DarkTintAlpha = 0x99;
-    private const byte LightTintAlpha = 0xC0;
-
-    private const int WCA_ACCENT_POLICY = 19;
-    private const int ACCENT_ENABLE_ACRYLICBLURBEHIND = 4;
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct AccentPolicy
-    {
-        public int AccentState;
-        public int AccentFlags;
-        public uint GradientColor;
-        public int AnimationId;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct WindowCompositionAttributeData
-    {
-        public int Attribute;
-        public IntPtr Data;
-        public int SizeOfData;
-    }
-
-    [DllImport("user32.dll")]
-    private static extern int SetWindowCompositionAttribute(IntPtr hwnd, ref WindowCompositionAttributeData data);
-
     // Light or dark as the app is: the user's choice in its quick bar, or Windows'
     // own "apps" mode. TBG_THEME=light|dark still forces it for testing.
     private static bool IsLightTheme() => UiPreferences.IsLight();
-
-    private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
-    private const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
-    private const int DWMWCP_ROUND = 2;
-
-    [DllImport("dwmapi.dll")]
-    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 
     private const int GWL_EXSTYLE = -20;
     private const int WS_EX_TOOLWINDOW = 0x80;
@@ -585,6 +469,7 @@ public partial class PopupWindow : Window
     {
         // Whatever the previous showing was still filling in, it stops here.
         _listing++;
+        Root.HidePreview();
         EmptyText.Visibility = Visibility.Collapsed;
         ItemsScroll.ScrollToTop();
 
@@ -639,14 +524,15 @@ public partial class PopupWindow : Window
     /// </summary>
     private void MarkRunningLater(System.Collections.Generic.List<PopupItem> items)
     {
-        if (Settings.settingInfo?.showRunning == false || items.Count == 0) return;
+        bool marks = Settings.settingInfo?.showRunning != false;
+        if (!marks && !PreviewsWanted || items.Count == 0) return;
 
-        var open = new Lazy<RunningPrograms>(RunningPrograms.Now);
+        var open = new Lazy<RunningPrograms>(ProgramWindow.Running);
         foreach (var drive in items.Where(i => !i.IsSeparator).GroupBy(i => DriveOf(i.Shortcut), StringComparer.OrdinalIgnoreCase))
-            MarkRunning(drive.ToList(), open);
+            MarkRunning(drive.ToList(), open, marks);
     }
 
-    private void MarkRunning(System.Collections.Generic.List<PopupItem> items, Lazy<RunningPrograms> open)
+    private void MarkRunning(System.Collections.Generic.List<PopupItem> items, Lazy<RunningPrograms> open, bool marks)
     {
         int listing = _listing;
         var thread = new System.Threading.Thread(() =>
@@ -657,9 +543,13 @@ public partial class PopupWindow : Window
                 {
                     if (_listing != listing) return;
                     RunningState state = open.Value.Of(item.Shortcut);
-                    if (state == RunningState.Closed) continue;
                     var running = item;
-                    Dispatcher.BeginInvoke(() => { if (_listing == listing) running.Running = state; }, DispatcherPriority.Background);
+                    Dispatcher.BeginInvoke(() =>
+                    {
+                        if (_listing != listing) return;
+                        running.HasWindows = state != RunningState.Closed;
+                        if (marks) running.Running = state;
+                    }, DispatcherPriority.Background);
                 }
             }
             catch { /* no marks this time */ }
@@ -866,6 +756,7 @@ public partial class PopupWindow : Window
     public void HideForReuse()
     {
         if (!Reusable) return;
+        HidePreview();
         CloseChild();
         CloseMenu();
         _guard?.Stop();
@@ -1635,6 +1526,7 @@ public partial class PopupWindow : Window
         // A reused flyout would otherwise stack a fresh timer on every showing, and
         // the old ones keep firing against state that has moved on.
         _guard?.Stop();
+        HidePreview();
 
         _guard = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
         _guard.Tick += (_, _) =>
@@ -1657,6 +1549,8 @@ public partial class PopupWindow : Window
                 _cursorLeftAt = null;
                 return;
             }
+
+            WatchPreviews();
 
             // A subgroup open beside the panel counts as the panel itself.
             if (InFamily(GetForegroundWindow())) { _hadFocus = true; _cursorLeftAt = null; return; }
@@ -1709,7 +1603,7 @@ public partial class PopupWindow : Window
 
     private static bool MouseOnTaskbar() => MouseForTests?.Invoke().OnTaskbar ?? ClickToggle.CursorOnTaskbar();
 
-    // Over the panel or a subgroup open beside it, give or take margin pixels.
+    // Over the panel, a subgroup open beside it or a preview, give or take margin pixels.
     private bool CursorIsOverFamily(int margin)
     {
         // Cannot tell where the cursor is: assume it is still here. Erring the other
@@ -1722,7 +1616,7 @@ public partial class PopupWindow : Window
             if (p.X >= r.Left - margin && p.X < r.Right + margin
                 && p.Y >= r.Top - margin && p.Y < r.Bottom + margin) return true;
         }
-        return false;
+        return CursorIsOverPreview(p, margin);
     }
 
     // The panel and the icon that opened it count as one region, with slack around
@@ -1739,6 +1633,7 @@ public partial class PopupWindow : Window
         if (_closing) return;
         _closing = true;
         _guard?.Stop();
+        Root.HidePreview();
         CloseChild();
         CloseMenu();
 
@@ -1862,6 +1757,7 @@ public partial class PopupWindow : Window
     private void OpenBeside(FrameworkElement source, ProgramShortcut ps, Category group)
     {
         CloseChild();
+        Root.HidePreview();
 
         var child = new PopupWindow(group)
         {
@@ -2009,6 +1905,7 @@ public partial class PopupWindow : Window
     private void ShowOwnMenu(System.Collections.Generic.List<ItemMenu.Line?> lines, int x, int y, bool byKeyboard)
     {
         if (_menuOpen || OwnMenuOpen) return;
+        Root.HidePreview();
         TakeFocus();
 
         System.Windows.Controls.ContextMenu? menu = null;
@@ -2043,6 +1940,7 @@ public partial class PopupWindow : Window
 
         IntPtr hwnd = new WindowInteropHelper(this).Handle;
         if (hwnd == IntPtr.Zero) return;
+        Root.HidePreview();
 
         // A menu that is not in front can need two clicks to go away.
         TakeFocus();

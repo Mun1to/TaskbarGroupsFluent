@@ -212,6 +212,10 @@ namespace TaskbarGroups.Core
         [XmlElement]
         public bool showRunning { get; set; } = true;
 
+        /// <summary>Show the windows of an open program when the mouse rests on it in the panel, as the taskbar does.</summary>
+        [XmlElement]
+        public bool windowPreviews { get; set; } = true;
+
         /// <summary>
         /// Look for a new version when the app opens (issue #36). On by default, as it
         /// always was; the button in the settings and in the bottom bar still looks

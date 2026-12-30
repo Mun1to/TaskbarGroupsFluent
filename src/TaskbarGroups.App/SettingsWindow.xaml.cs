@@ -39,6 +39,7 @@ public partial class SettingsWindow : FluentWindow
         IconAnimationBox.SelectedIndex = System.Math.Max(0,
             System.Array.IndexOf(IconAnimation.All, Settings.settingInfo.iconAnimation));
         RunningToggle.IsChecked = Settings.settingInfo.showRunning;
+        PreviewsToggle.IsChecked = Settings.settingInfo.windowPreviews;
         MenuBox.Items.Add(Loc.Get("Loc_Settings_MenuWindows"));
         MenuBox.Items.Add(Loc.Get("Loc_Settings_MenuModern"));
         MenuBox.SelectedIndex = System.Math.Max(0,
@@ -145,6 +146,14 @@ public partial class SettingsWindow : FluentWindow
         if (_loading) return;
 
         Settings.settingInfo.showRunning = RunningToggle.IsChecked == true;
+        Settings.writeXML();
+    }
+
+    private void PreviewsToggle_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+
+        Settings.settingInfo.windowPreviews = PreviewsToggle.IsChecked == true;
         Settings.writeXML();
     }
 
