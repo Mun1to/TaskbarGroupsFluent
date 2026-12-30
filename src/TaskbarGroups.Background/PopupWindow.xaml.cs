@@ -383,6 +383,8 @@ public partial class PopupWindow : Window
         // A folder's panel opens the folder itself here: opening everything in the
         // Control Panel at once is nobody's idea of a shortcut.
         bool folder = _category.IsFolderGroup;
+        OpenAllButton.Visibility = folder || _category.ShortcutList?.Exists(s => !s.IsSeparator) == true
+            ? Visibility.Visible : Visibility.Collapsed;
         OpenAllButton.ToolTip = folder
             ? UiPreferences.Say("Open the folder", "Abrir la carpeta", "Открыть папку", "打开文件夹")
             : ItemMenu.OpenAll;
@@ -2068,11 +2070,29 @@ public partial class PopupWindow : Window
             new("", ItemMenu.NotFound(item.DisplayName), null),
             new(ItemMenu.RemoveGlyph, ItemMenu.RemoveFromGroup, () =>
             {
-                try { if (!_category.RemoveAndSave(item.Shortcut)) return; }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return; }
-                ShowAgainInPlace();
+                int at = _category.ShortcutList.IndexOf(item.Shortcut);
+                if (at < 0 || !Changed(() => _category.RemoveAndSave(item.Shortcut), x, y)) return;
+                // Its drive may only be unplugged, so there is a way back, in the same place.
+                ShowOwnMenu(
+                [
+                    new("", ItemMenu.Removed(item.DisplayName), null),
+                    new(ItemMenu.RestoreGlyph, ItemMenu.Undo, () => Changed(() => _category.PutBackAndSave(item.Shortcut, at), x, y))
+                ], x, y, byKeyboard);
             })
         ], x, y, byKeyboard);
+
+    // Changes the group and shows it as it is now, or says that it could not be saved.
+    private bool Changed(Action change, int x, int y)
+    {
+        try { change(); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            ShowOwnMenu([new("", ItemMenu.NotSaved, null)], x, y, byKeyboard: false);
+            return false;
+        }
+        ShowAgainInPlace();
+        return true;
+    }
 
     private System.Windows.Controls.ContextMenu? _menu;
 

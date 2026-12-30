@@ -102,7 +102,7 @@
     <s:String x:Key="Loc_Editor_NameLabel">Название группы</s:String>
     <s:String x:Key="Loc_Editor_NamePlaceholder">Моя группа</s:String>
     <s:String x:Key="Loc_Editor_NameTaken">На панели задач уже закреплено что-то с таким названием, и это не группа, поэтому Windows назовет эту группу «{0} (2)». Другое название решит проблему.</s:String>
-    <s:String x:Key="Loc_Editor_ChangeIcon">Сменить значок</s:String>
+    <s:String x:Key="Loc_Editor_ChangeIcon">Рисунок</s:String>
     <s:String x:Key="Loc_Editor_Emoji">Эмодзи</s:String>
     <s:String x:Key="Loc_Editor_Shortcuts">Ярлыки</s:String>
     <s:String x:Key="Loc_Editor_Program">Приложение</s:String>
@@ -126,7 +126,7 @@
     <s:String x:Key="Loc_Editor_RestartLater">Позже</s:String>
     <s:String x:Key="Loc_Editor_PickFolder">Выберите папку</s:String>
     <s:String x:Key="Loc_Editor_PickImage">Выберите значок для группы</s:String>
-    <s:String x:Key="Loc_Editor_GridIcon">Из приложений</s:String>
+    <s:String x:Key="Loc_Editor_GridIcon">Приложения</s:String>
     <s:String x:Key="Loc_Editor_GridIconTip">Собрать значок из первых четырех приложений группы</s:String>
     <s:String x:Key="Loc_Editor_GridIconNeedsApps">Сначала добавьте приложения: значок собирается из них.</s:String>
     <s:String x:Key="Loc_Editor_PanelTitle">Панель</s:String>
@@ -159,8 +159,8 @@
     <s:String x:Key="Loc_Editor_SortTip">Расставляет приложения по названию. Разделители остаются на месте, каждая часть сортируется отдельно.</s:String>
     <s:String x:Key="Loc_Editor_SortDone">Уже по порядку.</s:String>
     <s:String x:Key="Loc_Editor_SortIcon">Значок группы составлен из её первых приложений, поэтому он изменится вместе с ними.</s:String>
-    <s:String x:Key="Loc_Editor_Look">Вид</s:String>
-    <s:String x:Key="Loc_Editor_LookDefault">Как в настройках</s:String>
+    <s:String x:Key="Loc_Editor_Look">Оформление</s:String>
+    <s:String x:Key="Loc_Editor_LookDefault">Из настроек</s:String>
     <s:String x:Key="Loc_Editor_Letters">Буквы</s:String>
     <s:String x:Key="Loc_Letters_Title">Значок с буквами</s:String>
     <s:String x:Key="Loc_Letters_Label">Буквы</s:String>
@@ -289,8 +289,8 @@
     <s:String x:Key="Loc_Settings_DelayFast">Короткая</s:String>
     <s:String x:Key="Loc_Settings_DelayNormal">Обычная</s:String>
     <s:String x:Key="Loc_Settings_DelayRelaxed">Длинная</s:String>
-    <s:String x:Key="Loc_Settings_LookTitle">Вид панели</s:String>
-    <s:String x:Key="Loc_Settings_LookSubtitle">Для всех групп. У каждой группы может быть и свой.</s:String>
+    <s:String x:Key="Loc_Settings_LookTitle">Оформление панели</s:String>
+    <s:String x:Key="Loc_Settings_LookSubtitle">Для всех групп. У каждой группы может быть и своё.</s:String>
     <s:String x:Key="Loc_Look_Glass">Стекло</s:String>
     <s:String x:Key="Loc_Look_Solid">Сплошной</s:String>
     <s:String x:Key="Loc_Look_Accent">Цвет Windows</s:String>

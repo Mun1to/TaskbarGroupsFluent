@@ -46,14 +46,12 @@ public class PopupItem : INotifyPropertyChanged
             if (_isMissing == value) return;
             _isMissing = value;
             Changed(nameof(IconOpacity));
-            Changed(nameof(NameOpacity));
             Changed(nameof(Tip));
             Changed(nameof(MissingTip));
         }
     }
 
     public double IconOpacity => _isMissing ? 0.35 : 1;
-    public double NameOpacity => _isMissing ? 0.6 : 1;
     /// <summary>Beside its whole name, only what the name does not say.</summary>
     public string? MissingTip => _isMissing ? Tip : null;
     public string Tip => _isMissing ? Helpers.ItemMenu.NotFound(DisplayName) : DisplayName;

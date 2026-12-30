@@ -146,7 +146,7 @@
                                            AutomationProperties.LiveSetting="Polite"
                                            Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                             </DockPanel>
-                            <!-- It wraps: the four don't fit in a row. -->
+                            <!-- In one row; it wraps in Russian and with larger text. -->
                             <WrapPanel Margin="0,4,0,0">
                                 <ui:Button Content="{DynamicResource Loc_Editor_ChangeIcon}"
                                            Icon="{ui:SymbolIcon Image24}"
@@ -247,13 +247,13 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <Image Grid.Column="0" Source="{Binding Icon}" Width="32" Height="32"
-                                           VerticalAlignment="Center"
+                                           VerticalAlignment="Center" Opacity="{Binding IconOpacity}"
                                            RenderOptions.BitmapScalingMode="HighQuality" />
                                     <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding DisplayName}" FontSize="14"
                                                    TextTrimming="CharacterEllipsis"
                                                    Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                                        <TextBlock Text="{Binding SubtitleText}" FontSize="11"
+                                        <TextBlock Text="{Binding SubtitleText}" FontSize="12"
                                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="2" Orientation="Horizontal">

@@ -117,6 +117,9 @@ internal static class ItemMenu
     public static string FileLocation => UiPreferences.Say("Open file location", "Abrir ubicación del archivo", "Расположение файла", "打开文件所在的位置");
     public static string NotFound(string name) => UiPreferences.Say($"“{name}” can't be found", $"No se encuentra «{name}»", $"Не удаётся найти «{name}»", $"找不到“{name}”");
     public static string RemoveFromGroup => UiPreferences.Say("Remove from the group", "Quitar del grupo", "Убрать из группы", "从分组中移除");
+    public static string Removed(string name) => UiPreferences.Say($"“{name}” is out of the group", $"«{name}» ya no está en el grupo", $"«{name}» больше не в группе", $"“{name}”已从分组中移除");
+    public static string Undo => UiPreferences.Say("Undo", "Deshacer", "Отменить", "撤消");
+    public static string NotSaved => UiPreferences.Say("The group could not be saved", "No se ha podido guardar el grupo", "Не удалось сохранить группу", "无法保存分组");
     public static string EmptyGroup => UiPreferences.Say("This group is empty. Add apps from the pencil.", "Este grupo está vacío. Añade apps desde el lápiz.", "Группа пуста. Добавьте приложения, нажав на карандаш.", "此分组为空。请单击铅笔图标添加应用。");
     public static string OpenAll => UiPreferences.Say("Open all", "Abrir todas", "Открыть все", "全部打开");
     public static string OpenSoMany(int count) => UiPreferences.Say($"Open {count} items at once?", $"¿Abrir {count} elementos a la vez?", $"Открыть сразу все ({count})?", $"同时打开 {count} 个项目？");

@@ -102,7 +102,7 @@
     <s:String x:Key="Loc_Editor_NameLabel">Group name</s:String>
     <s:String x:Key="Loc_Editor_NamePlaceholder">My group</s:String>
     <s:String x:Key="Loc_Editor_NameTaken">Something pinned to the taskbar that is not a group already has this name, so Windows will call this one “{0} (2)”. Another name avoids it.</s:String>
-    <s:String x:Key="Loc_Editor_ChangeIcon">Change icon</s:String>
+    <s:String x:Key="Loc_Editor_ChangeIcon">Image</s:String>
     <s:String x:Key="Loc_Editor_Emoji">Emoji</s:String>
     <s:String x:Key="Loc_Editor_Shortcuts">Shortcuts</s:String>
     <s:String x:Key="Loc_Editor_Program">App</s:String>
@@ -160,7 +160,7 @@
     <s:String x:Key="Loc_Editor_SortDone">They are already in order.</s:String>
     <s:String x:Key="Loc_Editor_SortIcon">The group's icon is made from its first apps, so it changes with them.</s:String>
     <s:String x:Key="Loc_Editor_Look">Look</s:String>
-    <s:String x:Key="Loc_Editor_LookDefault">As in settings</s:String>
+    <s:String x:Key="Loc_Editor_LookDefault">From settings</s:String>
     <s:String x:Key="Loc_Editor_Letters">Letters</s:String>
     <s:String x:Key="Loc_Letters_Title">Icon with letters</s:String>
     <s:String x:Key="Loc_Letters_Label">Letters</s:String>

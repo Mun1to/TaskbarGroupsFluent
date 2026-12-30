@@ -265,7 +265,7 @@
                     <StackPanel VerticalAlignment="Center">
                         <Image Source="{Binding Icon}" Opacity="{Binding IconOpacity}" Width="44" Height="44"
                                RenderOptions.BitmapScalingMode="HighQuality" />
-                        <TextBlock Text="{Binding DisplayName}" Foreground="{DynamicResource FlyoutTextBrush}" Opacity="{Binding NameOpacity}"
+                        <TextBlock Text="{Binding DisplayName}" Foreground="{DynamicResource FlyoutTextBrush}"
                                    FontSize="{DynamicResource TileLabelSize}" TextAlignment="Center" Margin="0,6,0,0"
                                    TextTrimming="CharacterEllipsis" MaxWidth="68" />
                     </StackPanel>
@@ -305,7 +305,7 @@
                     </Grid.ColumnDefinitions>
                     <Image Source="{Binding Icon}" Opacity="{Binding IconOpacity}" Width="28" Height="28"
                            RenderOptions.BitmapScalingMode="HighQuality" />
-                    <TextBlock Grid.Column="1" Text="{Binding DisplayName}" Foreground="{DynamicResource FlyoutTextBrush}" Opacity="{Binding NameOpacity}"
+                    <TextBlock Grid.Column="1" Text="{Binding DisplayName}" Foreground="{DynamicResource FlyoutTextBrush}"
                                FontSize="{DynamicResource LineLabelSize}" VerticalAlignment="Center" Margin="12,0,8,0"
                                TextTrimming="CharacterEllipsis" MaxWidth="220" />
                     <TextBlock Grid.Column="2" Style="{StaticResource Chevron}" Margin="0,0,4,0" />
@@ -327,7 +327,7 @@
                     </Grid.ColumnDefinitions>
                     <Image Source="{Binding Icon}" Opacity="{Binding IconOpacity}" Width="28" Height="28"
                            RenderOptions.BitmapScalingMode="HighQuality" />
-                    <TextBlock Grid.Column="1" Text="{Binding DisplayName}" Foreground="{DynamicResource FlyoutTextBrush}" Opacity="{Binding NameOpacity}"
+                    <TextBlock Grid.Column="1" Text="{Binding DisplayName}" Foreground="{DynamicResource FlyoutTextBrush}"
                                FontSize="{DynamicResource LineLabelSize}" VerticalAlignment="Center" Margin="12,0,0,0"
                                TextTrimming="CharacterEllipsis" MaxWidth="140" />
                     <TextBlock Grid.Column="2" Style="{StaticResource Chevron}" Margin="4,0,2,0" />

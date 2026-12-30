@@ -74,7 +74,30 @@ public class MissingAppTests : IDisposable
         var group = Save("Work", App("C:\\gone\\a.exe", "A"), App("C:\\gone\\b.exe", "B"), App("C:\\gone\\c.exe", "C"));
         Assert.True(group.RemoveAndSave(group.ShortcutList[1]));
         Assert.False(group.RemoveAndSave(App("C:\\gone\\b.exe", "B")));
-        Assert.Equal(new[] { "A", "C" }, new Category(Path.Combine(Paths.ConfigPath, "Work")).ShortcutList.Select(s => s.name));
+        Assert.Equal("A,C", Saved("Work"));
+    }
+
+    private static string Saved(string group)
+        => string.Join(",", new Category(Path.Combine(Paths.ConfigPath, group)).ShortcutList.Select(s => s.name));
+
+    [Fact]
+    public void ItGoesBackWhereItWas()
+    {
+        var group = Save("Work", App("C:\\gone\\a.exe", "A"), App("C:\\gone\\b.exe", "B"), App("C:\\gone\\c.exe", "C"));
+        var gone = group.ShortcutList[1];
+        group.RemoveAndSave(gone);
+        group.PutBackAndSave(gone, 1);
+        Assert.Equal("A,B,C", Saved("Work"));
+    }
+
+    [Fact]
+    public void AGroupThatCannotBeSavedStaysAsItWas()
+    {
+        var group = Save("Work", App("C:\\gone\\a.exe", "A"), App("C:\\gone\\b.exe", "B"));
+        using (File.Open(Path.Combine(Paths.ConfigPath, "Work", "ObjectData.xml"), FileMode.Open, FileAccess.Read, FileShare.Read))
+            Assert.ThrowsAny<IOException>(() => group.RemoveAndSave(group.ShortcutList[0]));
+        Assert.Equal(new[] { "A", "B" }, group.ShortcutList.Select(s => s.name));
+        Assert.Equal("A,B", Saved("Work"));
     }
 
     [Fact]

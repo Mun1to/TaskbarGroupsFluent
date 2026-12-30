@@ -29,9 +29,16 @@ public class ShortcutEntry
                     ? Shortcut.FilePath
                     : ProgramShortcut.NameFor(Shortcut.FilePath, Directory.Exists(Shortcut.FilePath)));
 
+    /// <summary>What it opens is not there any more. Looked at once: the drive may take its time.</summary>
+    public bool IsMissing => _missing ??= !Category.TargetExists(Shortcut);
+    private bool? _missing;
+
+    /// <summary>Dim as in the panel.</summary>
+    public double IconOpacity => IsMissing ? 0.35 : 1;
+
     public string SubtitleText =>
         Shortcut.IsSeparator ? Loc.Get(SeparatorTitle.Length > 0 ? "Loc_Editor_Separator" : "Loc_Sub_Separator")
-        : !Category.TargetExists(Shortcut) ? Loc.Get("Loc_Sub_Missing")
+        : IsMissing ? Loc.Get("Loc_Sub_Missing")
         : Shortcut.IsGroup ? Loc.Get("Loc_Sub_Group")
         : Shortcut.isWindowsApp ? Loc.Get("Loc_Sub_StoreApp")
         : WebApps.IsWebApp(Shortcut.FilePath, Shortcut.Arguments) ? Loc.Get("Loc_Sub_WebApp")

@@ -394,10 +394,22 @@ namespace TaskbarGroups.Core
         /// </summary>
         public bool RemoveAndSave(ProgramShortcut entry)
         {
-            if (ShortcutList?.Remove(entry) != true) return false;
+            int at = ShortcutList?.IndexOf(entry) ?? -1;
+            if (at < 0) return false;
             path ??= Path.Combine(Paths.ConfigPath, Name);
-            writeXML();
+            ShortcutList.RemoveAt(at);
+            try { writeXML(); }
+            catch { ShortcutList.Insert(at, entry); throw; }
             return true;
+        }
+
+        /// <summary>Puts an entry that was taken out back where it was, and saves the group.</summary>
+        public void PutBackAndSave(ProgramShortcut entry, int at)
+        {
+            at = Math.Clamp(at, 0, ShortcutList.Count);
+            ShortcutList.Insert(at, entry);
+            try { writeXML(); }
+            catch { ShortcutList.RemoveAt(at); throw; }
         }
 
         /// <summary>
@@ -576,19 +588,24 @@ namespace TaskbarGroups.Core
             }
         }
 
-        // Generated fallback used when an icon cannot be resolved, replacing the
-        // previously UI-embedded Resources.Error bitmap.
+        // What stands for an icon that cannot be had: the outline of a window, in a grey
+        // that reads on light and dark. It was a red cross, which looked like an error or
+        // like a button to close something.
         public static Image GetErrorImage()
         {
-            var bmp = new Bitmap(32, 32);
+            var bmp = new Bitmap(96, 96);
             using (var g = Graphics.FromImage(bmp))
+            using (var pen = new Pen(Color.FromArgb(0x8A, 0x8A, 0x8A), 6))
+            using (var window = new System.Drawing.Drawing2D.GraphicsPath())
             {
-                g.Clear(Color.FromArgb(60, 60, 60));
-                using (var pen = new Pen(Color.FromArgb(200, 90, 90), 3))
-                {
-                    g.DrawLine(pen, 8, 8, 24, 24);
-                    g.DrawLine(pen, 24, 8, 8, 24);
-                }
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                window.AddArc(10, 16, 20, 20, 180, 90);
+                window.AddArc(66, 16, 20, 20, 270, 90);
+                window.AddArc(66, 60, 20, 20, 0, 90);
+                window.AddArc(10, 60, 20, 20, 90, 90);
+                window.CloseFigure();
+                g.DrawPath(pen, window);
+                g.DrawLine(pen, 10, 36, 86, 36);
             }
             return bmp;
         }
