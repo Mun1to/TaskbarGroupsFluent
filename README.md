@@ -134,6 +134,7 @@ The installer is built with [Inno Setup](https://jrsoftware.org/isinfo.php) from
 | [**PikeNote/taskbar-groups-pike-beta**](https://github.com/PikeNote/taskbar-groups-pike-beta) | The community fork this rewrite started from. |
 | [**WPF-UI**](https://github.com/lepoco/wpfui) | Used by this app. |
 | [**SkiaSharp**](https://github.com/mono/SkiaSharp) | Used by this app. |
+| [**Svg.Skia**](https://github.com/wieslawsoltes/Svg.Skia) | Used by this app for SVG icons, with SVG.NET (MS-PL) inside. |
 
 </details>
 

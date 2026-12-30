@@ -130,6 +130,7 @@ El instalador se genera con [Inno Setup](https://jrsoftware.org/isinfo.php) a pa
 | [**PikeNote/taskbar-groups-pike-beta**](https://github.com/PikeNote/taskbar-groups-pike-beta) | El fork de la comunidad del que partió esta reescritura. |
 | [**WPF-UI**](https://github.com/lepoco/wpfui) | Lo usa esta app. |
 | [**SkiaSharp**](https://github.com/mono/SkiaSharp) | Lo usa esta app. |
+| [**Svg.Skia**](https://github.com/wieslawsoltes/Svg.Skia) | Lo usa esta app para los iconos SVG, con SVG.NET (MS-PL) dentro. |
 
 </details>
 
