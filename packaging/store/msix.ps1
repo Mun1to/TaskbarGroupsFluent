@@ -52,14 +52,22 @@ if ($Registrar) {
 if (Test-Path $paquete) { Remove-Item $paquete -Recurse -Force }
 New-Item -ItemType Directory -Force (Join-Path $paquete "Assets") | Out-Null
 
+# El .NET que va dentro es el ultimo publicado y no el que trae el SDK de este PC, que se queda
+# atras: en diciembre todavia ponia el de octubre, sin tres tandas de arreglos de seguridad.
+$net = (Invoke-RestMethod "https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json")."latest-runtime"
+if ($net -notmatch "^10\.0\.[0-9]+$") { throw "No se cual es el ultimo .NET 10: $net" }
+Write-Host "Con .NET $net dentro"
+
 # --- Los binarios ---------------------------------------------------------------------
 foreach ($proyecto in @("TaskbarGroups.App", "TaskbarGroups.Background", "TaskbarGroups.Hover")) {
     Write-Host "Publicando $proyecto"
     # Incluir los recursos de WPF de los idiomas de la app (en, es, ru, zh-Hans) y omitir
     # los de otros idiomas. El ruso faltaba desde la 1.9.0.
-    $log = dotnet publish (Join-Path $raiz "src\$proyecto") -c Release -r win-x64 --self-contained true `
+    $log = dotnet publish (Join-Path $raiz "src\$proyecto") -c Release -r win-x64 --self-contained true "-p:RuntimeFrameworkVersion=$net" `
         "-p:SatelliteResourceLanguages=en%3Bes%3Bru%3Bzh-Hans" -o $paquete -nologo -v q 2>&1
     if ($LASTEXITCODE -ne 0) { $log | Out-Host; throw "Fallo el publish de $proyecto." }
+    $puestos = (Get-Content (Join-Path $paquete "$proyecto.runtimeconfig.json") -Raw | ConvertFrom-Json).runtimeOptions.includedFrameworks
+    if (@($puestos | Where-Object { $_.version -ne $net }).Count -or @($puestos).Count -eq 0) { throw "$proyecto no lleva el .NET ${net}: $($puestos | Out-String)" }
 }
 
 # El lanzador nativo se queda con el nombre que conocen los grupos anclados y el alias, y el

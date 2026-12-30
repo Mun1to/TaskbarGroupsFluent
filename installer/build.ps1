@@ -75,10 +75,9 @@ try {
     Setup @()
 
     if (-not $Runtime) {
+        # Fetched every time: one kept from before misses the security fixes since.
         $Runtime = Join-Path ([IO.Path]::GetTempPath()) 'windowsdesktop-runtime-10-win-x64.exe'
-        if (-not (Test-Path $Runtime)) {
-            Invoke-WebRequest 'https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe' -OutFile $Runtime -UseBasicParsing
-        }
+        Invoke-WebRequest 'https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe' -OutFile $Runtime -UseBasicParsing
     }
     Setup @("/DRuntimeInstaller=$((Resolve-Path $Runtime).Path)")
 }
