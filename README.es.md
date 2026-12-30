@@ -47,16 +47,17 @@ Cada grupo se convierte en **un solo botón de la barra de tareas**. Al pulsarlo
 - **Una carpeta como grupo**: el panel enseña lo que hay en una carpeta cada vez que se abre, también lugares de Windows como el Panel de control, Este equipo, la Papelera o todas tus apps, y las carpetas de dentro se abren al lado del panel.
 - **Toda una barra desde un grupo**: un grupo que lleva otros dentro los ancla todos, uno tras otro, en su orden y con separadores en la barra donde tiene líneas. Windows sigue pidiendo tu clic derecho en cada uno, y la app te va guiando.
 - **Separadores** en la barra de tareas, para separar tus grupos del resto de iconos anclados, y dentro del panel, para dividir sus apps en partes con un título si quieres.
-- **Arrastrar y soltar** archivos, carpetas y accesos directos desde el Explorador o el escritorio al editor del grupo o a un panel abierto.
+- **Arrastrar y soltar** archivos, carpetas y accesos directos desde el Explorador o el escritorio al editor del grupo o a un panel abierto. El editor deshace, rehace y ordena las apps de la A a la Z.
 - **Todos tus monitores**: el panel se abre encima del icono que pulsaste, en esa pantalla.
-- **Junto al reloj** también, si quieres: un grupo tiene su propio icono en la zona de notificaciones, y un clic ahí abre su panel.
-- **Icono del grupo** con una imagen, un SVG, el icono de un programa, un emoji a color o las propias apps del grupo.
-- **Cristal de Windows 11** en cuatro formas: cuadrícula, fila, columna o lista, con vista previa mientras lo editas. En Windows 10 el panel es opaco, como sus propios menús.
+- **En el escritorio o junto al reloj** también, si quieres: el grupo tiene ahí su propio icono y su panel se abre al lado.
+- **Icono del grupo** con una imagen, un SVG, el icono de un programa, un emoji a color, unas letras sobre un color o las propias apps del grupo.
+- **Cristal de Windows 11** en cuatro formas: cuadrícula, fila, columna o lista, con vista previa mientras lo editas. Opaco o de tu color de Windows si te gusta más, para todos los grupos o para uno. En Windows 10 el panel es opaco, como sus propios menús.
 - **Sale de detrás de la barra** como el menú Inicio, o asoma, si quieres (viene apagado).
 - **Abrir al pasar el cursor**, sin hacer clic, o **abrir al instante**, con un panel preparado para que hasta el primer clic tras encender Windows sea rápido (los dos vienen apagados).
 - **Clic derecho en un grupo anclado** para **Abrir todas**, **Editar grupo** o la propia app, o **en una app del panel** para su menú de Windows, o uno moderno y corto con «Mostrar más opciones» si lo eliges en los ajustes.
-- **Mira qué está abierto**: las apps de un grupo que ya están en marcha llevan una línea corta debajo, como en la barra de tareas.
-- **Opciones por app**: cambiarle el nombre o el icono, pasarle argumentos o abrirla como administrador.
+- **Mira qué está abierto**: las apps de un grupo que ya están en marcha llevan una línea corta debajo, como en la barra de tareas. Deja el cursor encima de una y verás sus ventanas en vivo, para ir a una o cerrarla.
+- **Opciones por app**: nombre, icono, argumentos, carpeta de inicio, tamaño de la ventana o abrirla como administrador.
+- **Sigue a tus archivos**: uno al que le cambias el nombre, o que mueves dentro de su disco, se sigue abriendo desde su grupo, y una app que ya no está sale atenuada y se quita con un clic.
 - **Exporta, importa y duplica** grupos, o tráelos de Taskbar Groups o de AppGroup.
 - **Claro u oscuro, en español, inglés, ruso o chino simplificado**: sigue a Windows, o lo eliges en la barra rápida.
 - **Se actualiza sola** cuando sale una versión nueva, si tú le dices que sí.

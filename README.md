@@ -47,16 +47,17 @@ Each group becomes **one taskbar button**. Click it and a small panel opens abov
 - **A folder as a group**: the panel shows what is in a folder each time it opens, Windows places like the Control Panel, This PC, the Recycle Bin or all your apps included, and the folders inside it open beside the panel.
 - **A whole taskbar from one group**: a group that holds other groups pins them all, one after another, in its order and with taskbar separators where it has lines. Windows still wants your right-click for each one, and the app walks you through them.
 - **Separators** on the taskbar, to keep your groups apart from the rest of your pinned icons, and inside a panel, to split its apps into sections with an optional title.
-- **Drag and drop** files, folders and shortcuts from File Explorer or the desktop onto the group editor or an open panel.
+- **Drag and drop** files, folders and shortcuts from File Explorer or the desktop onto the group editor or an open panel. The editor undoes, redoes and sorts the apps from A to Z.
 - **Every monitor**: the panel opens over the icon you clicked, on that screen.
-- **By the clock** too, if you want: a group gets its own icon in the notification area, and a click there opens its panel.
-- **Group icon** from an image, an SVG, a program's icon, a colour emoji or the group's own apps.
-- **Windows 11 glass** in four layouts: grid, row, column or list, with a live preview while you edit. On Windows 10 the panel is solid, like its own menus.
+- **On the desktop or by the clock** too, if you want: a group gets its own icon there, and its panel opens beside it.
+- **Group icon** from an image, an SVG, a program's icon, a colour emoji, a few letters on a colour or the group's own apps.
+- **Windows 11 glass** in four layouts: grid, row, column or list, with a live preview while you edit. Solid or in your Windows colour if you like it better, for every group or for one. On Windows 10 the panel is solid, like its own menus.
 - **Slides out from behind the taskbar** like the Start menu, or peeks up, if you want it to (off by default).
 - **Open on hover**, no click needed, or **open instantly**, with a panel kept ready so even the first click after starting Windows is quick (both off by default).
 - **Right-click a pinned group** for **Open all**, **Edit group** or the app itself, or **an app in the panel** for its own Windows menu, or a short modern one with "Show more options" if you pick it in the settings.
-- **See what is open**: the apps of a group that are already running wear a small line under them, as on the taskbar.
-- **Per-app options**: rename, its own icon, launch arguments, run as administrator.
+- **See what is open**: the apps of a group that are already running wear a small line under them, as on the taskbar. Rest the cursor on one to see its windows, live, and go to one or close it.
+- **Per-app options**: rename, its own icon, launch arguments, start folder, window size, run as administrator.
+- **Keeps up with your files**: one you rename, or move within its drive, still opens from its group, and an app that is gone goes dim, with a click to take it out.
 - **Export, import and duplicate** groups, or bring them over from Taskbar Groups or AppGroup.
 - **Light or dark, in English, Spanish, Russian or Simplified Chinese**: follows Windows, or pick them in the quick bar.
 - **Updates itself** when a new version is out, if you say so.
