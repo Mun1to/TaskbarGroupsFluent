@@ -153,6 +153,10 @@
     <s:String x:Key="Loc_Editor_HeaderBottom">Снизу</s:String>
     <s:String x:Key="Loc_Editor_ShowInTray">Показывать также рядом с часами</s:String>
     <s:String x:Key="Loc_Editor_ShowInTrayHint">Значок группы появится в области уведомлений (возможно, среди скрытых значков за стрелкой), и щелчок по нему откроет эту панель. Для этого нужна небольшая программа, которая работает рядом с часами и запускается вместе с Windows.</s:String>
+    <s:String x:Key="Loc_Editor_Undo">Отменить (Ctrl+Z)</s:String>
+    <s:String x:Key="Loc_Editor_Redo">Вернуть (Ctrl+Y)</s:String>
+    <s:String x:Key="Loc_Editor_Sort">По алфавиту</s:String>
+    <s:String x:Key="Loc_Editor_SortTip">Расставляет приложения по названию. Разделители остаются на месте, каждая часть сортируется отдельно.</s:String>
     <s:String x:Key="Loc_Editor_AppOptions">Настройки приложения</s:String>
     <s:String x:Key="Loc_Editor_Group">Группа</s:String>
     <s:String x:Key="Loc_Editor_GroupTip">Добавить другую группу, которая открывается рядом с этой панелью, как подменю</s:String>

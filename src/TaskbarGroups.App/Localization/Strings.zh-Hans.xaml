@@ -153,6 +153,10 @@
     <s:String x:Key="Loc_Editor_HeaderBottom">底部</s:String>
     <s:String x:Key="Loc_Editor_ShowInTray">同时在通知区域显示</s:String>
     <s:String x:Key="Loc_Editor_ShowInTrayHint">分组图标会出现在时钟旁，可能收在箭头内。单击图标即可打开此面板。此功能需要让托盘程序随 Windows 启动。</s:String>
+    <s:String x:Key="Loc_Editor_Undo">撤消 (Ctrl+Z)</s:String>
+    <s:String x:Key="Loc_Editor_Redo">恢复 (Ctrl+Y)</s:String>
+    <s:String x:Key="Loc_Editor_Sort">按名称排序</s:String>
+    <s:String x:Key="Loc_Editor_SortTip">按名称排列应用。分隔线保持原位，每个部分单独排序。</s:String>
     <s:String x:Key="Loc_Editor_AppOptions">应用选项</s:String>
     <s:String x:Key="Loc_Editor_Group">分组</s:String>
     <s:String x:Key="Loc_Editor_GroupTip">添加另一个分组作为子菜单，在当前面板旁展开</s:String>

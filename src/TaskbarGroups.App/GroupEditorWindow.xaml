@@ -136,7 +136,7 @@
                         <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="{DynamicResource Loc_Editor_NameLabel}" FontSize="13" Margin="0,0,0,4"
                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                            <ui:TextBox x:Name="NameTextBox" PlaceholderText="{DynamicResource Loc_Editor_NamePlaceholder}" />
+                            <ui:TextBox x:Name="NameTextBox" IsUndoEnabled="False" PlaceholderText="{DynamicResource Loc_Editor_NamePlaceholder}" />
                             <!-- Issue #43: something else on the taskbar goes by this name. It stops nothing. -->
                             <DockPanel x:Name="NameTakenNote" Margin="0,8,0,0" Visibility="Collapsed">
                                 <ui:SymbolIcon DockPanel.Dock="Left" Symbol="Warning24" FontSize="16"
@@ -198,9 +198,19 @@
                                Margin="0,0,0,4" Click="AddSeparator_Click" />
                 </WrapPanel>
 
-                <TextBlock Text="{DynamicResource Loc_Editor_DropHint}" TextWrapping="Wrap"
-                           FontSize="13" Margin="0,0,0,8"
-                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Loc_Editor_DropHint}" TextWrapping="Wrap"
+                               FontSize="13" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <ui:Button x:Name="SortButton" Grid.Column="1" Content="{DynamicResource Loc_Editor_Sort}"
+                               Icon="{ui:SymbolIcon TextSortAscending24}" Margin="16,0,0,0" VerticalAlignment="Center"
+                               ToolTip="{DynamicResource Loc_Editor_SortTip}" ToolTipService.ShowOnDisabled="True"
+                               Click="Sort_Click" />
+                </Grid>
 
                 <!-- Rows are dragged to change the order, and files dropped here are
                      added where the line shows. -->
@@ -368,7 +378,7 @@
                         <!-- Issue #11: the group's own icon by the clock, which opens the
                              same panel there. Not part of the preview, so no change event. -->
                         <ui:ToggleSwitch x:Name="TrayToggle" Content="{DynamicResource Loc_Editor_ShowInTray}"
-                                         Margin="0,16,0,0" />
+                                         Margin="0,16,0,0" Checked="Tray_Changed" Unchecked="Tray_Changed" />
                         <TextBlock Text="{DynamicResource Loc_Editor_ShowInTrayHint}" FontSize="12"
                                    Margin="0,4,0,0" TextWrapping="Wrap"
                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
@@ -381,12 +391,24 @@
                 Background="{DynamicResource ControlFillColorDefaultBrush}"
                 BorderBrush="{DynamicResource ControlElevationBorderBrush}"
                 BorderThickness="0,1,0,0">
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <ui:Button Content="{DynamicResource Loc_Common_Cancel}" Margin="0,0,8,0" Click="Cancel_Click" />
-                <ui:Button x:Name="SaveButton" Content="{DynamicResource Loc_Editor_Save}"
-                           Appearance="Primary" Icon="{ui:SymbolIcon Save24}"
-                           Click="Save_Click" />
-            </StackPanel>
+            <Grid>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                    <ui:Button x:Name="UndoButton" Icon="{ui:SymbolIcon ArrowUndo24}" Appearance="Transparent" IsEnabled="False"
+                               ToolTip="{DynamicResource Loc_Editor_Undo}" ToolTipService.ShowOnDisabled="True"
+                               AutomationProperties.Name="{DynamicResource Loc_Editor_Undo}"
+                               Margin="-8,0,4,0" Click="Undo_Click" />
+                    <ui:Button x:Name="RedoButton" Icon="{ui:SymbolIcon ArrowRedo24}" Appearance="Transparent" IsEnabled="False"
+                               ToolTip="{DynamicResource Loc_Editor_Redo}" ToolTipService.ShowOnDisabled="True"
+                               AutomationProperties.Name="{DynamicResource Loc_Editor_Redo}"
+                               Click="Redo_Click" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <ui:Button Content="{DynamicResource Loc_Common_Cancel}" Margin="0,0,8,0" Click="Cancel_Click" />
+                    <ui:Button x:Name="SaveButton" Content="{DynamicResource Loc_Editor_Save}"
+                               Appearance="Primary" Icon="{ui:SymbolIcon Save24}"
+                               Click="Save_Click" />
+                </StackPanel>
+            </Grid>
         </Border>
     </Grid>
 </ui:FluentWindow>

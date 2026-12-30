@@ -153,6 +153,10 @@
     <s:String x:Key="Loc_Editor_HeaderBottom">Abajo</s:String>
     <s:String x:Key="Loc_Editor_ShowInTray">Mostrarlo también junto al reloj</s:String>
     <s:String x:Key="Loc_Editor_ShowInTrayHint">Su icono va en la bandeja del sistema, puede que tras la flecha, y un clic ahí abre este panel. Necesita el programa pequeño que se queda junto al reloj y arranca con Windows.</s:String>
+    <s:String x:Key="Loc_Editor_Undo">Deshacer (Ctrl+Z)</s:String>
+    <s:String x:Key="Loc_Editor_Redo">Rehacer (Ctrl+Y)</s:String>
+    <s:String x:Key="Loc_Editor_Sort">Ordenar de la A a la Z</s:String>
+    <s:String x:Key="Loc_Editor_SortTip">Pone las apps en orden por su nombre. Los separadores se quedan donde están y cada parte se ordena por su lado.</s:String>
     <s:String x:Key="Loc_Editor_AppOptions">Opciones de la app</s:String>
     <s:String x:Key="Loc_Editor_Group">Grupo</s:String>
     <s:String x:Key="Loc_Editor_GroupTip">Añadir otro grupo, que se abre al lado de este panel, como un submenú</s:String>

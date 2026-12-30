@@ -40,6 +40,16 @@
         public bool HasStartOptions
             => !string.IsNullOrWhiteSpace(Arguments) || !string.IsNullOrWhiteSpace(StartIn) || !string.IsNullOrEmpty(OpensAs) || RunAsAdmin;
 
+        /// <summary>One of its own, to change without touching this one.</summary>
+        public ProgramShortcut Copy() => (ProgramShortcut)MemberwiseClone();
+
+        /// <summary>Whether everything the user can set in its options is the same in both.</summary>
+        public bool HasTheOptionsOf(ProgramShortcut other)
+            => Same(name, other.name) && Same(Arguments, other.Arguments) && Same(StartIn, other.StartIn)
+            && Same(OpensAs, other.OpensAs) && Same(CustomIcon, other.CustomIcon) && RunAsAdmin == other.RunAsAdmin;
+
+        private static bool Same(string a, string b) => (a ?? "") == (b ?? "");
+
         // Read-only, so the XML serializer leaves it out of ObjectData.xml.
         public bool HasCustomIcon => !string.IsNullOrEmpty(CustomIcon);
 

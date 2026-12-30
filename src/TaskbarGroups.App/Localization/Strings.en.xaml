@@ -153,6 +153,10 @@
     <s:String x:Key="Loc_Editor_HeaderBottom">Bottom</s:String>
     <s:String x:Key="Loc_Editor_ShowInTray">Also show it by the clock</s:String>
     <s:String x:Key="Loc_Editor_ShowInTrayHint">Its icon sits in the notification area, maybe behind the arrow, and a click there opens this panel. It needs the small program that sits by the clock and starts with Windows.</s:String>
+    <s:String x:Key="Loc_Editor_Undo">Undo (Ctrl+Z)</s:String>
+    <s:String x:Key="Loc_Editor_Redo">Redo (Ctrl+Y)</s:String>
+    <s:String x:Key="Loc_Editor_Sort">Sort A to Z</s:String>
+    <s:String x:Key="Loc_Editor_SortTip">Puts the apps in order by name. Separators stay where they are, and each section is sorted on its own.</s:String>
     <s:String x:Key="Loc_Editor_AppOptions">App options</s:String>
     <s:String x:Key="Loc_Editor_Group">Group</s:String>
     <s:String x:Key="Loc_Editor_GroupTip">Add another group, which opens next to this panel like a submenu</s:String>

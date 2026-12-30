@@ -66,11 +66,7 @@ public partial class GroupEditorWindow : FluentWindow
 
         ShortcutsItemsControl.ItemsSource = _shortcuts;
         PreviewItems.ItemsSource = _shortcuts;
-        _shortcuts.CollectionChanged += (_, _) =>
-        {
-            if (_gridIcon) RebuildGridIcon();
-            UpdatePreview();
-        };
+        _shortcuts.CollectionChanged += (_, _) => { if (!_settingApps) AppsChanged(); };
         NameTextBox.TextChanged += (_, _) => { UpdatePreview(); WarnOfTakenName(); };
 
         ColumnsCombo.Items.Add(Loc.Get("Loc_Editor_ColumnsAuto"));
@@ -121,20 +117,15 @@ public partial class GroupEditorWindow : FluentWindow
             if (existing.IsFolderGroup)
             {
                 SourceFolderRadio.IsChecked = true;
-                if (!ShowFolder(existing.FolderSource))
-                {
-                    // Gone since it was saved (a drive unplugged, a folder deleted):
-                    // kept as it was, so saving the group's other changes keeps it too.
-                    _folderSource = existing.FolderSource;
-                    FolderNameText.Text = existing.FolderSource;
-                    FolderPathText.Text = Loc.Get("Loc_Editor_FolderMissing");
-                }
+                ShowFolderAsSaved(existing.FolderSource);
             }
         }
         LoadPanelOptions(panel);
 
+        _history = new EditHistory<EditorState>(Now(), EditorState.Same, EditorState.StillTyping);
         _loadingPanel = false;
         UpdatePreview();
+        OfferToSort();
     }
 
     /// <summary>
@@ -197,6 +188,41 @@ public partial class GroupEditorWindow : FluentWindow
     private int SelectedColumns() => Math.Max(ColumnsCombo.SelectedIndex, 0);
 
     private void PanelOption_Changed(object sender, RoutedEventArgs e) => UpdatePreview();
+
+    private void Tray_Changed(object sender, RoutedEventArgs e) => NoteChange();
+
+    private void AppsChanged()
+    {
+        if (_gridIcon) RebuildGridIcon();
+        UpdatePreview();
+        OfferToSort();
+    }
+
+    // Only with something to sort, and pressed only while it would change something.
+    private void OfferToSort()
+    {
+        SortButton.Visibility = _shortcuts.Count(s => !s.IsSeparator) > 1 ? Visibility.Visible : Visibility.Collapsed;
+        SortButton.IsEnabled = !_shortcuts.SequenceEqual(SortedApps());
+    }
+
+    private List<ShortcutEntry> SortedApps() => AppOrder.ByName(_shortcuts, s => s.IsSeparator ? null : s.DisplayName);
+
+    private void Sort_Click(object sender, RoutedEventArgs e) => SetApps(SortedApps());
+
+    /// <summary>Changes the whole list at once: the icon made of the apps and the preview follow it only at the end.</summary>
+    private void SetApps(IReadOnlyList<ShortcutEntry> apps)
+    {
+        _settingApps = true;
+        try
+        {
+            _shortcuts.Clear();
+            foreach (var app in apps) _shortcuts.Add(app);
+        }
+        finally { _settingApps = false; }
+        AppsChanged();
+    }
+
+    private bool _settingApps;
 
     // Lays the preview out with exactly the rules the flyout uses, so what the user
     // sees here is what opens from the taskbar.
@@ -262,6 +288,8 @@ public partial class GroupEditorWindow : FluentWindow
         PreviewHeader.Visibility = header ? Visibility.Visible : Visibility.Collapsed;
         string name = (NameTextBox.Text ?? "").Trim();
         PreviewHeaderText.Text = name.Length > 0 ? name : Loc.Get("Loc_Editor_NamePlaceholder");
+
+        NoteChange();
     }
 
     /// <summary>
@@ -302,10 +330,24 @@ public partial class GroupEditorWindow : FluentWindow
         }
         if (icons.Count == 0) return;
 
-        _groupImage = GroupIconGrid.Compose(icons);
+        ShowIcon(GroupIconGrid.Compose(icons));
+    }
+
+    private void ShowIcon(DrawingImage? image)
+    {
+        _groupImage = image;
         _iconChanged = true;
-        GroupIconPreview.Source = _groupImage.ToImageSource();
-        GroupIconPlaceholder.Visibility = Visibility.Collapsed;
+        GroupIconPreview.Source = image?.ToImageSource();
+        GroupIconPlaceholder.Visibility = image is null ? Visibility.Visible : Visibility.Collapsed;
+        NoteChange();
+    }
+
+    /// <summary>An icon the user chose, which no longer follows the apps nor the folder.</summary>
+    private void ChooseIcon(DrawingImage image)
+    {
+        _gridIcon = false;
+        _iconFromFolder = false;
+        ShowIcon(image);
     }
 
     // ---- A group that shows a folder (issue #9) -----------------------------
@@ -355,6 +397,22 @@ public partial class GroupEditorWindow : FluentWindow
         return true;
     }
 
+    /// <summary>Shows the folder the group had, even if there is none or it has gone since.</summary>
+    private void ShowFolderAsSaved(string source)
+    {
+        if (ShowFolder(source)) return;
+
+        // Gone since it was saved (a drive unplugged, a folder deleted): kept as it was,
+        // so saving the group's other changes keeps it too.
+        _folderSource = source;
+        FolderNameText.Text = source.Length > 0 ? source : Loc.Get("Loc_Editor_FolderNone");
+        FolderPathText.Text = source.Length > 0 ? Loc.Get("Loc_Editor_FolderMissing") : "";
+        FolderIcon.Source = null;
+        FolderIconPlaceholder.Visibility = Visibility.Visible;
+        _folderPreview.Clear();
+        _folderCount = 0;
+    }
+
     /// <summary>A folder's name as File Explorer shows it; "All apps" for the one Windows leaves in English.</summary>
     internal static string FolderTitle(string source)
         => string.Equals(source, ShellFolder.AllApps, StringComparison.OrdinalIgnoreCase)
@@ -381,12 +439,9 @@ public partial class GroupEditorWindow : FluentWindow
             using var big = ShellFolder.Icon(source, 256);
             if (big is not null)
             {
-                _groupImage = new Bitmap(big);
-                _iconChanged = true;
                 _iconFromFolder = true;
                 _gridIcon = false;
-                GroupIconPreview.Source = _groupImage.ToImageSource();
-                GroupIconPlaceholder.Visibility = Visibility.Collapsed;
+                ShowIcon(new Bitmap(big));
             }
         }
 
@@ -741,15 +796,17 @@ public partial class GroupEditorWindow : FluentWindow
         string defaultName = entry.DisplayName;
         entry.Shortcut.name = saved;
 
-        var dialog = new AppOptionsWindow(entry.Shortcut, entry.Icon, defaultName) { Owner = this };
-        if (dialog.ShowDialog() != true) return;
+        // On a copy: the one in the list is what an undo goes back to.
+        ProgramShortcut changed = entry.Shortcut.Copy();
+        var dialog = new AppOptionsWindow(changed, entry.Icon, defaultName) { Owner = this };
+        if (dialog.ShowDialog() != true || changed.HasTheOptionsOf(entry.Shortcut)) return;
 
         // ShortcutEntry doesn't raise change notifications, so swap the item to
         // redraw its row and the preview with the new name, and the icon the
         // options may have changed: a picked one, or a web app's found from its
         // arguments.
         int i = _shortcuts.IndexOf(entry);
-        if (i >= 0) _shortcuts[i] = BuildEntry(entry.Shortcut);
+        if (i >= 0) _shortcuts[i] = BuildEntry(changed);
     }
 
     private void RemoveShortcut_Click(object sender, RoutedEventArgs e)
@@ -769,12 +826,7 @@ public partial class GroupEditorWindow : FluentWindow
         var editor = new IconEditorWindow(source) { Owner = this };
         if (editor.ShowDialog() != true || editor.Result is null) return;
 
-        _groupImage = editor.Result;
-        _iconChanged = true;
-        _gridIcon = false;
-        _iconFromFolder = false;
-        GroupIconPreview.Source = _groupImage.ToImageSource();
-        GroupIconPlaceholder.Visibility = Visibility.Collapsed;
+        ChooseIcon(editor.Result);
     }
 
     private void ChangeEmoji_Click(object sender, RoutedEventArgs e)
@@ -782,12 +834,7 @@ public partial class GroupEditorWindow : FluentWindow
         var picker = new EmojiPickerWindow { Owner = this };
         if (picker.ShowDialog() != true || picker.Result is null) return;
 
-        _groupImage = picker.Result;
-        _iconChanged = true;
-        _gridIcon = false;
-        _iconFromFolder = false;
-        GroupIconPreview.Source = _groupImage.ToImageSource();
-        GroupIconPlaceholder.Visibility = Visibility.Collapsed;
+        ChooseIcon(picker.Result);
     }
 
     private async void Save_Click(object sender, RoutedEventArgs e)
