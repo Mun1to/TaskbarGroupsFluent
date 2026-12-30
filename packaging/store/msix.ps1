@@ -63,7 +63,7 @@ foreach ($proyecto in @("TaskbarGroups.App", "TaskbarGroups.Background", "Taskba
     Write-Host "Publicando $proyecto"
     # Incluir los recursos de WPF de los idiomas de la app (en, es, ru, zh-Hans) y omitir
     # los de otros idiomas. El ruso faltaba desde la 1.9.0.
-    $log = dotnet publish (Join-Path $raiz "src\$proyecto") -c Release -r win-x64 --self-contained true "-p:RuntimeFrameworkVersion=$net" `
+    $log = dotnet publish (Join-Path $raiz "src\$proyecto") -c Release -r win-x64 --self-contained true "-p:NetDentro=$net" "-p:CustomAfterMicrosoftCommonTargets=$PSScriptRoot\net-dentro.targets" `
         "-p:SatelliteResourceLanguages=en%3Bes%3Bru%3Bzh-Hans" -o $paquete -nologo -v q 2>&1
     if ($LASTEXITCODE -ne 0) { $log | Out-Host; throw "Fallo el publish de $proyecto." }
     $puestos = (Get-Content (Join-Path $paquete "$proyecto.runtimeconfig.json") -Raw | ConvertFrom-Json).runtimeOptions.includedFrameworks

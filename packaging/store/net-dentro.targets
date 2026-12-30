@@ -1,0 +1,12 @@
+<Project>
+  <!-- Lo usa msix.ps1: mete en el paquete el .NET que diga NetDentro y no el que trae el SDK.
+       RuntimeFrameworkVersion no sirve: tambien se lo pide a Microsoft.Windows.SDK.NET.Ref, que
+       lleva otra numeracion, y el restore falla. -->
+  <Target Name="PonerElNetDeDentro" BeforeTargets="ProcessFrameworkReferences" Condition="'$(NetDentro)' != ''">
+    <ItemGroup>
+      <KnownFrameworkReference Condition="'%(KnownFrameworkReference.TargetFramework)' == 'net10.0' And ('%(KnownFrameworkReference.RuntimeFrameworkName)' == 'Microsoft.NETCore.App' Or '%(KnownFrameworkReference.RuntimeFrameworkName)' == 'Microsoft.WindowsDesktop.App')">
+        <LatestRuntimeFrameworkVersion>$(NetDentro)</LatestRuntimeFrameworkVersion>
+      </KnownFrameworkReference>
+    </ItemGroup>
+  </Target>
+</Project>
