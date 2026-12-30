@@ -1,5 +1,30 @@
 [
   {
+    "version": "1.12.0",
+    "desde": "1.12.0",
+    "fecha": "2026-12-30",
+    "es": {
+      "titulo": "Ponle a un grupo el icono de un programa o un SVG",
+      "puntos": [
+        "<b>Iconos en SVG</b>: para un grupo o para una app de dentro. El dibujo entra entero aunque no sea cuadrado, y nada de lo que lleve dentro se conecta a internet.",
+        "<b>El icono de un grupo, sacado de un programa</b>, o de una biblioteca de iconos (.exe, .dll o .icl). Si el archivo trae varios, eliges cuál.",
+        "<b>Los iconos tienen su propia animación</b>: suben todos a la vez o uno tras otro, con cualquiera de las animaciones del panel. Si tenías «Iconos desde abajo», se sigue moviendo igual.",
+        "<b>La marca de las apps abiertas, con tu color de Windows</b>, y más corta y gris en las que están minimizadas.",
+        "<b>El primer clic, más rápido</b>: tras horas sin abrirlo, el panel se prepara cuando el cursor se acerca a la barra, y un clic ya no espera a un archivo temporal que Windows a veces tardaba segundos en abrir."
+      ]
+    },
+    "en": {
+      "titulo": "Give a group the icon of a program, or an SVG",
+      "puntos": [
+        "<b>SVG icons</b>, for a group or for an app in it. The drawing goes in whole even if it is not square, and nothing inside it connects to the internet.",
+        "<b>A group's icon out of a program</b>, or out of a library of icons (.exe, .dll or .icl). If the file has several, you choose one.",
+        "<b>The icons have an animation of their own</b>: they come up all at once or one after another, with any of the panel's animations. If you had “Icons from below”, it moves as it did.",
+        "<b>The mark of an open app is in your Windows accent colour</b>, and shorter and grey while the app is minimized.",
+        "<b>A faster first click</b>: after hours without use, the panel gets ready as the cursor nears the taskbar, and a click no longer waits for a temporary file that Windows sometimes took seconds to open."
+      ]
+    }
+  },
+  {
     "version": "1.11.0",
     "desde": "1.11.0",
     "fecha": "2026-12-26",
