@@ -30,7 +30,7 @@ public class ShortcutEntry
                     : ProgramShortcut.NameFor(Shortcut.FilePath, Directory.Exists(Shortcut.FilePath)));
 
     public string SubtitleText =>
-        Shortcut.IsSeparator ? Loc.Get("Loc_Sub_Separator")
+        Shortcut.IsSeparator ? Loc.Get(SeparatorTitle.Length > 0 ? "Loc_Editor_Separator" : "Loc_Sub_Separator")
         : !Category.TargetExists(Shortcut) ? Loc.Get("Loc_Sub_Missing")
         : Shortcut.IsGroup ? Loc.Get("Loc_Sub_Group")
         : Shortcut.isWindowsApp ? Loc.Get("Loc_Sub_StoreApp")

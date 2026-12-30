@@ -203,6 +203,9 @@ public partial class GroupEditorWindow : FluentWindow
     {
         SortButton.Visibility = _shortcuts.Count(s => !s.IsSeparator) > 1 ? Visibility.Visible : Visibility.Collapsed;
         SortButton.IsEnabled = !_shortcuts.SequenceEqual(SortedApps());
+        SortButton.ToolTip = !SortButton.IsEnabled ? Loc.Get("Loc_Editor_SortDone")
+            : _gridIcon ? Loc.Get("Loc_Editor_SortTip") + "\n\n" + Loc.Get("Loc_Editor_SortIcon")
+            : Loc.Get("Loc_Editor_SortTip");
     }
 
     private List<ShortcutEntry> SortedApps() => AppOrder.ByName(_shortcuts, s => s.IsSeparator ? null : s.DisplayName);

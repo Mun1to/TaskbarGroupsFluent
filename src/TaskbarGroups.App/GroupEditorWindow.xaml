@@ -208,7 +208,7 @@
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                     <ui:Button x:Name="SortButton" Grid.Column="1" Content="{DynamicResource Loc_Editor_Sort}"
                                Icon="{ui:SymbolIcon TextSortAscending24}" Margin="16,0,0,0" VerticalAlignment="Center"
-                               ToolTip="{DynamicResource Loc_Editor_SortTip}" ToolTipService.ShowOnDisabled="True"
+                               ToolTipService.ShowOnDisabled="True"
                                Click="Sort_Click" />
                 </Grid>
 
@@ -219,11 +219,23 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Border Margin="0,0,0,8" Padding="12,8" CornerRadius="8"
-                                    Background="{DynamicResource ControlFillColorDefaultBrush}"
-                                    BorderBrush="{DynamicResource ControlElevationBorderBrush}"
                                     BorderThickness="1"
                                     PreviewMouseLeftButtonDown="Row_PreviewMouseLeftButtonDown"
                                     PreviewMouseMove="Row_PreviewMouseMove">
+                                <!-- A separator is no app: without the card, it splits the
+                                     list as it does the panel. -->
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}" />
+                                        <Setter Property="BorderBrush" Value="{DynamicResource ControlElevationBorderBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSeparator}" Value="True">
+                                                <Setter Property="Background" Value="Transparent" />
+                                                <Setter Property="BorderBrush" Value="Transparent" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
@@ -393,11 +405,16 @@
                 BorderThickness="0,1,0,0">
             <Grid>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                    <ui:Button x:Name="UndoButton" Icon="{ui:SymbolIcon ArrowUndo24}" Appearance="Transparent" IsEnabled="False"
+                    <StackPanel.Resources>
+                        <!-- A box around the one that is off made it stand out over the other. -->
+                        <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="Transparent" />
+                        <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="Transparent" />
+                    </StackPanel.Resources>
+                    <ui:Button x:Name="UndoButton" Icon="{ui:SymbolIcon ArrowUndo24}" Appearance="Transparent" BorderThickness="0" IsEnabled="False"
                                ToolTip="{DynamicResource Loc_Editor_Undo}" ToolTipService.ShowOnDisabled="True"
                                AutomationProperties.Name="{DynamicResource Loc_Editor_Undo}"
-                               Margin="-8,0,4,0" Click="Undo_Click" />
-                    <ui:Button x:Name="RedoButton" Icon="{ui:SymbolIcon ArrowRedo24}" Appearance="Transparent" IsEnabled="False"
+                               Margin="-12,0,4,0" Click="Undo_Click" />
+                    <ui:Button x:Name="RedoButton" Icon="{ui:SymbolIcon ArrowRedo24}" Appearance="Transparent" BorderThickness="0" IsEnabled="False"
                                ToolTip="{DynamicResource Loc_Editor_Redo}" ToolTipService.ShowOnDisabled="True"
                                AutomationProperties.Name="{DynamicResource Loc_Editor_Redo}"
                                Click="Redo_Click" />

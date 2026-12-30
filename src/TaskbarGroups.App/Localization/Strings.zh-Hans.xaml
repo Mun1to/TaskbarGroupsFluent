@@ -157,6 +157,8 @@
     <s:String x:Key="Loc_Editor_Redo">恢复 (Ctrl+Y)</s:String>
     <s:String x:Key="Loc_Editor_Sort">按名称排序</s:String>
     <s:String x:Key="Loc_Editor_SortTip">按名称排列应用。分隔线保持原位，每个部分单独排序。</s:String>
+    <s:String x:Key="Loc_Editor_SortDone">已按顺序排列。</s:String>
+    <s:String x:Key="Loc_Editor_SortIcon">分组图标由前几个应用组成，因此会随之改变。</s:String>
     <s:String x:Key="Loc_Editor_AppOptions">应用选项</s:String>
     <s:String x:Key="Loc_Editor_Group">分组</s:String>
     <s:String x:Key="Loc_Editor_GroupTip">添加另一个分组作为子菜单，在当前面板旁展开</s:String>
