@@ -146,7 +146,7 @@
                                            AutomationProperties.LiveSetting="Polite"
                                            Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                             </DockPanel>
-                            <!-- It wraps: in Russian the three don't fit in a row. -->
+                            <!-- It wraps: the four don't fit in a row. -->
                             <WrapPanel Margin="0,4,0,0">
                                 <ui:Button Content="{DynamicResource Loc_Editor_ChangeIcon}"
                                            Icon="{ui:SymbolIcon Image24}"
@@ -157,6 +157,10 @@
                                            Icon="{ui:SymbolIcon Emoji24}"
                                            Margin="0,6,8,0"
                                            Click="ChangeEmoji_Click" />
+                                <ui:Button Content="{DynamicResource Loc_Editor_Letters}"
+                                           Icon="{ui:SymbolIcon TextT24}"
+                                           Margin="0,6,8,0"
+                                           Click="Letters_Click" />
                                 <ui:Button Content="{DynamicResource Loc_Editor_GridIcon}"
                                            Icon="{ui:SymbolIcon Grid24}"
                                            Margin="0,6,0,0"

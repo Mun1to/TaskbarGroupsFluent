@@ -161,6 +161,12 @@
     <s:String x:Key="Loc_Editor_SortIcon">Значок группы составлен из её первых приложений, поэтому он изменится вместе с ними.</s:String>
     <s:String x:Key="Loc_Editor_Look">Вид</s:String>
     <s:String x:Key="Loc_Editor_LookDefault">Как в настройках</s:String>
+    <s:String x:Key="Loc_Editor_Letters">Буквы</s:String>
+    <s:String x:Key="Loc_Letters_Title">Значок с буквами</s:String>
+    <s:String x:Key="Loc_Letters_Label">Буквы</s:String>
+    <s:String x:Key="Loc_Letters_OnTaskbar">Так он выглядит на панели задач</s:String>
+    <s:String x:Key="Loc_Letters_Color">Цвет</s:String>
+    <s:String x:Key="Loc_Letters_Colors">Цвет Windows|Синий|Бирюзовый|Зелёный|Жёлтый|Оранжевый|Красный|Розовый|Фиолетовый|Коричневый|Серый</s:String>
     <s:String x:Key="Loc_Editor_AppOptions">Настройки приложения</s:String>
     <s:String x:Key="Loc_Editor_Group">Группа</s:String>
     <s:String x:Key="Loc_Editor_GroupTip">Добавить другую группу, которая открывается рядом с этой панелью, как подменю</s:String>

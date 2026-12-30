@@ -851,6 +851,12 @@ public partial class GroupEditorWindow : FluentWindow
         ChooseIcon(picker.Result);
     }
 
+    private void Letters_Click(object sender, RoutedEventArgs e)
+    {
+        var maker = new LettersIconWindow(NameTextBox.Text ?? "") { Owner = this };
+        if (maker.ShowDialog() == true && maker.Result is { } made) ChooseIcon(made);
+    }
+
     private async void Save_Click(object sender, RoutedEventArgs e)
     {
         string name = (NameTextBox.Text ?? "").Trim();

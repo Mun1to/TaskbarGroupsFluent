@@ -35,7 +35,7 @@ namespace TaskbarGroups.Core
         }
 
         /// <summary>The contrast of white text on a colour, as WCAG measures it: from 1 to 21.</summary>
-        internal static double WhiteOn(Color back)
+        public static double WhiteOn(Color back)
         {
             static double Light(byte c) => c / 255.0 is var v && v <= 0.03928 ? v / 12.92 : Math.Pow((v + 0.055) / 1.055, 2.4);
             return 1.05 / (0.2126 * Light(back.R) + 0.7152 * Light(back.G) + 0.0722 * Light(back.B) + 0.05);

@@ -161,6 +161,12 @@
     <s:String x:Key="Loc_Editor_SortIcon">El icono del grupo está hecho con sus primeras apps, así que cambia con ellas.</s:String>
     <s:String x:Key="Loc_Editor_Look">Aspecto</s:String>
     <s:String x:Key="Loc_Editor_LookDefault">Como en los ajustes</s:String>
+    <s:String x:Key="Loc_Editor_Letters">Letras</s:String>
+    <s:String x:Key="Loc_Letters_Title">Icono con letras</s:String>
+    <s:String x:Key="Loc_Letters_Label">Letras</s:String>
+    <s:String x:Key="Loc_Letters_OnTaskbar">Así se ve en la barra</s:String>
+    <s:String x:Key="Loc_Letters_Color">Color</s:String>
+    <s:String x:Key="Loc_Letters_Colors">Color de Windows|Azul|Turquesa|Verde|Amarillo|Naranja|Rojo|Rosa|Morado|Marrón|Gris</s:String>
     <s:String x:Key="Loc_Editor_AppOptions">Opciones de la app</s:String>
     <s:String x:Key="Loc_Editor_Group">Grupo</s:String>
     <s:String x:Key="Loc_Editor_GroupTip">Añadir otro grupo, que se abre al lado de este panel, como un submenú</s:String>
