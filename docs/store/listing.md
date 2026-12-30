@@ -56,7 +56,7 @@ It follows your Windows theme, accent colour and language (English, Spanish, Rus
 
 **What's new in this version**
 
-The icon of a group can now come from an SVG, or from inside a program or a library of icons (.exe, .dll or .icl), and the apps in a group take SVG icons too. The icons of a group have an animation of their own: they come up all at once or one after another, with any of the panel's animations. The line that marks an open app is in your Windows accent colour, and shorter and grey while the app is minimized. And the first click after hours without use is faster: the panel gets ready as the cursor nears the taskbar, and a click no longer waits for a temporary file that Windows sometimes took seconds to open.
+Rest the cursor on an open app in a group and its windows show, live: click one to go to it, or close it from there. A group can also sit on the desktop, and its panel opens beside the icon. The panel can be glass, solid or in your Windows colour, for every group or for one, and a group's icon can be made of a few letters on a colour. In the editor you can undo, redo and sort the apps from A to Z, and give each app a start folder and a window size. A file you rename, or move within its drive, still opens from its group, and an app that is gone goes dim, with a click to take it out. “Open all” brings the open apps to the front and asks first when there are more than eight.
 
 **Product features** (one per line, up to 20)
 
@@ -114,7 +114,7 @@ Sigue el tema, el color de énfasis y el idioma de Windows (español, inglés, r
 
 **Novedades de esta versión**
 
-El icono de un grupo ya puede salir de un SVG, o de dentro de un programa o de una biblioteca de iconos (.exe, .dll o .icl), y las apps de un grupo también admiten iconos en SVG. Los iconos de un grupo tienen su propia animación: suben todos a la vez o uno tras otro, con cualquiera de las animaciones del panel. La línea que marca una app abierta lleva tu color de énfasis de Windows, y es más corta y gris si la app está minimizada. Y el primer clic tras horas sin usarlo es más rápido: el panel se prepara cuando el cursor se acerca a la barra, y un clic ya no espera a un archivo temporal que Windows a veces tardaba segundos en abrir.
+Deja el cursor encima de una app abierta de un grupo y salen sus ventanas en vivo: pulsa una para ir a ella, o ciérrala desde ahí. Un grupo también puede estar en el escritorio, y su panel se abre al lado del icono. El panel puede ser de cristal, sólido o de tu color de Windows, para todos los grupos o para uno, y el icono de un grupo puede hacerse con unas letras sobre un color. En el editor puedes deshacer, rehacer y ordenar las apps de la A a la Z, y darle a cada app su carpeta de inicio y su tamaño de ventana. Un archivo al que le cambias el nombre, o que mueves dentro de su disco, se sigue abriendo desde su grupo, y una app que ya no está sale atenuada y se quita con un clic. «Abrir todas» trae al frente lo que ya está abierto y pregunta antes si son más de ocho.
 
 **Características** (una por línea, hasta 20)
 
@@ -174,7 +174,7 @@ Taskbar Groups Fluent 把一组应用收进任务栏上的一个按钮。点击�
 
 **此版本的新功能**
 
-分组图标现在可以使用 SVG 文件，也可以从程序或图标库（.exe、.dll 或 .icl）中选取；分组中的应用同样支持 SVG 图标。图标有了单独的动画设置：可以同时升起，也可以依次升起，并能与任意面板动画搭配。已打开应用下方的短线改用 Windows 强调色；应用最小化时，短线更短并显示为灰色。长时间未使用后的首次点击也更快：鼠标靠近任务栏时面板便会提前准备好，点击时也不再等待 Windows 有时需要数秒才能打开的临时文件。
+将鼠标停在分组中已打开的应用上，即可实时查看它的窗口：单击可切换过去，也可以直接关闭。分组还可以放到桌面上，面板会在图标旁边打开。面板可以选择玻璃、纯色或 Windows 主题色，适用于所有分组或单个分组；分组图标也可以由彩色底上的几个文字组成。编辑器支持撤消、恢复和按名称排序，并可为每个应用设置起始文件夹和窗口大小。重命名或在同一磁盘内移动的文件仍可从分组中打开；已不存在的应用会变暗，单击即可移除。“全部打开”会把已打开的应用切换到前台，超过八个时会先询问。
 
 **产品功能**（每行一项，最多 20 项）
 
