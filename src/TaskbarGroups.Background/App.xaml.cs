@@ -150,10 +150,15 @@ public partial class App : Application
 
         // Issue #17: how long this click took, noted once the panel is painted.
         // Issue #20: and why no loaded panel took it, with whether the program
-        // that keeps one loaded was running.
+        // that keeps one loaded was running. Written down on another thread: the panel is
+        // in use by then, and must not stop for a file (issue #37).
         if (anchor is null && Program.Click is { } click)
-            w.ContentRendered += (_, _) => OpenTimes.Note("cold", click.StartMs, click.Age,
-                $"why={click.Why} watcher={(HoverService.IsRunning() ? "on" : "off")}");
+            w.ContentRendered += (_, _) =>
+            {
+                double took = click.Age;
+                ThreadPool.QueueUserWorkItem(_ => OpenTimes.Note("cold", click.StartMs, took,
+                    $"why={click.Why} watcher={(HoverService.IsRunning() ? "on" : "off")}"));
+            };
 
         // A click from cold pays for loading everything, and the next one should
         // not. Looked at once the panel is up, so the check is never part of the wait.

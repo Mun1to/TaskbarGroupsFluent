@@ -1,7 +1,7 @@
 using System;
 using System.Globalization;
-using System.IO;
 using System.Runtime.InteropServices;
+using Microsoft.Win32;
 
 namespace TaskbarGroups.Core
 {
@@ -14,8 +14,12 @@ namespace TaskbarGroups.Core
     /// again, which opened it right back. So the panel notes here why it closed, and
     /// the click that follows asks before opening anything.
     ///
-    /// A file, because the click arrives in a new process, and the panel it closed
-    /// may already be gone. It holds one line and is read once per click.
+    /// In the registry, because the click arrives in a new process, and the panel it
+    /// closed may already be gone. In a key Windows keeps in memory only, and never in a
+    /// file: it was one, in the temp folder, and a click waited with no limit for as long
+    /// as that file took to open. Four clicks in a row came up nine seconds later, all at
+    /// once (issue #37). It holds one line, is read once per click and is gone when the
+    /// user signs out.
     /// </summary>
     public static class ClickToggle
     {
@@ -29,8 +33,13 @@ namespace TaskbarGroups.Core
         /// <summary>How far the cursor may be from where the panel closed, in pixels.</summary>
         private const int Slack = 30;
 
-        private static string FilePath
-            => Path.Combine(Path.GetTempPath(), "TaskbarGroupsFluent-closed-by-click.txt");
+        /// <summary>
+        /// Straight under Software, so nothing of it is left behind: a key that lives in
+        /// memory only can sit in one that stays, but making that one would write to disk.
+        /// With TBGF_CHANNEL set, as the tests do, one apart from the user's.
+        /// </summary>
+        private static string KeyPath
+            => @"Software\TaskbarGroupsFluent.ClosedByClick" + Environment.GetEnvironmentVariable("TBGF_CHANNEL");
 
         /// <summary>
         /// Called by a panel that is closing because the user pressed the mouse on
@@ -40,14 +49,31 @@ namespace TaskbarGroups.Core
         {
             try
             {
-                if (string.IsNullOrEmpty(group) || !GetCursorPos(out POINT p)) return;
-                File.WriteAllText(FilePath, string.Join("|",
-                    DateTime.UtcNow.Ticks.ToString(CultureInfo.InvariantCulture),
-                    p.X.ToString(CultureInfo.InvariantCulture),
-                    p.Y.ToString(CultureInfo.InvariantCulture),
-                    group));
+                if (GetCursorPos(out POINT p)) Remember(group, p.X, p.Y);
             }
             catch { /* without the note, the click just opens the panel again */ }
+        }
+
+        internal static void Remember(string group, int x, int y)
+        {
+            if (string.IsNullOrEmpty(group)) return;
+            using var key = InMemory() ?? Registry.CurrentUser.CreateSubKey(KeyPath, true);
+            key.SetValue(null, string.Join("|",
+                DateTime.UtcNow.Ticks.ToString(CultureInfo.InvariantCulture),
+                x.ToString(CultureInfo.InvariantCulture),
+                y.ToString(CultureInfo.InvariantCulture),
+                group));
+        }
+
+        /// <summary>
+        /// The key that goes with the session, or null where Windows will not have one: the
+        /// Store version writes to a registry of its own. An ordinary key does there, and it
+        /// does not wait for the disk either, as Windows writes it down later.
+        /// </summary>
+        private static RegistryKey InMemory()
+        {
+            try { return Registry.CurrentUser.CreateSubKey(KeyPath, true, RegistryOptions.Volatile); }
+            catch { return null; }
         }
 
         /// <summary>
@@ -56,13 +82,20 @@ namespace TaskbarGroups.Core
         /// way, so it can only ever swallow one click.
         /// </summary>
         public static bool JustClosed(string group)
+            => JustClosed(group, () => GetCursorPos(out POINT p) ? (p.X, p.Y) : null);
+
+        internal static bool JustClosed(string group, Func<(int X, int Y)?> cursor)
         {
             try
             {
-                string path = FilePath;
-                if (!File.Exists(path)) return false;
-                string[] parts = File.ReadAllText(path).Split(new[] { '|' }, 4);
-                File.Delete(path);
+                string note;
+                using (var key = Registry.CurrentUser.OpenSubKey(KeyPath, true))
+                {
+                    note = key?.GetValue(null) as string;
+                    if (note is null) return false;
+                    key.DeleteValue("", false);
+                }
+                string[] parts = note.Split(new[] { '|' }, 4);
                 if (parts.Length != 4) return false;
 
                 long ticks = long.Parse(parts[0], CultureInfo.InvariantCulture);
@@ -72,8 +105,7 @@ namespace TaskbarGroups.Core
                 double ago = (DateTime.UtcNow - new DateTime(ticks, DateTimeKind.Utc)).TotalMilliseconds;
                 if (ago < 0 || ago > WindowMs) return false;
                 if (!string.Equals(parts[3], group, StringComparison.OrdinalIgnoreCase)) return false;
-                if (!GetCursorPos(out POINT p)) return false;
-                return Math.Abs(p.X - x) <= Slack && Math.Abs(p.Y - y) <= Slack;
+                return cursor() is { } p && Math.Abs(p.X - x) <= Slack && Math.Abs(p.Y - y) <= Slack;
             }
             catch { return false; }
         }
