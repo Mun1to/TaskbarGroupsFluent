@@ -190,7 +190,7 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <ui:SymbolIcon Grid.Column="0" Symbol="ArrowUpload24" FontSize="22"
+                        <ui:SymbolIcon Grid.Column="0" Symbol="Apps24" FontSize="22"
                                        VerticalAlignment="Center" Margin="0,0,14,0"
                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
 

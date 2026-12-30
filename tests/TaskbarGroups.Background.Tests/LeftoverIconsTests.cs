@@ -128,7 +128,8 @@ public class LeftoverIconsTests
     public void APanelIsNeverShownWithTheIconsOfTheGroupBefore()
     {
         var shown = Panel.Value.Shown;
-        Assert.Equal(48, shown.Count);
+        // Six groups in a row, seen as each comes in and once it is there, in every mix of animations.
+        Assert.Equal(6 * 2 * PanelAnimation.All.Length * IconAnimation.All.Length, shown.Count);
         Assert.All(shown.Where(s => !s.Settled),
             s => Assert.True(s.Other == 0, $"{s} came in with the icons of the group before"));
         // The animated ones start with no icons in sight, faded out or behind the taskbar.
