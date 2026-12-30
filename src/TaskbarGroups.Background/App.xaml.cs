@@ -102,16 +102,12 @@ public partial class App : Application
             return;
         }
 
-        // "Open all" from the pinned group's right-click menu: start every app and
-        // leave without showing a panel at all.
-        if (openAll)
+        // "Open all" from the pinned group's right-click menu: open everything, as the
+        // panel's button does, and leave without showing a panel at all. Unless it is so
+        // much that it has to be asked, and then the panel is what asks.
+        OpenAll? toAsk = openAll ? PopupWindow.OpenWholeGroup(category) : null;
+        if (openAll && toAsk is null)
         {
-            // A folder group's menu opens the folder itself, as its panel's button does.
-            if (category.IsFolderGroup)
-                ShellFolder.Open(category.FolderSource);
-            else if (category.ShortcutList is not null)
-                foreach (var ps in category.ShortcutList)
-                    PopupWindow.Launch(ps);
             Shutdown();
             return;
         }
@@ -147,6 +143,7 @@ public partial class App : Application
         }
 
         w.Show();
+        if (toAsk is not null) w.OnlyAskToOpen(toAsk);
 
         // Issue #17: how long this click took, noted once the panel is painted.
         // Issue #20: and why no loaded panel took it, with whether the program

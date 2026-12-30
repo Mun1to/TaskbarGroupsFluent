@@ -78,6 +78,33 @@ public class RunningProgramsTests : IDisposable
         Assert.Empty(open.WindowsOf(ProgramShortcut.ForGroup("Games")));
     }
 
+    [Fact] // "Open all" brings this one to the front instead of starting the program again.
+    public void AnOpenProgramHasAWindowToGoTo_TheOneUsedLast()
+    {
+        const string notes = @"C:\Apps\Notes.exe";
+        var open = new RunningPrograms(new RunningPrograms.Window[] { new(@"C:\Apps\Other.exe", "", false, 1), new(notes, "", false, 2), new(notes, "", true, 3) });
+        Assert.Equal(2, open.WindowInsteadOf(Program(notes)));
+        Assert.Equal(0, open.WindowInsteadOf(Program(@"C:\Apps\Gone.exe")));
+        Assert.Equal(0, open.WindowInsteadOf(ProgramShortcut.ForGroup("Games")));
+        Assert.Equal(0, open.WindowInsteadOf(ProgramShortcut.ForSeparator("Work")));
+    }
+
+    [Fact] // The browser being open does not mean that page is: it has to be opened.
+    public void WhatAsksItsProgramForSomethingOfItsOwnIsAlwaysStarted()
+    {
+        string browser = Path.Combine(_root, "chrome.exe");
+        var open = new RunningPrograms(new RunningPrograms.Window[] { new(browser, "Chrome", false, 1), new(browser, "Chrome._crx_mail", false, 2) });
+
+        Assert.Equal(1, open.WindowInsteadOf(Program(Link("Chrome", browser, "Chrome"))));
+        Assert.Equal(0, open.WindowInsteadOf(Program(Link("Page", browser, "Chrome", "https://example.com"))));
+        Assert.Equal(0, open.WindowInsteadOf(Program(Link("Own page", browser, "", "https://example.com"))));
+        Assert.Equal(0, open.WindowInsteadOf(new ProgramShortcut { FilePath = browser, name = "x", Arguments = "https://example.com" }));
+        // A web app has a window of its own, whatever its shortcut passes to the browser.
+        Assert.Equal(2, open.WindowInsteadOf(Program(Link("Mail", browser, "Chrome._crx_mail", "--app-id=mail"))));
+        // The mark is another matter: its program is open.
+        Assert.Equal(RunningState.Open, open.Of(Program(Link("Page", browser, "Chrome", "https://example.com"))));
+    }
+
     [Fact] // Both are chrome.exe: the id is what tells the web app from the browser.
     public void AWebAppIsNotTakenForItsBrowser()
     {

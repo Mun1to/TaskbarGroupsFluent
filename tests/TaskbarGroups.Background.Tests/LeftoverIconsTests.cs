@@ -74,6 +74,9 @@ public class LeftoverIconsTests
     [InlineData("a press on that menu", true)]
     [InlineData("the menu closed, and the mouse gone", false)]
     [InlineData("a line of the menu picked", false)]
+    [InlineData("asked whether to open so many, and the mouse gone", true)]
+    [InlineData("and told not to", true)]
+    [InlineData("opened only to ask, and told not to", false)]
     public void ThePanelStaysForAsLongAsItsOwnMenuIsOpen(string after, bool onScreen)
         => Assert.Equal(onScreen, Assert.Single(Panel.Value.Clicked, s => s.After == after).OnScreen);
 
@@ -84,7 +87,14 @@ public class LeftoverIconsTests
         Assert.Equal(new[] { ItemMenu.Open, ItemMenu.RunAsAdmin, ItemMenu.FileLocation, "", ItemMenu.More }, _program);
     }
 
-    private static string[] _document = [], _program = [];
+    [Fact] // Nine programs, none of them open: "Open all" starts nothing before it is told to.
+    public void OpeningSoManyAtOnceIsAskedFirst()
+    {
+        _ = Panel.Value;
+        Assert.Equal(new[] { ItemMenu.OpenSoMany(9), ItemMenu.Open, ItemMenu.Cancel }, _question);
+    }
+
+    private static string[] _document = [], _program = [], _question = [];
 
     // The windows of an open app come out beside the panel when the mouse rests on it.
     // That preview is part of the panel: going to it must not close what it came from.
@@ -284,6 +294,7 @@ public class LeftoverIconsTests
         MakeGroup("Red", Color.Red, apps: 4);
         MakeGroup("Blue", Color.Blue, apps: 4);
         MakeGroup("Wide", Color.Blue, apps: 6);
+        MakeGroup("Many", Color.Red, apps: 0, Enumerable.Range(1, 9).Select(i => $@"C:\Apps\App{i}.exe").ToArray());
         MakeGroup("Open", Color.Red, apps: 1, @"C:\Apps\First.exe", @"C:\Apps\Second.exe");
 
         var shown = new List<Shot>();
@@ -469,6 +480,28 @@ public class LeftoverIconsTests
                 (System.Windows.Controls.MenuItem)menu.Items[0])).Invoke();
             await Then("a line of the menu picked");
             Assert.True(ran);
+
+            await Hover();
+            App.ShowGroup(panel, "Many", button);
+            ProgramWindow.Running = () => new RunningPrograms(Array.Empty<RunningPrograms.Window>());
+            typeof(PopupWindow).GetMethod("OpenAll_Click", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(panel, new object[] { null, null });
+            ProgramWindow.Running = RunningPrograms.Now;
+            Assert.True(hidden, "the question would have been seen");
+            menu = (System.Windows.Controls.ContextMenu)Own(panel, "_menu");
+            _question = Says(menu);
+            mouse = away;
+            await Then("asked whether to open so many, and the mouse gone", 1100);
+            mouse = on;
+            ((System.Windows.Automation.Provider.IInvokeProvider)new System.Windows.Automation.Peers.MenuItemAutomationPeer(
+                (System.Windows.Controls.MenuItem)menu.Items[2])).Invoke();
+            await Until(() => !menu.IsOpen);
+            await Then("and told not to");
+
+            // From the menu of its icon: the panel only came to ask.
+            panel.OnlyAskToOpen(new OpenAll(Read("Many").ShortcutList, new RunningPrograms(Array.Empty<RunningPrograms.Window>())));
+            await Until(() => ((System.Windows.Controls.ContextMenu)Own(panel, "_menu")).IsOpen);
+            ((System.Windows.Controls.ContextMenu)Own(panel, "_menu")).IsOpen = false;
+            await Then("opened only to ask, and told not to");
             Animate(PanelAnimation.None);
         }
 

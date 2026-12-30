@@ -31,12 +31,28 @@ internal static class ProgramWindow
             && width >= place.Right - place.Left - 40 && height >= place.Bottom - place.Top - 40;
     }
 
-    /// <summary>Restores it if it was minimized, and gives it the focus; or the dialog it is waiting on.</summary>
-    public static void BringToFront(IntPtr window)
+    /// <summary>
+    /// Restores it if it was minimized, and gives it the focus; or the dialog it is waiting
+    /// on. False if it is gone, or if Windows did not let it be restored, as with a program
+    /// run as administrator.
+    /// </summary>
+    public static bool BringToFront(IntPtr window)
     {
-        if (IsIconic(window)) ShowWindowAsync(window, SW_RESTORE);
+        if (!IsWindow(window) || (IsIconic(window) && !ShowWindowAsync(window, SW_RESTORE))) return false;
         IntPtr dialog = GetLastActivePopup(window);
-        SetForegroundWindow(dialog != IntPtr.Zero && IsWindowVisible(dialog) ? dialog : window);
+        if (dialog != IntPtr.Zero && IsWindowVisible(dialog)) window = dialog;
+        if (!SetForegroundWindow(window)) Raise(window);
+        return true;
+    }
+
+    // Windows can keep the focus where it is, and then at least the window is there to be
+    // seen. Measured: of all the ways to ask for that, only this one is granted.
+    private static void Raise(IntPtr window)
+    {
+        if ((GetWindowLongPtrW(window, GWL_EXSTYLE).ToInt64() & WS_EX_TOPMOST) != 0) return; // it is always on top
+        const uint how = SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS;
+        SetWindowPos(window, HWND_TOPMOST, 0, 0, 0, 0, how);
+        SetWindowPos(window, HWND_NOTOPMOST, 0, 0, 0, 0, how);
     }
 
     /// <summary>
@@ -54,14 +70,20 @@ internal static class ProgramWindow
     [DllImport("user32.dll")] private static extern bool GetWindowPlacement(IntPtr hwnd, ref WindowPlacement place);
 
     private const int SW_RESTORE = 9;
+    private const uint SWP_NOSIZE = 1, SWP_NOMOVE = 2, SWP_NOACTIVATE = 0x10, SWP_ASYNCWINDOWPOS = 0x4000;
+    private const int GWL_EXSTYLE = -20, WS_EX_TOPMOST = 8;
+    private static readonly IntPtr HWND_TOPMOST = -1, HWND_NOTOPMOST = -2;
     private const uint WM_CLOSE = 0x10;
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     private static extern int InternalGetWindowText(IntPtr hwnd, StringBuilder text, int length);
+    [DllImport("user32.dll")] private static extern bool IsWindow(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern bool ShowWindowAsync(IntPtr hwnd, int how);
     [DllImport("user32.dll")] private static extern IntPtr GetLastActivePopup(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr hwnd);
+    [DllImport("user32.dll")] private static extern IntPtr GetWindowLongPtrW(IntPtr hwnd, int index);
+    [DllImport("user32.dll")] private static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int w, int h, uint how);
     [DllImport("user32.dll")] private static extern bool PostMessageW(IntPtr hwnd, uint message, IntPtr w, IntPtr l);
 }

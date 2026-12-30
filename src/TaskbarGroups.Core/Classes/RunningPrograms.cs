@@ -77,7 +77,21 @@ namespace TaskbarGroups.Core
         /// </summary>
         public IReadOnlyList<IntPtr> WindowsOf(ProgramShortcut entry) => Matching(entry).ConvertAll(w => w.Handle);
 
-        private List<Window> Matching(ProgramShortcut entry)
+        /// <summary>
+        /// The window to bring to the front instead of starting <paramref name="entry"/> once
+        /// more: the one used last. Zero when it has to be started, either because it has none
+        /// or because it asks its program for something of its own, as a shortcut to a page
+        /// does of the browser: a window of that program may be showing anything else.
+        /// </summary>
+        public IntPtr WindowInsteadOf(ProgramShortcut entry)
+        {
+            if (entry == null || !string.IsNullOrWhiteSpace(entry.Arguments)) return IntPtr.Zero;
+            var windows = Matching(entry, asItIs: true);
+            return windows.Count > 0 ? windows[0].Handle : IntPtr.Zero;
+        }
+
+        // Asked for as it is, a shortcut that passes arguments on is not its program.
+        private List<Window> Matching(ProgramShortcut entry, bool asItIs = false)
         {
             if (entry == null || _windows.Count == 0 || entry.IsSeparator || entry.IsGroup) return new();
             try
@@ -89,14 +103,14 @@ namespace TaskbarGroups.Core
                     if (windows.Count > 0) return windows;
                     // A desktop app from the list is known there by an id of its own,
                     // which its windows often don't carry: then its program tells.
-                    return Known(AppCatalog.DesktopLaunchPath(app));
+                    return Known(AppCatalog.DesktopLaunchPath(app), asItIs);
                 }
-                return Known(entry.IsShellItem ? ShellFolder.PathOf(entry.ShellItem) : entry.FilePath);
+                return Known(entry.IsShellItem ? ShellFolder.PathOf(entry.ShellItem) : entry.FilePath, asItIs);
             }
             catch { return new(); }
         }
 
-        private List<Window> Known(string? path)
+        private List<Window> Known(string? path, bool asItIs)
         {
             if (string.IsNullOrWhiteSpace(path)) return new();
             path = Environment.ExpandEnvironmentVariables(path);
@@ -104,7 +118,9 @@ namespace TaskbarGroups.Core
             if (kind.Equals(".exe", StringComparison.OrdinalIgnoreCase)) return Match(path, string.Empty);
             if (!kind.Equals(".lnk", StringComparison.OrdinalIgnoreCase)) return new();
 
-            ShellLink.ReadShortcut(path, out string target, out _, out string appId);
+            ShellLink.ReadShortcut(path, out string target, out string arguments, out string appId);
+            // Those of a web app only name it, and so does its id.
+            if (asItIs && !string.IsNullOrWhiteSpace(arguments) && !IsWebApp(appId)) return new();
             return Match(ProgramOf(Environment.ExpandEnvironmentVariables(target ?? string.Empty), appId ?? string.Empty), appId ?? string.Empty);
         }
 
@@ -126,9 +142,12 @@ namespace TaskbarGroups.Core
 
             bool program = path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase);
             // Without an id to go by, a window that says it is a web app is not the browser's own.
-            return program && !window.AppId.Contains("._crx_", StringComparison.OrdinalIgnoreCase)
+            return program && !IsWebApp(window.AppId)
                 && string.Equals(path, window.Path, StringComparison.OrdinalIgnoreCase);
         }
+
+        // The id Chrome, Edge and the browsers made from them give to the web apps they install.
+        private static bool IsWebApp(string? appId) => appId?.Contains("._crx_", StringComparison.OrdinalIgnoreCase) == true;
 
         /// <summary>Whether a window is still there for the user, with a button on the taskbar.</summary>
         public static bool HasButton(IntPtr window) => OnTheTaskbar(window);

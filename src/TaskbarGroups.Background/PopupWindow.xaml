@@ -110,6 +110,7 @@
             <Setter Property="UseLayoutRounding" Value="True" />
             <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI" />
             <Setter Property="FontSize" Value="14" />
+            <Setter Property="Padding" Value="4" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ContextMenu">
@@ -120,8 +121,8 @@
                                 </Border.Effect>
                             </Border>
                             <Border Background="{DynamicResource MenuBackBrush}" BorderBrush="{DynamicResource MenuEdgeBrush}"
-                                    BorderThickness="1" CornerRadius="{DynamicResource MenuCorner}" Padding="4">
-                                <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
+                                    BorderThickness="1" CornerRadius="{DynamicResource MenuCorner}" Padding="{TemplateBinding Padding}">
+                                <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" />
                             </Border>
                         </Grid>
                     </ControlTemplate>
@@ -163,6 +164,84 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+
+        <!-- A question with its two answers side by side, see ItemMenu.Ask. -->
+        <Style x:Key="ItemQuestion" TargetType="ContextMenu" BasedOn="{StaticResource ItemMenu}">
+            <Setter Property="Padding" Value="20,16,20,20" />
+            <Setter Property="ItemsPanel">
+                <Setter.Value>
+                    <ItemsPanelTemplate>
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+                        </Grid>
+                    </ItemsPanelTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ItemQuestionText" TargetType="MenuItem">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="Grid.ColumnSpan" Value="3" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <TextBlock Text="{TemplateBinding Header}" FontWeight="SemiBold" MaxWidth="320" Margin="0,0,0,16"
+                                   TextWrapping="Wrap" Foreground="{DynamicResource MenuTextBrush}" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ItemQuestionNo" TargetType="MenuItem">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="Grid.Row" Value="1" />
+            <Setter Property="Grid.Column" Value="2" />
+            <Setter Property="Background" Value="{DynamicResource MenuNoBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource MenuNoEdgeBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource MenuTextBrush}" />
+            <!-- Only seen by who goes by the keyboard. -->
+            <Setter Property="FocusVisualStyle">
+                <Setter.Value>
+                    <Style TargetType="Control">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate>
+                                    <Rectangle Margin="-3" RadiusX="6" RadiusY="6" StrokeThickness="2" Stroke="#8A8A8A" />
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Border x:Name="Bd" Height="32" MinWidth="112" Padding="12,0" CornerRadius="{DynamicResource MenuLineCorner}"
+                                Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
+                            <TextBlock Text="{TemplateBinding Header}" Foreground="{TemplateBinding Foreground}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,1" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.85" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ItemQuestionYes" TargetType="MenuItem" BasedOn="{StaticResource ItemQuestionNo}">
+            <Setter Property="Grid.Column" Value="0" />
+            <Setter Property="Background" Value="{DynamicResource MenuYesBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource MenuYesBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource MenuYesTextBrush}" />
         </Style>
 
         <!-- The icon with its name underneath: the look every group had before the

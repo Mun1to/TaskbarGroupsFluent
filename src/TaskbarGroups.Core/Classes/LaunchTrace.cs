@@ -65,6 +65,9 @@ namespace TaskbarGroups.Core
         /// <summary>For what is opened through Windows itself, which does not say how it went.</summary>
         public void Opened(string what, bool ok = true) => Write($"{what}: {(ok ? "opened through Windows" : "Windows could not open it")}");
 
+        /// <summary>For what was not started because it was open, and whose window came to the front instead.</summary>
+        public void Shown(string what) => Write($"{what}: already open, brought to the front");
+
         private async Task Follow(string what, Process program)
         {
             using (program)

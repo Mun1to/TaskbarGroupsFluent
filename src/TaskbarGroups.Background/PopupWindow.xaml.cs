@@ -354,7 +354,7 @@ public partial class PopupWindow : Window
         bool folder = _category.IsFolderGroup;
         OpenAllButton.ToolTip = folder
             ? UiPreferences.Say("Open the folder", "Abrir la carpeta", "Открыть папку", "打开文件夹")
-            : UiPreferences.Say("Open all", "Abrir todas", "Открыть все", "全部打开");
+            : ItemMenu.OpenAll;
         OpenAllGlyph.Text = folder ? "" : "";
     }
 
@@ -362,12 +362,84 @@ public partial class PopupWindow : Window
     // a work session, a game launcher and its chat, and so on.
     private void OpenAll_Click(object sender, RoutedEventArgs e)
     {
-        if (_category.IsFolderGroup)
-            ShellFolder.Open(_category.FolderSource);
-        else if (_category.ShortcutList is not null)
-            foreach (var ps in _category.ShortcutList)
-                Launch(ps);
-        Root.CloseOnce();
+        if (OpenWholeGroup(_category) is { } all) AskToOpen(all);
+        else Root.CloseOnce();
+    }
+
+    /// <summary>
+    /// Opens all there is in a group, or the folder it shows. If that is so much that it has
+    /// to be asked first, it opens nothing and returns what there is to ask for.
+    /// </summary>
+    internal static OpenAll? OpenWholeGroup(Category group)
+    {
+        if (group.IsFolderGroup)
+        {
+            ShellFolder.Open(group.FolderSource);
+            return null;
+        }
+        var all = new OpenAll(group.ShortcutList, ProgramWindow.Running());
+        if (all.Asks) return all;
+        Open(all);
+        return null;
+    }
+
+    private static void Open(OpenAll all) => all.Run(Launch, (entry, window) =>
+    {
+        if (!ProgramWindow.BringToFront(window)) return false;
+        Launches.Shown(entry.FilePath);
+        return true;
+    });
+
+    // A question is over the panel, which was opened for nothing else.
+    private bool _asking, _openedToAsk;
+
+    // Asked over the middle of the panel, which fades behind the question.
+    private void AskToOpen(OpenAll all)
+    {
+        if (_menuOpen || OwnMenuOpen) return;
+        Root.HidePreview();
+        TakeFocus();
+
+        System.Windows.Controls.ContextMenu? menu = null;
+        menu = ItemMenu.Ask(this, all.Question, ItemMenu.Open, ItemMenu.Cancel, _isDark, yes =>
+        {
+            menu!.IsOpen = false;
+            if (!yes) { EndQuestion(); return; }
+            _asking = false;
+            Dispatcher.BeginInvoke(() => { Open(all); Root.CloseOnce(); }, DispatcherPriority.Background);
+        });
+        menu.PlacementTarget = ItemsScroll;
+        menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Center;
+        // Its shadow takes more room below than above.
+        menu.VerticalOffset = 8;
+        if (System.Windows.Input.InputManager.Current.MostRecentInputDevice is System.Windows.Input.KeyboardDevice) LightFirstLine(menu);
+        _asking = true;
+        ContentHost.Opacity = 0.35;
+        _menu = menu;
+        menu.IsOpen = true;
+    }
+
+    // Told not to, or left without an answer.
+    private void EndQuestion()
+    {
+        if (!_asking) return;
+        _asking = false;
+        ShowContent();
+        if (_openedToAsk) Root.CloseOnce();
+    }
+
+    /// <summary>The same for "Open all" from outside the panel: it is only opened to ask, once it is in its place.</summary>
+    internal void OnlyAskToOpen(OpenAll all)
+    {
+        _openedToAsk = true;
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(30) };
+        timer.Tick += (_, _) =>
+        {
+            if (_frame is not null) return;
+            timer.Stop();
+            if (_openedToAsk && !_closing) AskToOpen(all);
+        };
+        timer.Start();
     }
 
     // The pencil in the header: open this group's editor in the main app, and get
@@ -768,6 +840,7 @@ public partial class PopupWindow : Window
         _anchor = null;
         _clickPosition = null;
         _buttonLookup = null;
+        _asking = _openedToAsk = false;
         Left = OffScreen;
         Top = OffScreen;
 
@@ -1543,6 +1616,7 @@ public partial class PopupWindow : Window
             foreach (var w in Family())
             {
                 if (w._menuOpen) return;
+                if (w._asking && !w.OwnMenuOpen) { w.EndQuestion(); return; }
                 if (!w.OwnMenuOpen) continue;
                 // Once it closes, the click that closed it is not one to close the panel too.
                 _mouseWentUp = false;
@@ -1920,12 +1994,15 @@ public partial class PopupWindow : Window
         // The room its shadow takes, so the corner of the menu itself is at the point.
         menu.HorizontalOffset = at.X - 16;
         menu.VerticalOffset = at.Y - 8;
-        // Opened with the keyboard, the first line is lit, as in Windows' own menus.
-        if (byKeyboard)
-            menu.Opened += (_, _) => (menu.ItemContainerGenerator.ContainerFromIndex(0) as UIElement)?.Focus();
+        if (byKeyboard) LightFirstLine(menu);
         _menu = menu;
         menu.IsOpen = true;
     }
+
+    // Opened with the keyboard, the first line is lit, as in Windows' own menus.
+    private static void LightFirstLine(System.Windows.Controls.ContextMenu menu)
+        => menu.Opened += (_, _) => System.Linq.Enumerable.FirstOrDefault(
+            System.Linq.Enumerable.OfType<System.Windows.Controls.MenuItem>(menu.Items), line => line.IsEnabled)?.Focus();
 
     // The panel is going to show something else, or nothing: its menu goes with it.
     private void CloseMenu()
@@ -2041,7 +2118,7 @@ public partial class PopupWindow : Window
 
     internal static void Launch(ProgramShortcut ps)
     {
-        // A line in the panel: "Open all" walks past it, and there is nothing to click.
+        // A line in the panel: there is nothing to click.
         if (ps.IsSeparator) return;
 
         try
