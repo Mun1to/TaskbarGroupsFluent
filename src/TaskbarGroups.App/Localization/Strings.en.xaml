@@ -44,10 +44,12 @@
     <s:String x:Key="Loc_Main_ImportNone">No groups found there. Pick the folder where Taskbar Groups was installed, or its "config" folder.</s:String>
     <s:String x:Key="Loc_Main_ImportFailTitle">Couldn't import</s:String>
     <s:String x:Key="Loc_Group_More">More options</s:String>
-    <s:String x:Key="Loc_Group_ToDesktop">Add to the desktop</s:String>
-    <s:String x:Key="Loc_Group_OffDesktop">Remove from the desktop</s:String>
-    <s:String x:Key="Loc_Group_OnDesktopTitle">It's on your desktop</s:String>
-    <s:String x:Key="Loc_Group_OnDesktopText">Open “{0}” from there and the group shows right beside it.</s:String>
+    <s:String x:Key="Loc_Group_ToDesktop">Add to desktop</s:String>
+    <s:String x:Key="Loc_Group_OffDesktop">Remove from desktop</s:String>
+    <s:String x:Key="Loc_Group_OnDesktopTitle">Added to the desktop</s:String>
+    <s:String x:Key="Loc_Group_OnDesktopText">Double-click “{0}” there and the group opens beside it.</s:String>
+    <s:String x:Key="Loc_Group_OffDesktopTitle">Removed from the desktop</s:String>
+    <s:String x:Key="Loc_Group_OffDesktopText">“{0}” is still in the app and on the taskbar if you pinned it.</s:String>
     <s:String x:Key="Loc_Group_Duplicate">Duplicate</s:String>
     <s:String x:Key="Loc_Group_Export">Export…</s:String>
     <s:String x:Key="Loc_Group_ExportFailTitle">Couldn't export</s:String>

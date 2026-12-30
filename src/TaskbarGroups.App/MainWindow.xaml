@@ -322,5 +322,8 @@
                            Click="Support_Click" />
             </DockPanel>
         </Border>
+
+        <!-- Says that something is done, and goes away by itself. -->
+        <ui:SnackbarPresenter x:Name="Notices" Grid.Row="1" VerticalAlignment="Bottom" />
     </Grid>
 </ui:FluentWindow>

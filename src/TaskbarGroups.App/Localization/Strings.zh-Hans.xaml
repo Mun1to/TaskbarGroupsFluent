@@ -47,7 +47,9 @@
     <s:String x:Key="Loc_Group_ToDesktop">添加到桌面</s:String>
     <s:String x:Key="Loc_Group_OffDesktop">从桌面移除</s:String>
     <s:String x:Key="Loc_Group_OnDesktopTitle">已添加到桌面</s:String>
-    <s:String x:Key="Loc_Group_OnDesktopText">从桌面打开“{0}”，分组就会显示在图标旁边。</s:String>
+    <s:String x:Key="Loc_Group_OnDesktopText">双击“{0}”，分组就会在图标旁边打开。</s:String>
+    <s:String x:Key="Loc_Group_OffDesktopTitle">已从桌面移除</s:String>
+    <s:String x:Key="Loc_Group_OffDesktopText">“{0}”仍保留在应用中；如果已固定，也会留在任务栏上。</s:String>
     <s:String x:Key="Loc_Group_Duplicate">创建副本</s:String>
     <s:String x:Key="Loc_Group_Export">导出…</s:String>
     <s:String x:Key="Loc_Group_ExportFailTitle">导出失败</s:String>

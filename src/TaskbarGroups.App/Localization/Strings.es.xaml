@@ -46,8 +46,10 @@
     <s:String x:Key="Loc_Group_More">Más opciones</s:String>
     <s:String x:Key="Loc_Group_ToDesktop">Añadir al escritorio</s:String>
     <s:String x:Key="Loc_Group_OffDesktop">Quitar del escritorio</s:String>
-    <s:String x:Key="Loc_Group_OnDesktopTitle">Ya está en tu escritorio</s:String>
-    <s:String x:Key="Loc_Group_OnDesktopText">Abre «{0}» desde ahí y el grupo sale justo al lado.</s:String>
+    <s:String x:Key="Loc_Group_OnDesktopTitle">Añadido al escritorio</s:String>
+    <s:String x:Key="Loc_Group_OnDesktopText">Haz doble clic en «{0}» y el grupo se abre a su lado.</s:String>
+    <s:String x:Key="Loc_Group_OffDesktopTitle">Quitado del escritorio</s:String>
+    <s:String x:Key="Loc_Group_OffDesktopText">«{0}» sigue en la app, y en la barra si lo anclaste.</s:String>
     <s:String x:Key="Loc_Group_Duplicate">Duplicar</s:String>
     <s:String x:Key="Loc_Group_Export">Exportar…</s:String>
     <s:String x:Key="Loc_Group_ExportFailTitle">No se pudo exportar</s:String>

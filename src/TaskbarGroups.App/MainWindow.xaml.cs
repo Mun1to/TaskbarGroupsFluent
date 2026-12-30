@@ -425,13 +425,13 @@ public partial class MainWindow : FluentWindow
         ShowMenu(button, items.ToArray());
     }
 
-    private static void PutOnDesktop(GroupItem group)
+    private void PutOnDesktop(GroupItem group)
     {
         try
         {
             DesktopShortcut.Add(group.Source);
             // The desktop is most likely behind this very window.
-            ShowMessage(Loc.Get("Loc_Group_OnDesktopTitle"), Loc.Format("Loc_Group_OnDesktopText", group.Name));
+            Notice(Loc.Get("Loc_Group_OnDesktopTitle"), Loc.Format("Loc_Group_OnDesktopText", group.Name));
         }
         catch (Exception ex)
         {
@@ -441,9 +441,26 @@ public partial class MainWindow : FluentWindow
 
     private void TakeOffDesktop(GroupItem group)
     {
-        try { DesktopShortcut.Remove(group.Name, new System.Windows.Interop.WindowInteropHelper(this).Handle); }
+        try
+        {
+            DesktopShortcut.Remove(group.Name, new System.Windows.Interop.WindowInteropHelper(this).Handle);
+            // Windows may have asked, and the user may have said no.
+            if (DesktopShortcut.Of(group.Name).Count == 0)
+                Notice(Loc.Get("Loc_Group_OffDesktopTitle"), Loc.Format("Loc_Group_OffDesktopText", group.Name));
+        }
         catch (Exception ex) { ShowMessage(Loc.Get("Loc_Common_Attention"), ex.Message); }
     }
+
+    // Something went well: said at the foot of the window, with nothing to close.
+    private void Notice(string title, string text)
+        => new Snackbar(Notices)
+        {
+            Title = title,
+            Content = text,
+            Icon = new SymbolIcon(SymbolRegular.CheckmarkCircle24),
+            Appearance = ControlAppearance.Secondary,
+            Timeout = TimeSpan.FromSeconds(6)
+        }.Show();
 
     private void ImportButton_Click(object sender, RoutedEventArgs e)
     {
