@@ -287,7 +287,7 @@
     <s:String x:Key="Loc_AppOpt_Icon">图标</s:String>
     <s:String x:Key="Loc_AppOpt_PickIcon">选择图标…</s:String>
     <s:String x:Key="Loc_AppOpt_AutoIcon">使用自动图标</s:String>
-    <s:String x:Key="Loc_AppOpt_IconHint">可使用图片（.png、.ico 或 .svg），也可以使用程序（.exe）或库文件（.dll）中的图标。</s:String>
+    <s:String x:Key="Loc_AppOpt_IconHint">可使用图片（.png、.ico 或 .svg），也可以使用程序（.exe）或库文件（.dll 或 .icl）中的图标。</s:String>
     <s:String x:Key="Loc_AppOpt_PickIconTitle">为应用选择图标</s:String>
     <s:String x:Key="Loc_AppOpt_IconFilter">图标和图片</s:String>
     <s:String x:Key="Loc_AppOpt_IconLoadFail">无法从该文件读取图标。</s:String>

@@ -287,7 +287,7 @@
     <s:String x:Key="Loc_AppOpt_Icon">Значок</s:String>
     <s:String x:Key="Loc_AppOpt_PickIcon">Выбрать значок…</s:String>
     <s:String x:Key="Loc_AppOpt_AutoIcon">Вернуть автоматический значок</s:String>
-    <s:String x:Key="Loc_AppOpt_IconHint">Изображение (.png, .ico или .svg) либо значок программы или библиотеки (.exe или .dll).</s:String>
+    <s:String x:Key="Loc_AppOpt_IconHint">Изображение (.png, .ico или .svg) либо значок программы или библиотеки (.exe, .dll или .icl).</s:String>
     <s:String x:Key="Loc_AppOpt_PickIconTitle">Выберите значок для приложения</s:String>
     <s:String x:Key="Loc_AppOpt_IconFilter">Значки и изображения</s:String>
     <s:String x:Key="Loc_AppOpt_IconLoadFail">Не удалось прочитать значок из этого файла.</s:String>

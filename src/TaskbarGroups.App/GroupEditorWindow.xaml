@@ -150,6 +150,7 @@
                             <WrapPanel Margin="0,4,0,0">
                                 <ui:Button Content="{DynamicResource Loc_Editor_ChangeIcon}"
                                            Icon="{ui:SymbolIcon Image24}"
+                                           ToolTip="{DynamicResource Loc_AppOpt_IconHint}"
                                            Margin="0,6,8,0"
                                            Click="ChangeIcon_Click" />
                                 <ui:Button Content="{DynamicResource Loc_Editor_Emoji}"

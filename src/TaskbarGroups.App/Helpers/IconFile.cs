@@ -33,6 +33,9 @@ internal static class IconFile
 
         var picture = count == 0 ? null : PickedIcon.Load(dialog.FileName, index, size);
         unreadable = picture is null;
-        return picture;
+
+        // A drawing goes in whole. A photo is left as it is, to be cropped.
+        if (picture is null || !SvgIcon.Is(dialog.FileName)) return picture;
+        using (picture) return PickedIcon.Square(picture);
     }
 }

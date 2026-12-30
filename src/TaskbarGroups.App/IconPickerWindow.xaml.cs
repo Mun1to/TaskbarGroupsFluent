@@ -13,8 +13,8 @@ using Wpf.Ui.Controls;
 namespace TaskbarGroups.App;
 
 /// <summary>
-/// The icons inside a program or a library, to pick the one an app wears in a
-/// group (issue #15). They are read away from the window and show as they come:
+/// The icons inside a program or a library, to pick the one an app or a
+/// group wears (issues #15 and #50). They are read away from the window and show as they come:
 /// a library such as shell32.dll holds hundreds.
 /// </summary>
 public partial class IconPickerWindow : FluentWindow
@@ -37,6 +37,8 @@ public partial class IconPickerWindow : FluentWindow
         AppTheme.Watch(this);
         FileText.Text = Path.GetFileName(path);
         IconsList.ItemsSource = _choices;
+        // As tall as its rows of eight, so a program with two icons is not mostly empty.
+        Height = Math.Clamp(180 + 64 * ((count + 7) / 8), MinHeight, Height);
         Loaded += (_, _) => LoadIcons(path, count, _cts.Token);
     }
 

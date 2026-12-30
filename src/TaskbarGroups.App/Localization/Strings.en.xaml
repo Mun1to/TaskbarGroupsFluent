@@ -287,7 +287,7 @@
     <s:String x:Key="Loc_AppOpt_Icon">Icon</s:String>
     <s:String x:Key="Loc_AppOpt_PickIcon">Choose icon…</s:String>
     <s:String x:Key="Loc_AppOpt_AutoIcon">Use the automatic icon</s:String>
-    <s:String x:Key="Loc_AppOpt_IconHint">An image (.png, .ico or .svg), or the icon of a program or library (.exe or .dll).</s:String>
+    <s:String x:Key="Loc_AppOpt_IconHint">An image (.png, .ico or .svg), or the icon of a program or library (.exe, .dll or .icl).</s:String>
     <s:String x:Key="Loc_AppOpt_PickIconTitle">Choose an icon for the app</s:String>
     <s:String x:Key="Loc_AppOpt_IconFilter">Icons and images</s:String>
     <s:String x:Key="Loc_AppOpt_IconLoadFail">No icon could be read from that file.</s:String>
