@@ -18,7 +18,9 @@
     <PackageReference Include="TxFileManager" Version="1.5.0.1" />
     <!-- Colour-emoji rendering (Segoe UI Emoji): WPF's RenderTargetBitmap rasterises
          colour glyphs as black, so we render group emoji icons through Skia instead. -->
-    <PackageReference Include="SkiaSharp" Version="2.88.8" />
+    <PackageReference Include="SkiaSharp" Version="2.88.9" />
+    <!-- Draws an .svg picked as an icon, see SvgIcon. 3.7.0 is the last one on SkiaSharp 2.88. -->
+    <PackageReference Include="Svg.Skia" Version="3.7.0" />
   </ItemGroup>
 
 </Project>

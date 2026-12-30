@@ -21,6 +21,9 @@ public partial class IconEditorWindow : FluentWindow
     private const double Viewport = 320.0;
     private const double MaxZoom = 4.0;
 
+    /// <summary>The side past which a picture has more in it than the closest zoom can show.</summary>
+    internal const int LargestUseful = (int)(Viewport * MaxZoom);
+
     private readonly double _imgW;
     private readonly double _imgH;
     private double _baseScale; // scale at which the image just covers the frame

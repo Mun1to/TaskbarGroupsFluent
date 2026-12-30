@@ -153,38 +153,9 @@ public partial class AppOptionsWindow : FluentWindow
 
     private void PickIcon_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new Microsoft.Win32.OpenFileDialog
-        {
-            Title = Loc.Get("Loc_AppOpt_PickIconTitle"),
-            Filter = Loc.Get("Loc_AppOpt_IconFilter") + "|" + PickedIcon.FileFilter
-        };
-        if (dialog.ShowDialog(this) != true) return;
-        string path = dialog.FileName;
-
-        // A program or a library may hold many icons: the user picks which.
-        int index = 0;
-        if (PickedIcon.HoldsIcons(path))
-        {
-            int count = PickedIcon.CountIcons(path);
-            if (count > 1)
-            {
-                var picker = new IconPickerWindow(path, count) { Owner = this };
-                if (picker.ShowDialog() != true) return;
-                index = picker.SelectedIconIndex;
-            }
-            else if (count == 0)
-            {
-                ShowError(Loc.Get("Loc_AppOpt_IconLoadFail"));
-                return;
-            }
-        }
-
-        using var picture = PickedIcon.Load(path, index);
-        if (picture is null)
-        {
-            ShowError(Loc.Get("Loc_AppOpt_IconLoadFail"));
-            return;
-        }
+        using var picture = IconFile.Pick(this, Loc.Get("Loc_AppOpt_PickIconTitle"), PickedIcon.StoredSize, out bool unreadable);
+        if (unreadable) ShowError(Loc.Get("Loc_AppOpt_IconLoadFail"));
+        if (picture is null) return;
         _customIcon = PickedIcon.Encode(picture);
         AppIcon.Source = picture.ToImageSource();
         UpdateIconButtons();

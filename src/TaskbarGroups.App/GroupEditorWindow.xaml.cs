@@ -760,30 +760,12 @@ public partial class GroupEditorWindow : FluentWindow
 
     private void ChangeIcon_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new Microsoft.Win32.OpenFileDialog
-        {
-            Title = Loc.Get("Loc_Editor_PickImage"),
-            Filter = Loc.Get("Loc_Editor_ImagesFilter") + "|*.png;*.jpg;*.jpeg;*.bmp;*.ico"
-        };
-        if (dialog.ShowDialog(this) != true) return;
-
-        BitmapImage source;
-        try
-        {
-            source = new BitmapImage();
-            source.BeginInit();
-            source.CacheOption = BitmapCacheOption.OnLoad;
-            source.UriSource = new Uri(dialog.FileName);
-            source.EndInit();
-            source.Freeze();
-        }
-        catch
-        {
-            ShowError(Loc.Get("Loc_Editor_ImageLoadFail"));
-            return;
-        }
+        using var picked = IconFile.Pick(this, Loc.Get("Loc_Editor_PickImage"), IconEditorWindow.LargestUseful, out bool unreadable);
+        if (unreadable) ShowError(Loc.Get("Loc_AppOpt_IconLoadFail"));
+        if (picked is null) return;
 
         // Let the user crop/position the image before applying it.
+        if (picked.ToImageSource() is not BitmapSource source) return;
         var editor = new IconEditorWindow(source) { Owner = this };
         if (editor.ShowDialog() != true || editor.Result is null) return;
 

@@ -7,15 +7,15 @@ using System.Runtime.InteropServices;
 namespace TaskbarGroups.Core
 {
     /// <summary>
-    /// The icon a user picks for one app in a group (issue #15), from an image
-    /// (.png, .jpg, .bmp), an .ico, or one of the icons inside an .exe or .dll.
-    /// It is kept as the picture itself, never as the path it came from: see
-    /// <see cref="ProgramShortcut.CustomIcon"/>.
+    /// The icon a user picks for one app in a group (issue #15) or for the group itself
+    /// (issue #50), from an image (.png, .jpg, .bmp, .svg), an .ico, or one of the icons
+    /// inside an .exe, .dll or .icl. It is kept as the picture itself, never as the path
+    /// it came from: see <see cref="ProgramShortcut.CustomIcon"/>.
     /// </summary>
     public static class PickedIcon
     {
         /// <summary>
-        /// The largest side a picked icon is kept at. The panel never draws an app
+        /// The largest side the icon of an app is kept at. The panel never draws an app
         /// bigger than about 75 px (its largest size on a screen at 200 %), and the
         /// group's own icon made from its apps uses a quarter of 256 for each, so
         /// this is plenty and keeps ObjectData.xml small.
@@ -23,7 +23,7 @@ namespace TaskbarGroups.Core
         public const int StoredSize = 128;
 
         /// <summary>The files an icon can be picked from, for the open dialog.</summary>
-        public const string FileFilter = "*.ico;*.png;*.jpg;*.jpeg;*.bmp;*.exe;*.dll";
+        public const string FileFilter = "*.ico;*.png;*.jpg;*.jpeg;*.bmp;*.svg;*.exe;*.dll;*.icl";
 
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         private static extern int PrivateExtractIcons(string szFileName, int nIconIndex,
@@ -36,18 +36,22 @@ namespace TaskbarGroups.Core
         [DllImport("user32.dll")]
         private static extern bool DestroyIcon(IntPtr hIcon);
 
-        /// <summary>A program or library, which can hold many icons.</summary>
+        /// <summary>A program or library, which can hold many icons. An .icl is a library with nothing else in it.</summary>
         public static bool HoldsIcons(string path)
         {
             string ext = Path.GetExtension(path ?? "").ToLowerInvariant();
-            return ext == ".exe" || ext == ".dll";
+            return ext == ".exe" || ext == ".dll" || ext == ".icl";
         }
 
         /// <summary>How many icons a program or library holds; 1 for anything else.</summary>
         public static int CountIcons(string path)
         {
             if (!HoldsIcons(path)) return 1;
-            try { return Math.Max(0, ExtractIconEx(path, -1, null, null, 0)); }
+            try
+            {
+                int count = ExtractIconEx(path, -1, null, null, 0);
+                return count > 0 ? count : OldIconLibrary.Count(path);
+            }
             catch { return 0; }
         }
 
@@ -61,7 +65,7 @@ namespace TaskbarGroups.Core
             try
             {
                 int n = PrivateExtractIcons(path, index, size, size, handles, null, 1, 0);
-                if (n <= 0 || handles[0] == IntPtr.Zero) return null;
+                if (n <= 0 || handles[0] == IntPtr.Zero) return OldIconLibrary.Extract(path, index, size);
                 using var icon = Icon.FromHandle(handles[0]);
                 using var raw = icon.ToBitmap();
                 return new Bitmap(raw); // owns its pixels, detached from the HICON
@@ -73,18 +77,20 @@ namespace TaskbarGroups.Core
         /// <summary>
         /// The picture at <paramref name="path"/> (the icon number
         /// <paramref name="index"/> for a program or library), at most
-        /// <see cref="StoredSize"/> on its longer side, or null if it cannot be read.
+        /// <paramref name="size"/> on its longer side, or null if it cannot be read.
         /// </summary>
-        public static Bitmap Load(string path, int index = 0)
+        public static Bitmap Load(string path, int index = 0, int size = StoredSize)
         {
             try
             {
                 string ext = Path.GetExtension(path).ToLowerInvariant();
                 Bitmap picture;
                 if (HoldsIcons(path))
-                    picture = Extract(path, index, StoredSize);
+                    picture = Extract(path, index, Math.Min(size, LargestIcon));
+                else if (SvgIcon.Is(path))
+                    picture = SvgIcon.Load(path, size);
                 else if (ext == ".ico")
-                    picture = Extract(path, 0, Math.Min(StoredSize, LargestIconFrame(path)));
+                    picture = Extract(path, 0, Math.Min(size, LargestIconFrame(path)));
                 else
                 {
                     using var stream = new MemoryStream(File.ReadAllBytes(path));
@@ -92,7 +98,7 @@ namespace TaskbarGroups.Core
                     picture = new Bitmap(loaded);
                 }
                 if (picture is null) return null;
-                return FitStoredSize(picture);
+                return Fit(picture, size);
             }
             catch { return null; }
         }
@@ -100,7 +106,7 @@ namespace TaskbarGroups.Core
         /// <summary>The picture as it is kept in <see cref="ProgramShortcut.CustomIcon"/>.</summary>
         public static string Encode(Image picture)
         {
-            using Bitmap fitted = FitStoredSize(new Bitmap(picture));
+            using Bitmap fitted = Fit(new Bitmap(picture), StoredSize);
             using var stream = new MemoryStream();
             fitted.Save(stream, ImageFormat.Png);
             return Convert.ToBase64String(stream.ToArray());
@@ -119,20 +125,36 @@ namespace TaskbarGroups.Core
             catch { return null; }
         }
 
-        // Shrinks a picture to fit StoredSize, keeping its shape; a smaller one is
-        // left as it is. Takes ownership of the bitmap it is given.
-        private static Bitmap FitStoredSize(Bitmap picture)
+        /// <summary>
+        /// The picture in the middle of a clear square, none of it cut off. The icon of a
+        /// group is square, and one that is not would lose its sides on the way in.
+        /// </summary>
+        public static Bitmap Square(Bitmap picture)
+        {
+            int side = Math.Max(picture.Width, picture.Height);
+            var square = new Bitmap(side, side, PixelFormat.Format32bppArgb);
+            using var g = Graphics.FromImage(square);
+            g.DrawImage(picture, (side - picture.Width) / 2, (side - picture.Height) / 2, picture.Width, picture.Height);
+            return square;
+        }
+
+        // Shrinks a picture to fit a size, keeping its shape; a smaller one is left as
+        // it is. Takes ownership of the bitmap it is given.
+        private static Bitmap Fit(Bitmap picture, int size)
         {
             int longer = Math.Max(picture.Width, picture.Height);
-            if (longer <= StoredSize) return picture;
+            if (longer <= size) return picture;
 
-            double scale = (double)StoredSize / longer;
+            double scale = (double)size / longer;
             int width = Math.Max(1, (int)Math.Round(picture.Width * scale));
             int height = Math.Max(1, (int)Math.Round(picture.Height * scale));
             Bitmap fitted = ImageFunctions.ResizeImage(picture, width, height);
             picture.Dispose();
             return fitted;
         }
+
+        // The largest picture an icon can hold.
+        private const int LargestIcon = 256;
 
         // The widest picture in an .ico, from its directory (a width of 0 means 256).
         // Asking for it, rather than for StoredSize, keeps a 48 px icon from being
