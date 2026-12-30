@@ -272,8 +272,11 @@ public partial class PopupWindow : Window
             ? Color.FromArgb(0x11, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x22, 0x00, 0x00, 0x00));
         Resources["FlyoutLineBrush"] = Frozen(_isDark
             ? Color.FromArgb(0x55, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x40, 0x00, 0x00, 0x00));
-        // The mark of an open program: the grey the taskbar gives the ones behind.
-        Resources["FlyoutRunningBrush"] = Frozen(_isDark
+        // The mark of an open program, in the shade of the accent the taskbar uses, and
+        // of a minimized one, in its grey.
+        var accent = WindowsAccent.Shade(_isDark ? 2 : -1);
+        Resources["FlyoutRunningBrush"] = Frozen(Color.FromRgb(accent.R, accent.G, accent.B));
+        Resources["FlyoutMinimizedBrush"] = Frozen(_isDark
             ? Color.FromArgb(0xB4, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x90, 0x00, 0x00, 0x00));
         // The strip at the bottom that holds the group's name: a shade darker than the
         // panel, as the Start menu's is.
@@ -653,9 +656,10 @@ public partial class PopupWindow : Window
                 foreach (var item in items)
                 {
                     if (_listing != listing) return;
-                    if (!open.Value.Has(item.Shortcut)) continue;
+                    RunningState state = open.Value.Of(item.Shortcut);
+                    if (state == RunningState.Closed) continue;
                     var running = item;
-                    Dispatcher.BeginInvoke(() => { if (_listing == listing) running.IsRunning = true; }, DispatcherPriority.Background);
+                    Dispatcher.BeginInvoke(() => { if (_listing == listing) running.Running = state; }, DispatcherPriority.Background);
                 }
             }
             catch { /* no marks this time */ }
@@ -1050,12 +1054,15 @@ public partial class PopupWindow : Window
 
     /// <summary>
     /// The same with the apps sliding up inside: the panel comes in during the first half
-    /// and they are all in place by the end.
+    /// and they are all in place by the end. A panel that is simply there does not take that half.
     /// </summary>
     private static readonly TimeSpan ArriveWithAppsTime = TimeSpan.FromMilliseconds(420);
 
     /// <summary>How far from their place the apps start, and how much of the time the last one waits for the first.</summary>
     private const double AppsDistance = 32, AppsSpread = 0.22;
+
+    /// <summary>How much of the time the apps wait for a panel that is on its way.</summary>
+    private const double AppsWait = 0.2;
 
     /// <summary>Going away is quicker, as in Windows: by then the user is done with it.</summary>
     private static readonly TimeSpan LeaveTime = TimeSpan.FromMilliseconds(175);
@@ -1075,6 +1082,12 @@ public partial class PopupWindow : Window
             ? Settings.settingInfo?.panelAnimation ?? PanelAnimation.None
             : PanelAnimation.None;
 
+    // The same for the icons, which come in their own way whatever the panel does.
+    private static string IconsAnimation()
+        => SystemParameters.ClientAreaAnimation
+            ? Settings.settingInfo?.iconAnimation ?? IconAnimation.None
+            : IconAnimation.None;
+
     /// <summary>
     /// Brings the panel in to <paramref name="target"/>, in the way the user chose.
     /// An animated panel goes straight to where its slide starts: placed at the
@@ -1090,9 +1103,9 @@ public partial class PopupWindow : Window
     /// through (measured: the request is turned down), so it is there whole from
     /// the first frame.
     ///
-    /// Apps: the panel comes out from behind the taskbar empty, and then its apps slide
-    /// up into place inside it, one just after another (issue #37). Leaving, it goes back
-    /// behind the taskbar whole.
+    /// The icons can come in on their own besides, see <see cref="IconAnimation"/>: the
+    /// panel comes in empty, in any of those ways or none, and then its apps slide up into
+    /// place inside it, all at once or one just after another (issue #37). They leave with it.
     ///
     /// Either way the apps can be clicked from the first frame. Measured on a 1080p
     /// screen at sixty moves a second or more.
@@ -1118,12 +1131,14 @@ public partial class PopupWindow : Window
         }
 
         // Only with a taskbar to come out from behind of.
-        bool rises = style is PanelAnimation.Rise or PanelAnimation.Apps && tb.Handle != IntPtr.Zero;
+        bool rises = style == PanelAnimation.Rise && tb.Handle != IntPtr.Zero;
+        bool moves = rises || style == PanelAnimation.Peek;
 
         // A peeking panel starts with its apps faded out, and is painted that way.
         ShowContent();
         if (style == PanelAnimation.Peek) ContentHost.Opacity = 0;
-        var apps = rises && style == PanelAnimation.Apps ? HideApps(tb.Edge) : null;
+        string icons = hwnd != IntPtr.Zero ? IconsAnimation() : IconAnimation.None;
+        var apps = icons is IconAnimation.Together or IconAnimation.InTurn ? HideApps(tb.Edge) : null;
 
         // At the target even when it starts somewhere else: WPF only draws the part of a
         // window that is on a screen, and behind the taskbar there is next to none.
@@ -1134,7 +1149,13 @@ public partial class PopupWindow : Window
             UnseenPaint.Finish(Dispatcher);
         }
 
-        if (style != PanelAnimation.Peek && !rises)
+        var end = new POINT { X = x, Y = y };
+        double wait = moves ? AppsWait : 0, spread = icons == IconAnimation.InTurn ? AppsSpread : 0;
+        TimeSpan time = apps is null ? ArriveTime : ArriveWithAppsTime * (moves ? 1 : 1 - AppsWait);
+        // With apps to come after it, the panel gets there in the first half.
+        Func<double, double> ease = apps is null ? EaseOut : p => EaseOut(Math.Min(1, p / 0.55));
+
+        if (!moves)
         {
             Left = target.X;
             Top = target.Y;
@@ -1142,18 +1163,17 @@ public partial class PopupWindow : Window
             // the taskbar is still under it in the z-order.
             if (hwnd != IntPtr.Zero)
                 SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+            if (apps is not null)
+                Slide(hwnd, IntPtr.Zero, end, end, time, ease, p => MoveApps(apps, p, wait, spread), ShowContent);
             return;
         }
-
-        var end = new POINT { X = x, Y = y };
 
         if (rises)
         {
             POINT from = Tucked(r, tb);
             SetWindowPos(hwnd, tb.Handle, from.X, from.Y, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE);
-            Slide(hwnd, tb.Handle, from, end, apps is null ? ArriveTime : ArriveWithAppsTime,
-                apps is null ? EaseOut : p => EaseOut(Math.Min(1, p / 0.55)),
-                apps is null ? null : p => MoveApps(apps, p),
+            Slide(hwnd, tb.Handle, from, end, time, ease,
+                apps is null ? null : p => MoveApps(apps, p, wait, spread),
                 () =>
                 {
                     ShowContent();
@@ -1164,7 +1184,11 @@ public partial class PopupWindow : Window
 
         POINT start = Nudged(r, tb);
         SetWindowPos(hwnd, HWND_TOPMOST, start.X, start.Y, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE);
-        Slide(hwnd, IntPtr.Zero, start, end, ArriveTime, EaseOut, p => ContentHost.Opacity = EaseOut(p), null);
+        Slide(hwnd, IntPtr.Zero, start, end, time, ease, p =>
+        {
+            ContentHost.Opacity = ease(p);
+            if (apps is not null) MoveApps(apps, p, wait, spread);
+        }, ShowContent);
     }
 
     // The apps of the panel, each out of sight and moved towards the taskbar, which is
@@ -1191,16 +1215,15 @@ public partial class PopupWindow : Window
         return apps;
     }
 
-    // Where the apps are at p, from 0 to 1, of the whole animation. They start once the
-    // panel is well on its way, each a little after the one before it; however many there
-    // are, the last one arrives with the end.
-    private static void MoveApps(System.Collections.Generic.List<(UIElement Element, TranslateTransform Move, Vector From)> apps, double p)
+    // Where the apps are at p, from 0 to 1, of the whole animation. They start at a given
+    // point of it, once the panel is well on its way, all together or spread, each a little
+    // after the one before it; however many there are, the last one arrives with the end.
+    private static void MoveApps(System.Collections.Generic.List<(UIElement Element, TranslateTransform Move, Vector From)> apps, double p, double start, double spread)
     {
-        const double start = 0.2;
-        double each = 1 - start - AppsSpread;
+        double each = 1 - start - spread;
         for (int i = 0; i < apps.Count; i++)
         {
-            double wait = start + (apps.Count > 1 ? AppsSpread * i / (apps.Count - 1) : 0);
+            double wait = start + (apps.Count > 1 ? spread * i / (apps.Count - 1) : 0);
             double at = Math.Clamp((p - wait) / each, 0, 1), left = 1 - EaseOut(at);
             apps[i].Move.X = apps[i].From.X * left;
             apps[i].Move.Y = apps[i].From.Y * left;
@@ -1237,7 +1260,7 @@ public partial class PopupWindow : Window
         TaskbarHelper.TaskbarInfo tb = _bar;
         if (hwnd == IntPtr.Zero || !GetWindowRect(hwnd, out RECT r)) return false;
         string style = Animation(r, tb);
-        if (style is not (PanelAnimation.Rise or PanelAnimation.Apps or PanelAnimation.Peek)) return false;
+        if (style is not (PanelAnimation.Rise or PanelAnimation.Peek)) return false;
         ShowContent();
         var now = new POINT { X = r.Left, Y = r.Top };
 
@@ -1263,7 +1286,7 @@ public partial class PopupWindow : Window
     private string Animation(RECT r, TaskbarHelper.TaskbarInfo tb)
     {
         string style = Animation();
-        if (style is not (PanelAnimation.Rise or PanelAnimation.Apps) || tb.Handle == IntPtr.Zero) return style;
+        if (style != PanelAnimation.Rise || tb.Handle == IntPtr.Zero) return style;
 
         POINT tucked = Tucked(r, tb);
         var past = new RECT

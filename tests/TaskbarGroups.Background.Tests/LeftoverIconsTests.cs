@@ -208,9 +208,12 @@ public class LeftoverIconsTests
 
             GetWindowRect(FindWindow("Shell_TrayWnd", null), out RECT bar);
             var button = new HoverAnchor(bar.Left + 600, bar.Top, bar.Left + 644, bar.Bottom);
+            // Every way the panel comes in, with every way its icons do.
             foreach (string style in PanelAnimation.All)
+            foreach (string icons in IconAnimation.All)
             {
-                Animate(animation = style);
+                animation = icons == IconAnimation.None ? style : style + "+" + icons;
+                Animate(style, icons: icons);
                 foreach (string next in new[] { "Red", "Blue", "Red", "Wide", "Red", "Blue" })
                 {
                     panel.ShowFor(Read(group = next), button);
@@ -427,9 +430,9 @@ public class LeftoverIconsTests
 
     // A settings file next to the program is the portable mode: groups and settings
     // then live here too, and nobody's own are read or written.
-    private static void Animate(string style, string menu = ProgramMenu.Windows)
+    private static void Animate(string style, string menu = ProgramMenu.Windows, string icons = IconAnimation.None)
         => File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "Settings.xml"),
-            $"<?xml version=\"1.0\"?><Setting><portableMode>true</portableMode><panelAnimation>{style}</panelAnimation><programMenu>{menu}</programMenu></Setting>");
+            $"<?xml version=\"1.0\"?><Setting><portableMode>true</portableMode><panelAnimation>{style}</panelAnimation><iconAnimation>{icons}</iconAnimation><programMenu>{menu}</programMenu></Setting>");
 
     private static void MakeGroup(string name, Color color, int apps)
     {

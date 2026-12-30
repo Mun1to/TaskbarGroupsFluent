@@ -2,7 +2,6 @@ using System.Diagnostics;
 using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
-using Microsoft.Win32;
 using TaskbarGroups.Core;
 
 namespace TaskbarGroups.Hover;
@@ -612,20 +611,7 @@ internal sealed class CardMenuWindow : Form
         /// dark card and one step darker on the light one, as Windows' own switches
         /// pick it, so the white knob reads on it either way.
         /// </summary>
-        private static Color AccentFor(bool light)
-        {
-            try
-            {
-                using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Accent");
-                if (key?.GetValue("AccentPalette") is byte[] palette && palette.Length >= 32)
-                {
-                    int i = (light ? 4 : 2) * 4;
-                    return Color.FromArgb(palette[i], palette[i + 1], palette[i + 2]);
-                }
-            }
-            catch { /* no palette: Windows' default blue below */ }
-            return light ? Color.FromArgb(0x00, 0x67, 0xC0) : Color.FromArgb(0x00, 0x91, 0xF8);
-        }
+        private static Color AccentFor(bool light) => WindowsAccent.Shade(light ? -1 : 1);
     }
 
     // ---- Windows -----------------------------------------------------------------

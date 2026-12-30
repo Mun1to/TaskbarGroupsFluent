@@ -119,9 +119,7 @@
     <s:String x:Key="Loc_Editor_RestartNow">Перезагрузить сейчас</s:String>
     <s:String x:Key="Loc_Editor_RestartLater">Позже</s:String>
     <s:String x:Key="Loc_Editor_PickFolder">Выберите папку</s:String>
-    <s:String x:Key="Loc_Editor_PickImage">Выберите изображение для группы</s:String>
-    <s:String x:Key="Loc_Editor_ImagesFilter">Изображения</s:String>
-    <s:String x:Key="Loc_Editor_ImageLoadFail">Не удалось загрузить выбранное изображение.</s:String>
+    <s:String x:Key="Loc_Editor_PickImage">Выберите значок для группы</s:String>
     <s:String x:Key="Loc_Editor_GridIcon">Из приложений</s:String>
     <s:String x:Key="Loc_Editor_GridIconTip">Собрать значок из первых четырех приложений группы</s:String>
     <s:String x:Key="Loc_Editor_GridIconNeedsApps">Сначала добавьте приложения: значок собирается из них.</s:String>
@@ -263,13 +261,16 @@
     <s:String x:Key="Loc_Settings_DelayNormal">Обычная</s:String>
     <s:String x:Key="Loc_Settings_DelayRelaxed">Длинная</s:String>
     <s:String x:Key="Loc_Settings_AnimateTitle">Анимация панели</s:String>
-    <s:String x:Key="Loc_Settings_AnimateSubtitle">Как появляется и исчезает группа: слегка приподнимаясь, из-за панели задач, или так же, а значки поднимаются следом. Без анимации Windows панель не двигается.</s:String>
+    <s:String x:Key="Loc_Settings_AnimateSubtitle">Как появляется и исчезает группа: слегка приподнимаясь или из-за панели задач. Без анимации Windows ничего не двигается.</s:String>
     <s:String x:Key="Loc_Settings_AnimateNone">Нет</s:String>
     <s:String x:Key="Loc_Settings_AnimatePeek">Всплытие</s:String>
     <s:String x:Key="Loc_Settings_AnimateRise">Из-за панели задач</s:String>
-    <s:String x:Key="Loc_Settings_AnimateApps">Значки снизу</s:String>
+    <s:String x:Key="Loc_Settings_IconsTitle">Анимация значков</s:String>
+    <s:String x:Key="Loc_Settings_IconsSubtitle">Как значки группы поднимаются снизу при её открытии.</s:String>
+    <s:String x:Key="Loc_Settings_IconsTogether">Все сразу</s:String>
+    <s:String x:Key="Loc_Settings_IconsInTurn">Один за другим</s:String>
     <s:String x:Key="Loc_Settings_RunningTitle">Отмечать открытые приложения</s:String>
-    <s:String x:Key="Loc_Settings_RunningSubtitle">Короткая черта под приложениями группы, которые уже открыты, как на панели задач.</s:String>
+    <s:String x:Key="Loc_Settings_RunningSubtitle">Короткая черта под приложениями группы, которые уже открыты, как на панели задач. У свёрнутых она короче.</s:String>
     <s:String x:Key="Loc_Settings_MenuTitle">Контекстное меню приложений</s:String>
     <s:String x:Key="Loc_Settings_MenuSubtitle">Классическое меню Windows или короткое современное с пунктом «Показать дополнительные параметры».</s:String>
     <s:String x:Key="Loc_Settings_MenuWindows">Классическое</s:String>
@@ -286,12 +287,12 @@
     <s:String x:Key="Loc_AppOpt_Icon">Значок</s:String>
     <s:String x:Key="Loc_AppOpt_PickIcon">Выбрать значок…</s:String>
     <s:String x:Key="Loc_AppOpt_AutoIcon">Вернуть автоматический значок</s:String>
-    <s:String x:Key="Loc_AppOpt_IconHint">Изображение .png или .ico либо значок программы или библиотеки (.exe или .dll).</s:String>
+    <s:String x:Key="Loc_AppOpt_IconHint">Изображение (.png, .ico или .svg) либо значок программы или библиотеки (.exe или .dll).</s:String>
     <s:String x:Key="Loc_AppOpt_PickIconTitle">Выберите значок для приложения</s:String>
     <s:String x:Key="Loc_AppOpt_IconFilter">Значки и изображения</s:String>
     <s:String x:Key="Loc_AppOpt_IconLoadFail">Не удалось прочитать значок из этого файла.</s:String>
     <s:String x:Key="Loc_IconPick_Title">Выбор значка</s:String>
-    <s:String x:Key="Loc_IconPick_Hint">Выберите значок, который будет у приложения на панели.</s:String>
+    <s:String x:Key="Loc_IconPick_Hint">Выберите тот, который хотите использовать.</s:String>
     <s:String x:Key="Loc_IconPick_Use">Использовать этот значок</s:String>
     <s:String x:Key="Loc_Sub_WebApp">Веб-приложение</s:String>
 

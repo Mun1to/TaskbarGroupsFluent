@@ -16,7 +16,7 @@ public class PopupItem : INotifyPropertyChanged
 {
     private ImageSource? _icon;
     private bool _hasChildren;
-    private bool _isRunning;
+    private RunningState _running;
 
     public ProgramShortcut Shortcut { get; init; } = null!;
     public string DisplayName { get; init; } = "";
@@ -35,12 +35,18 @@ public class PopupItem : INotifyPropertyChanged
         set { if (_hasChildren != value) { _hasChildren = value; Changed(nameof(HasChildren)); } }
     }
 
-    /// <summary>The program has a window open: it wears the mark the taskbar gives those (issue #37).</summary>
-    public bool IsRunning
+    /// <summary>
+    /// Whether the program has a window: it wears the mark the taskbar gives those, a
+    /// shorter one when they are all minimized (issue #37).
+    /// </summary>
+    public RunningState Running
     {
-        get => _isRunning;
-        set { if (_isRunning != value) { _isRunning = value; Changed(nameof(IsRunning)); } }
+        get => _running;
+        set { if (_running != value) { _running = value; Changed(nameof(IsRunning)); Changed(nameof(IsMinimized)); } }
     }
+
+    public bool IsRunning => _running != RunningState.Closed;
+    public bool IsMinimized => _running == RunningState.Minimized;
 
     /// <summary>Whether a folder entry was looked into yet; until then a click looks for itself.</summary>
     public bool ChildrenKnown { get; set; }

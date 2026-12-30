@@ -8,6 +8,19 @@ using System.Text;
 
 namespace TaskbarGroups.Core
 {
+    /// <summary>What the windows of a program say of it, the way the taskbar tells them apart.</summary>
+    public enum RunningState
+    {
+        /// <summary>It has none.</summary>
+        Closed,
+
+        /// <summary>It has some, all of them minimized.</summary>
+        Minimized,
+
+        /// <summary>At least one is on the screen.</summary>
+        Open
+    }
+
     /// <summary>
     /// The programs with a window on the taskbar right now, open or minimized, to tell
     /// which ones of a group are running (issue #37).
@@ -19,7 +32,7 @@ namespace TaskbarGroups.Core
     public sealed class RunningPrograms
     {
         /// <summary>A window's program: where it is on disk, and the id Windows groups it by, if it says one.</summary>
-        internal readonly record struct Window(string Path, string AppId);
+        internal readonly record struct Window(string Path, string AppId, bool Minimized = false);
 
         private readonly List<Window> _windows;
 
@@ -38,7 +51,7 @@ namespace TaskbarGroups.Core
                     GetWindowThreadProcessId(hwnd, out uint pid);
                     if (!paths.TryGetValue(pid, out var process)) paths[pid] = process = ProcessOf(pid);
                     string id = AppIdOf(hwnd);
-                    found.Add(new Window(process.Path, id.Length > 0 ? id : process.AppId));
+                    found.Add(new Window(process.Path, id.Length > 0 ? id : process.AppId, IsIconic(hwnd)));
                 }
                 catch { /* a window that went away while it was looked at */ }
                 return true;
@@ -47,38 +60,39 @@ namespace TaskbarGroups.Core
         }
 
         /// <summary>
-        /// Whether <paramref name="entry"/> of a group is running. False for what is not
-        /// a program: a group, a separator, a folder, a document or a web address.
+        /// Whether <paramref name="entry"/> of a group is running, and how. Closed for what
+        /// is not a program: a group, a separator, a folder, a document or a web address.
         /// It reads the entry's shortcut, so it can wait on the drive that is on.
         /// </summary>
-        public bool Has(ProgramShortcut entry)
+        public RunningState Of(ProgramShortcut entry)
         {
-            if (entry == null || _windows.Count == 0 || entry.IsSeparator || entry.IsGroup) return false;
+            if (entry == null || _windows.Count == 0 || entry.IsSeparator || entry.IsGroup) return RunningState.Closed;
             try
             {
                 string? app = entry.isWindowsApp ? entry.FilePath : ShellFolder.AppIdOf(entry.ShellItem);
                 if (app is not null)
                 {
-                    if (Matches(ProgramOf(string.Empty, app), app)) return true;
+                    RunningState state = Match(ProgramOf(string.Empty, app), app);
+                    if (state != RunningState.Closed) return state;
                     // A desktop app from the list is known there by an id of its own,
                     // which its windows often don't carry: then its program tells.
                     return Known(AppCatalog.DesktopLaunchPath(app));
                 }
                 return Known(entry.IsShellItem ? ShellFolder.PathOf(entry.ShellItem) : entry.FilePath);
             }
-            catch { return false; }
+            catch { return RunningState.Closed; }
         }
 
-        private bool Known(string? path)
+        private RunningState Known(string? path)
         {
-            if (string.IsNullOrWhiteSpace(path)) return false;
+            if (string.IsNullOrWhiteSpace(path)) return RunningState.Closed;
             path = Environment.ExpandEnvironmentVariables(path);
             string kind = Path.GetExtension(path);
-            if (kind.Equals(".exe", StringComparison.OrdinalIgnoreCase)) return Matches(path, string.Empty);
-            if (!kind.Equals(".lnk", StringComparison.OrdinalIgnoreCase)) return false;
+            if (kind.Equals(".exe", StringComparison.OrdinalIgnoreCase)) return Match(path, string.Empty);
+            if (!kind.Equals(".lnk", StringComparison.OrdinalIgnoreCase)) return RunningState.Closed;
 
             ShellLink.ReadShortcut(path, out string target, out _, out string appId);
-            return Matches(ProgramOf(Environment.ExpandEnvironmentVariables(target ?? string.Empty), appId ?? string.Empty), appId ?? string.Empty);
+            return Match(ProgramOf(Environment.ExpandEnvironmentVariables(target ?? string.Empty), appId ?? string.Empty), appId ?? string.Empty);
         }
 
         // File Explorer's own shortcut names no program, only its id.
@@ -90,20 +104,27 @@ namespace TaskbarGroups.Core
         /// The taskbar's own rule: with an id on both sides the id decides, so that a web
         /// app is not taken for the browser it runs in; if not, the program on disk does.
         /// </summary>
-        internal bool Matches(string path, string appId)
+        private RunningState Match(string path, string appId)
         {
-            bool program = path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase);
+            var state = RunningState.Closed;
             foreach (var window in _windows)
             {
-                if (appId.Length > 0 && window.AppId.Length > 0)
-                {
-                    if (string.Equals(appId, window.AppId, StringComparison.OrdinalIgnoreCase)) return true;
-                }
-                // Without an id to go by, a window that says it is a web app is not the browser's own.
-                else if (program && !window.AppId.Contains("._crx_", StringComparison.OrdinalIgnoreCase)
-                    && string.Equals(path, window.Path, StringComparison.OrdinalIgnoreCase)) return true;
+                if (!IsOf(window, path, appId)) continue;
+                if (!window.Minimized) return RunningState.Open;
+                state = RunningState.Minimized;
             }
-            return false;
+            return state;
+        }
+
+        private static bool IsOf(Window window, string path, string appId)
+        {
+            if (appId.Length > 0 && window.AppId.Length > 0)
+                return string.Equals(appId, window.AppId, StringComparison.OrdinalIgnoreCase);
+
+            bool program = path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase);
+            // Without an id to go by, a window that says it is a web app is not the browser's own.
+            return program && !window.AppId.Contains("._crx_", StringComparison.OrdinalIgnoreCase)
+                && string.Equals(path, window.Path, StringComparison.OrdinalIgnoreCase);
         }
 
         // The windows the taskbar gives a button to, by the rules Windows documents.
@@ -177,6 +198,7 @@ namespace TaskbarGroups.Core
 
         [DllImport("user32.dll")] private static extern bool EnumWindows(EnumProc each, IntPtr state);
         [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hwnd);
+        [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr hwnd);
         [DllImport("user32.dll")] private static extern IntPtr GetWindow(IntPtr hwnd, uint which);
         [DllImport("user32.dll")] private static extern IntPtr GetWindowLongPtrW(IntPtr hwnd, int index);
         [DllImport("user32.dll")] private static extern int GetWindowTextLengthW(IntPtr hwnd);

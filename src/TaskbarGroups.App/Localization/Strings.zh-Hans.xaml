@@ -119,9 +119,7 @@
     <s:String x:Key="Loc_Editor_RestartNow">立即重新加载</s:String>
     <s:String x:Key="Loc_Editor_RestartLater">稍后</s:String>
     <s:String x:Key="Loc_Editor_PickFolder">选择文件夹</s:String>
-    <s:String x:Key="Loc_Editor_PickImage">为分组选择图片</s:String>
-    <s:String x:Key="Loc_Editor_ImagesFilter">图片</s:String>
-    <s:String x:Key="Loc_Editor_ImageLoadFail">无法加载所选图片。</s:String>
+    <s:String x:Key="Loc_Editor_PickImage">为分组选择图标</s:String>
     <s:String x:Key="Loc_Editor_GridIcon">应用图标</s:String>
     <s:String x:Key="Loc_Editor_GridIconTip">用分组中前四个应用的图标拼成分组图标</s:String>
     <s:String x:Key="Loc_Editor_GridIconNeedsApps">请先添加应用，再用它们生成分组图标。</s:String>
@@ -263,13 +261,16 @@
     <s:String x:Key="Loc_Settings_DelayNormal">标准</s:String>
     <s:String x:Key="Loc_Settings_DelayRelaxed">长</s:String>
     <s:String x:Key="Loc_Settings_AnimateTitle">面板动画</s:String>
-    <s:String x:Key="Loc_Settings_AnimateSubtitle">展开和收起时，面板可轻轻浮起并淡入应用图标，可像“开始”菜单一样从任务栏滑出，也可在滑出后让图标从下方升起。关闭 Windows 动画效果时将不播放动画。</s:String>
+    <s:String x:Key="Loc_Settings_AnimateSubtitle">展开和收起时，面板可轻轻浮起，也可像“开始”菜单一样从任务栏滑出。关闭 Windows 动画效果时将不播放动画。</s:String>
     <s:String x:Key="Loc_Settings_AnimateNone">无</s:String>
     <s:String x:Key="Loc_Settings_AnimatePeek">轻轻浮起</s:String>
     <s:String x:Key="Loc_Settings_AnimateRise">从任务栏滑出</s:String>
-    <s:String x:Key="Loc_Settings_AnimateApps">图标从下方升起</s:String>
+    <s:String x:Key="Loc_Settings_IconsTitle">图标动画</s:String>
+    <s:String x:Key="Loc_Settings_IconsSubtitle">展开分组时，图标从下方升起的方式。</s:String>
+    <s:String x:Key="Loc_Settings_IconsTogether">同时升起</s:String>
+    <s:String x:Key="Loc_Settings_IconsInTurn">依次升起</s:String>
     <s:String x:Key="Loc_Settings_RunningTitle">标记已打开的应用</s:String>
-    <s:String x:Key="Loc_Settings_RunningSubtitle">在分组中已打开的应用下方显示一条短线，与任务栏一致。</s:String>
+    <s:String x:Key="Loc_Settings_RunningSubtitle">在分组中已打开的应用下方显示一条短线，与任务栏一致。已最小化的应用，短线更短。</s:String>
     <s:String x:Key="Loc_Settings_MenuTitle">应用的右键菜单</s:String>
     <s:String x:Key="Loc_Settings_MenuSubtitle">分组中应用的右键菜单：Windows 经典菜单，或简洁的现代菜单，其底部的“显示更多选项”可打开经典菜单。</s:String>
     <s:String x:Key="Loc_Settings_MenuWindows">经典菜单</s:String>
@@ -286,12 +287,12 @@
     <s:String x:Key="Loc_AppOpt_Icon">图标</s:String>
     <s:String x:Key="Loc_AppOpt_PickIcon">选择图标…</s:String>
     <s:String x:Key="Loc_AppOpt_AutoIcon">使用自动图标</s:String>
-    <s:String x:Key="Loc_AppOpt_IconHint">可使用 .png 或 .ico 图片，也可以使用程序（.exe）或库文件（.dll）中的图标。</s:String>
+    <s:String x:Key="Loc_AppOpt_IconHint">可使用图片（.png、.ico 或 .svg），也可以使用程序（.exe）或库文件（.dll）中的图标。</s:String>
     <s:String x:Key="Loc_AppOpt_PickIconTitle">为应用选择图标</s:String>
     <s:String x:Key="Loc_AppOpt_IconFilter">图标和图片</s:String>
     <s:String x:Key="Loc_AppOpt_IconLoadFail">无法从该文件读取图标。</s:String>
     <s:String x:Key="Loc_IconPick_Title">选择图标</s:String>
-    <s:String x:Key="Loc_IconPick_Hint">选择此应用在面板中显示的图标。</s:String>
+    <s:String x:Key="Loc_IconPick_Hint">选择要使用的图标。</s:String>
     <s:String x:Key="Loc_IconPick_Use">使用此图标</s:String>
     <s:String x:Key="Loc_Sub_WebApp">Web 应用</s:String>
 

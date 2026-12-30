@@ -31,9 +31,13 @@ public partial class SettingsWindow : FluentWindow
         AnimationBox.Items.Add(Loc.Get("Loc_Settings_AnimateNone"));
         AnimationBox.Items.Add(Loc.Get("Loc_Settings_AnimatePeek"));
         AnimationBox.Items.Add(Loc.Get("Loc_Settings_AnimateRise"));
-        AnimationBox.Items.Add(Loc.Get("Loc_Settings_AnimateApps"));
         AnimationBox.SelectedIndex = System.Math.Max(0,
             System.Array.IndexOf(PanelAnimation.All, Settings.settingInfo.panelAnimation));
+        IconAnimationBox.Items.Add(Loc.Get("Loc_Settings_AnimateNone"));
+        IconAnimationBox.Items.Add(Loc.Get("Loc_Settings_IconsTogether"));
+        IconAnimationBox.Items.Add(Loc.Get("Loc_Settings_IconsInTurn"));
+        IconAnimationBox.SelectedIndex = System.Math.Max(0,
+            System.Array.IndexOf(IconAnimation.All, Settings.settingInfo.iconAnimation));
         RunningToggle.IsChecked = Settings.settingInfo.showRunning;
         MenuBox.Items.Add(Loc.Get("Loc_Settings_MenuWindows"));
         MenuBox.Items.Add(Loc.Get("Loc_Settings_MenuModern"));
@@ -122,6 +126,17 @@ public partial class SettingsWindow : FluentWindow
         if (index < 0 || index >= PanelAnimation.All.Length) return;
 
         Settings.settingInfo.panelAnimation = PanelAnimation.All[index];
+        Settings.writeXML();
+    }
+
+    private void IconAnimationBox_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading) return;
+
+        int index = IconAnimationBox.SelectedIndex;
+        if (index < 0 || index >= IconAnimation.All.Length) return;
+
+        Settings.settingInfo.iconAnimation = IconAnimation.All[index];
         Settings.writeXML();
     }
 

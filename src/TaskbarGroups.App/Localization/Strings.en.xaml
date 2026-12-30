@@ -119,9 +119,7 @@
     <s:String x:Key="Loc_Editor_RestartNow">Reload now</s:String>
     <s:String x:Key="Loc_Editor_RestartLater">Later</s:String>
     <s:String x:Key="Loc_Editor_PickFolder">Select a folder</s:String>
-    <s:String x:Key="Loc_Editor_PickImage">Select an image for the group</s:String>
-    <s:String x:Key="Loc_Editor_ImagesFilter">Images</s:String>
-    <s:String x:Key="Loc_Editor_ImageLoadFail">Couldn't load the selected image.</s:String>
+    <s:String x:Key="Loc_Editor_PickImage">Choose an icon for the group</s:String>
     <s:String x:Key="Loc_Editor_GridIcon">Apps</s:String>
     <s:String x:Key="Loc_Editor_GridIconTip">Build the icon from the first four apps in the group</s:String>
     <s:String x:Key="Loc_Editor_GridIconNeedsApps">Add some apps first: the icon is made from them.</s:String>
@@ -263,13 +261,16 @@
     <s:String x:Key="Loc_Settings_DelayNormal">Normal</s:String>
     <s:String x:Key="Loc_Settings_DelayRelaxed">Relaxed</s:String>
     <s:String x:Key="Loc_Settings_AnimateTitle">Panel animation</s:String>
-    <s:String x:Key="Loc_Settings_AnimateSubtitle">How a group comes and goes: rising a little, from behind the taskbar, or like that and with its icons coming up after it. With Windows' animations off, it doesn't move.</s:String>
+    <s:String x:Key="Loc_Settings_AnimateSubtitle">How a group comes and goes: rising a little, or from behind the taskbar. With Windows' animations off, nothing moves.</s:String>
     <s:String x:Key="Loc_Settings_AnimateNone">None</s:String>
     <s:String x:Key="Loc_Settings_AnimatePeek">Peek</s:String>
     <s:String x:Key="Loc_Settings_AnimateRise">From the taskbar</s:String>
-    <s:String x:Key="Loc_Settings_AnimateApps">Icons from below</s:String>
+    <s:String x:Key="Loc_Settings_IconsTitle">Icon animation</s:String>
+    <s:String x:Key="Loc_Settings_IconsSubtitle">How the icons of a group come in from below as it opens.</s:String>
+    <s:String x:Key="Loc_Settings_IconsTogether">All at once</s:String>
+    <s:String x:Key="Loc_Settings_IconsInTurn">One after another</s:String>
     <s:String x:Key="Loc_Settings_RunningTitle">Mark open apps</s:String>
-    <s:String x:Key="Loc_Settings_RunningSubtitle">A small line under the apps of a group that are already open, as on the taskbar.</s:String>
+    <s:String x:Key="Loc_Settings_RunningSubtitle">A small line under the apps of a group that are already open, as on the taskbar. It is shorter for the minimized ones.</s:String>
     <s:String x:Key="Loc_Settings_MenuTitle">Right-click menu of apps</s:String>
     <s:String x:Key="Loc_Settings_MenuSubtitle">The classic Windows one, or a short modern one with “Show more options” to get to the classic.</s:String>
     <s:String x:Key="Loc_Settings_MenuWindows">Classic</s:String>
@@ -286,12 +287,12 @@
     <s:String x:Key="Loc_AppOpt_Icon">Icon</s:String>
     <s:String x:Key="Loc_AppOpt_PickIcon">Choose icon…</s:String>
     <s:String x:Key="Loc_AppOpt_AutoIcon">Use the automatic icon</s:String>
-    <s:String x:Key="Loc_AppOpt_IconHint">A .png or .ico image, or the icon of a program or library (.exe or .dll).</s:String>
+    <s:String x:Key="Loc_AppOpt_IconHint">An image (.png, .ico or .svg), or the icon of a program or library (.exe or .dll).</s:String>
     <s:String x:Key="Loc_AppOpt_PickIconTitle">Choose an icon for the app</s:String>
     <s:String x:Key="Loc_AppOpt_IconFilter">Icons and images</s:String>
     <s:String x:Key="Loc_AppOpt_IconLoadFail">No icon could be read from that file.</s:String>
     <s:String x:Key="Loc_IconPick_Title">Choose icon</s:String>
-    <s:String x:Key="Loc_IconPick_Hint">Pick the icon the app will have in the panel.</s:String>
+    <s:String x:Key="Loc_IconPick_Hint">Pick the one you want to use.</s:String>
     <s:String x:Key="Loc_IconPick_Use">Use this icon</s:String>
     <s:String x:Key="Loc_Sub_WebApp">Web app</s:String>
 

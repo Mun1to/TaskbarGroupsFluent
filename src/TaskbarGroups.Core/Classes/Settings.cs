@@ -33,7 +33,7 @@ namespace TaskbarGroups.Core
             new System.Xml.Serialization.XmlSerializer(typeof(Setting));
             using (StreamReader file = new StreamReader(settingsPath))
             {
-                settingInfo = (Setting)reader.Deserialize(file);
+                settingInfo = ((Setting)reader.Deserialize(file)).Migrate();
                 file.Close();
             }
 
@@ -61,7 +61,7 @@ namespace TaskbarGroups.Core
                 var reader = new XmlSerializer(typeof(Setting));
                 using (StreamReader file = new StreamReader(settingsPath))
                 {
-                    if (reader.Deserialize(file) is Setting fresh) settingInfo = fresh;
+                    if (reader.Deserialize(file) is Setting fresh) settingInfo = fresh.Migrate();
                 }
             }
             catch { /* a partial read just means we keep what we had */ }
@@ -100,10 +100,28 @@ namespace TaskbarGroups.Core
         /// <summary>It slides out from behind the taskbar, as the Start menu does.</summary>
         public const string Rise = "rise";
 
-        /// <summary>The empty panel comes in first, and then its apps slide up inside it (issue #37).</summary>
-        public const string Apps = "apps";
+        /// <summary>
+        /// What 1.11.0 wrote for a panel that rises with its icons coming up after it. Those
+        /// are two settings now, see <see cref="Setting.Migrate"/>.
+        /// </summary>
+        internal const string RiseWithIcons = "apps";
 
-        public static readonly string[] All = { None, Peek, Rise, Apps };
+        public static readonly string[] All = { None, Peek, Rise };
+    }
+
+    /// <summary>The ways the icons can come into the panel as it opens (issue #37).</summary>
+    public static class IconAnimation
+    {
+        /// <summary>They are part of the panel and come with it.</summary>
+        public const string None = "none";
+
+        /// <summary>They slide up into place all at once.</summary>
+        public const string Together = "together";
+
+        /// <summary>They slide up into place one just after another.</summary>
+        public const string InTurn = "turn";
+
+        public static readonly string[] All = { None, Together, InTurn };
     }
 
     /// <summary>The menus a right click on a program of a group can show.</summary>
@@ -163,6 +181,24 @@ namespace TaskbarGroups.Core
         /// </summary>
         [XmlElement]
         public string panelAnimation { get; set; } = PanelAnimation.None;
+
+        /// <summary>
+        /// How the icons come into the panel, one of <see cref="IconAnimation"/>, whichever
+        /// way the panel itself comes in. None by default, for the same reason.
+        /// </summary>
+        [XmlElement]
+        public string iconAnimation { get; set; } = IconAnimation.None;
+
+        /// <summary>Puts what an earlier version wrote in the words of this one.</summary>
+        internal Setting Migrate()
+        {
+            if (panelAnimation == PanelAnimation.RiseWithIcons)
+            {
+                panelAnimation = PanelAnimation.Rise;
+                iconAnimation = IconAnimation.InTurn;
+            }
+            return this;
+        }
 
         /// <summary>
         /// The menu of a program in the panel, one of <see cref="ProgramMenu"/>. Windows'

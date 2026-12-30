@@ -4,6 +4,11 @@ using System.Linq;
 using TaskbarGroups.Core;
 using Xunit;
 
+internal static class RunningProgramsReading
+{
+    public static bool Has(this RunningPrograms open, ProgramShortcut entry) => open.Of(entry) != RunningState.Closed;
+}
+
 // Issue #37: which programs of a group are open. The windows are made up here, so what
 // is tested is who gets the mark and who does not.
 public class RunningProgramsTests : IDisposable
@@ -40,6 +45,20 @@ public class RunningProgramsTests : IDisposable
         string link = Link("Notes", exe, "");
         Assert.True(Open((exe, "")).Has(Program(link)));
         Assert.False(Open((@"C:\Apps\Other.exe", "")).Has(Program(link)));
+    }
+
+    [Fact] // Short mark or long one: minimized only when none of its windows is on the screen.
+    public void AProgramIsMinimizedWhenAllItsWindowsAre()
+    {
+        RunningState Of(params bool[] minimized) => new RunningPrograms(
+            minimized.Select(m => new RunningPrograms.Window(@"C:\Apps\Notes.exe", "", m))).Of(Program(@"C:\Apps\Notes.exe"));
+
+        Assert.Equal(RunningState.Closed, Of());
+        Assert.Equal(RunningState.Minimized, Of(true));
+        Assert.Equal(RunningState.Minimized, Of(true, true));
+        Assert.Equal(RunningState.Open, Of(false));
+        Assert.Equal(RunningState.Open, Of(true, false));
+        Assert.Equal(RunningState.Open, Of(false, true));
     }
 
     [Fact] // Both are chrome.exe: the id is what tells the web app from the browser.
