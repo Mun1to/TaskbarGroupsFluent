@@ -1,5 +1,34 @@
 [
   {
+    "version": "1.13.0",
+    "desde": "1.13.0",
+    "fecha": "2026-12-31",
+    "es": {
+      "titulo": "Mira las ventanas de una app sin salir del grupo",
+      "puntos": [
+        "<b>Las ventanas de una app abierta, en vivo</b>: deja el cursor encima y salen en pequeño. Pulsa una para ir a ella, o ciérrala desde ahí. Se puede quitar en los ajustes.",
+        "<b>Un grupo en el escritorio</b>: «Añadir al escritorio», en el menú del grupo. Su panel se abre al lado del icono.",
+        "<b>El panel, a tu gusto</b>: de cristal, sólido o de tu color de Windows, para todos los grupos o para uno.",
+        "<b>Iconos con letras</b>: escribe una o varias, elige el color y ya tienes el icono del grupo.",
+        "<b>Deshacer, rehacer y ordenar de la A a la Z</b> en el editor. Cada app puede llevar además su carpeta de inicio y abrirse maximizada o minimizada.",
+        "<b>Sigue a tus archivos</b>: uno al que le cambias el nombre, o que mueves dentro de su disco, se sigue abriendo desde su grupo, y una app que ya no está sale atenuada y se quita con un clic.",
+        "<b>«Abrir todas», con cabeza</b>: trae al frente lo que ya está abierto y pregunta antes si son más de ocho."
+      ]
+    },
+    "en": {
+      "titulo": "See the windows of an app without leaving the group",
+      "puntos": [
+        "<b>The windows of an open app, live</b>: rest the cursor on it and they show in small. Click one to go to it, or close it from there. It can be turned off in the settings.",
+        "<b>A group on the desktop</b>: “Add to desktop”, in the group's menu. Its panel opens beside the icon.",
+        "<b>The panel, your way</b>: glass, solid or in your Windows colour, for every group or for one.",
+        "<b>Icons made of letters</b>: type one or a few, pick the colour and the group has its icon.",
+        "<b>Undo, redo and sort from A to Z</b> in the editor. Each app can also have its start folder, and open maximized or minimized.",
+        "<b>It keeps up with your files</b>: one you rename, or move within its drive, still opens from its group, and an app that is gone goes dim, with a click to take it out.",
+        "<b>“Open all” is careful</b>: it brings what is already open to the front, and asks first when there are more than eight."
+      ]
+    }
+  },
+  {
     "version": "1.12.0",
     "desde": "1.12.0",
     "fecha": "2026-12-30",
