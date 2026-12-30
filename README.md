@@ -50,7 +50,7 @@ Each group becomes **one taskbar button**. Click it and a small panel opens abov
 - **Drag and drop** files, folders and shortcuts from File Explorer or the desktop onto the group editor or an open panel.
 - **Every monitor**: the panel opens over the icon you clicked, on that screen.
 - **By the clock** too, if you want: a group gets its own icon in the notification area, and a click there opens its panel.
-- **Group icon** from an image, a colour emoji or the group's own apps.
+- **Group icon** from an image, an SVG, a program's icon, a colour emoji or the group's own apps.
 - **Windows 11 glass** in four layouts: grid, row, column or list, with a live preview while you edit. On Windows 10 the panel is solid, like its own menus.
 - **Slides out from behind the taskbar** like the Start menu, or peeks up, if you want it to (off by default).
 - **Open on hover**, no click needed, or **open instantly**, with a panel kept ready so even the first click after starting Windows is quick (both off by default).
