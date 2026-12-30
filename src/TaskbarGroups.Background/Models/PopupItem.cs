@@ -18,9 +18,14 @@ public class PopupItem : INotifyPropertyChanged
     private bool _hasChildren;
     private RunningState _running;
     private bool _isMissing;
+    private string _name = "";
 
     public ProgramShortcut Shortcut { get; init; } = null!;
-    public string DisplayName { get; init; } = "";
+    public string DisplayName
+    {
+        get => _name;
+        set { if (_name != value) { _name = value; Changed(nameof(DisplayName)); Changed(nameof(Tip)); } }
+    }
     public bool IsSeparator => Shortcut.IsSeparator;
 
     public ImageSource? Icon

@@ -40,6 +40,34 @@
         public bool HasStartOptions
             => !string.IsNullOrWhiteSpace(Arguments) || !string.IsNullOrWhiteSpace(StartIn) || !string.IsNullOrEmpty(OpensAs) || RunAsAdmin;
 
+        /// <summary>What its file is remembered by, see <see cref="FileTrail"/>; null for what has none.</summary>
+        public string Trail { get; set; }
+
+        private bool HasFile => !isWindowsApp && !IsGroup && !IsSeparator && !IsShellItem && !string.IsNullOrWhiteSpace(FilePath);
+
+        /// <summary>Remembers its file, to find it again if it moves. True if that is news.</summary>
+        public bool NoteTrail()
+        {
+            if (!HasFile || FileTrail.Of(FilePath) is not { } now || now == Trail) return false;
+            Trail = now;
+            return true;
+        }
+
+        /// <summary>
+        /// Goes with its file if that was renamed or moved, and takes its new name unless the
+        /// user gave it one. True if it did. It asks the drive, which can take seconds.
+        /// </summary>
+        public bool Follow()
+        {
+            if (!HasFile || Trail == null || System.IO.File.Exists(FilePath) || System.IO.Directory.Exists(FilePath)) return false;
+            if (FileTrail.Where(Trail, FilePath) is not { } now) return false;
+
+            bool folder = System.IO.Directory.Exists(now);
+            if (name == NameFor(FilePath, folder)) name = NameFor(now, folder);
+            FilePath = now;
+            return true;
+        }
+
         /// <summary>One of its own, to change without touching this one.</summary>
         public ProgramShortcut Copy() => (ProgramShortcut)MemberwiseClone();
 

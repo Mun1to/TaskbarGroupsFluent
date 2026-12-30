@@ -655,7 +655,7 @@ public partial class PopupWindow : Window
     /// <summary>
     /// With the panel already up, looks at each app away from it: an icon that was
     /// never saved is made and saved now, and that of an app that is no longer there
-    /// goes dim. Each answer reaches the panel as it comes, and none of them holds it up.
+    /// goes dim. One that was only moved or renamed is followed. Each answer reaches the panel as it comes, and none of them holds it up.
     ///
     /// One thread per drive, so a drive that takes seconds to answer only delays
     /// the apps that live on it.
@@ -688,29 +688,39 @@ public partial class PopupWindow : Window
 
         var thread = new System.Threading.Thread(() =>
         {
+            var trails = new System.Collections.Generic.List<(string Was, ProgramShortcut Now)>();
             foreach (var (item, hasIcon) in work)
             {
-                if (_listing != listing) return;
+                if (_listing != listing) break;
                 ImageSource? icon = null;
-                bool there = true;
+                bool there = true, moved = false;
+                ProgramShortcut entry = item.Shortcut.Copy();
                 try
                 {
+                    moved = entry.Follow();
+                    if (entry.NoteTrail() || moved) trails.Add((item.Shortcut.FilePath, entry));
                     if (!hasIcon)
                     {
-                        using var made = category.loadImageCache(item.Shortcut);
+                        using var made = category.loadImageCache(entry);
                         icon = made.ToImageSource();
                     }
-                    there = Category.TargetExists(item.Shortcut);
+                    there = moved || Category.TargetExists(entry);
                 }
                 catch { }
-                if (icon is null && there) continue;
+                if (icon is null && there && !moved) continue;
                 Dispatcher.BeginInvoke(() =>
                 {
                     if (_listing != listing) return;
                     if (icon is not null) item.Icon = icon;
                     item.IsMissing = !there;
+                    if (!moved) return;
+                    (item.Shortcut.FilePath, item.Shortcut.name, item.Shortcut.Trail) = (entry.FilePath, entry.name, entry.Trail);
+                    item.DisplayName = ResolveName(entry);
                 }, DispatcherPriority.Background);
             }
+            if (trails.Count == 0) return;
+            try { Category.SaveTrails(category.Name, trails); }
+            catch { /* found out again the next time it opens */ }
         })
         { IsBackground = true, Name = "app-icons" };
         thread.SetApartmentState(System.Threading.ApartmentState.STA);
@@ -2257,6 +2267,7 @@ public partial class PopupWindow : Window
             }
             else
             {
+                ps.Follow();
                 Launches.Start(ProgramStart.For(ps.FilePath, ps));
             }
         }

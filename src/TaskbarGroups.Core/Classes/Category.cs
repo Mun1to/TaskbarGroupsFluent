@@ -234,6 +234,7 @@ namespace TaskbarGroups.Core
 
                 //System.IO.File.Copy(@"config\config.exe", @filePath);
 
+                foreach (var ps in ShortcutList ?? new List<ProgramShortcut>()) ps.NoteTrail();
 
                 writeXML();
 
@@ -339,6 +340,7 @@ namespace TaskbarGroups.Core
                 if (string.IsNullOrWhiteSpace(p) || !(File.Exists(p) || Directory.Exists(p))) continue;
                 if (ShortcutList.Exists(s => string.Equals(s.FilePath, p, StringComparison.OrdinalIgnoreCase))) continue;
                 var ps = ProgramShortcut.ForPath(p);
+                ps.NoteTrail();
                 ShortcutList.Add(ps);
                 added.Add(ps);
             }
@@ -353,6 +355,33 @@ namespace TaskbarGroups.Core
             }
             return added.Count;
         }
+
+        /// <summary>
+        /// Saves where files of a group are now, and what they are remembered by. The group is
+        /// read again first and nothing else in it changes: the panel found this out some time
+        /// after it opened, and the editor may have saved it since.
+        /// </summary>
+        /// <param name="found">Each path as the group has it, and the entry as it is now.</param>
+        public static void SaveTrails(string group, IReadOnlyCollection<(string Was, ProgramShortcut Now)> found)
+        {
+            lock (SavingTrails)
+            {
+                var saved = new Category(Path.Combine(Paths.ConfigPath, group));
+                bool changed = false;
+                foreach (var (was, now) in found)
+                    foreach (var ps in saved.ShortcutList)
+                    {
+                        if (ps.isWindowsApp || !string.Equals(ps.FilePath, was, StringComparison.OrdinalIgnoreCase)) continue;
+                        if (ps.FilePath != now.FilePath && ps.name == ProgramShortcut.NameFor(was, Directory.Exists(now.FilePath))) ps.name = now.name;
+                        ps.FilePath = now.FilePath;
+                        ps.Trail = now.Trail;
+                        changed = true;
+                    }
+                if (changed) saved.writeXML();
+            }
+        }
+
+        private static readonly object SavingTrails = new();
 
         /// <summary>
         /// Takes an entry out of the group and saves it: what the panel offers for an app that

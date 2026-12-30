@@ -28,6 +28,16 @@ namespace TaskbarGroups.Core
             string dir = Path.Combine(Paths.ConfigPath, groupName);
             if (File.Exists(filePath)) File.Delete(filePath);
             ZipFile.CreateFromDirectory(dir, filePath, CompressionLevel.Optimal, includeBaseDirectory: false);
+
+            // What its files are remembered by names this PC's drives: no use on another
+            // one, and nothing to hand out with a group.
+            using ZipArchive zip = ZipFile.Open(filePath, ZipArchiveMode.Update);
+            if (zip.GetEntry("ObjectData.xml") is not { } entry) return;
+            using Stream config = entry.Open();
+            var saved = System.Xml.Linq.XDocument.Load(config);
+            System.Xml.Linq.Extensions.Remove(saved.Descendants(nameof(ProgramShortcut.Trail)));
+            config.SetLength(0);
+            saved.Save(config);
         }
 
         /// <summary>Brings an exported group in, and returns the name it ended up with.</summary>

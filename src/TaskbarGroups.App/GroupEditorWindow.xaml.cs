@@ -512,7 +512,10 @@ public partial class GroupEditorWindow : FluentWindow
     {
         if (category.ShortcutList is null) return;
         foreach (var ps in category.ShortcutList)
+        {
+            ps.Follow();
             _shortcuts.Add(BuildEntry(ps));
+        }
     }
 
     private static ShortcutEntry BuildEntry(ProgramShortcut ps)
