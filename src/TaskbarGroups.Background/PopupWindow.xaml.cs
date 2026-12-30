@@ -25,12 +25,27 @@ public partial class PopupWindow : Window
     private System.Drawing.Point? _clickPosition;
     private System.Threading.Tasks.Task<System.Drawing.Point>? _buttonLookup;
 
-    private void BeginClickPosition(string group, System.Drawing.Point? origin, bool coldStart, bool fromTray)
+    // The group's icon on the desktop when it was opened from there: around the pointer,
+    // which is on it, until Explorer says where exactly.
+    private System.Drawing.Rectangle? _desktopIcon;
+    private System.Threading.Tasks.Task<System.Drawing.Rectangle?>? _iconLookup;
+
+    private void BeginClickPosition(string group, System.Drawing.Point? origin, bool coldStart, bool fromTray, string? desktopIcon)
     {
         _clickPosition = origin;
         _buttonLookup = null;
         _heldAt = null;
+        _desktopIcon = null;
+        _iconLookup = null;
         if (origin is not { } point) return;
+
+        if (desktopIcon is not null)
+        {
+            const int Around = 40;
+            _desktopIcon = InOwnPixels(new System.Drawing.Rectangle(point.X - Around, point.Y - Around, 2 * Around, 2 * Around));
+            _iconLookup = DesktopIcons.Find(desktopIcon);
+            return;
+        }
 
         // A click on the group's icon by the clock opens right there. The same group
         // can be pinned on the taskbar too, and following it to its button put the
@@ -113,12 +128,12 @@ public partial class PopupWindow : Window
     /// <summary>True while a warm flyout is waiting off screen rather than showing a group.</summary>
     public bool IsParked => Left <= OffScreen / 2;
 
-    public PopupWindow(Category category, HoverAnchor? anchor = null, System.Drawing.Point? origin = null, bool fromTray = false)
+    public PopupWindow(Category category, HoverAnchor? anchor = null, System.Drawing.Point? origin = null, bool fromTray = false, string? desktopIcon = null)
     {
         InitializeComponent();
         _category = category;
         _anchor = anchor?.InOwnPixels();
-        BeginClickPosition(category.Name, origin, coldStart: true, fromTray);
+        BeginClickPosition(category.Name, origin, coldStart: true, fromTray, desktopIcon);
 
         // Opened by hover, so it must appear without taking the keyboard. Not
         // calling Activate() is not enough: Show() activates by default, and it was
@@ -193,15 +208,16 @@ public partial class PopupWindow : Window
     }
 
     /// <summary>
-    /// Closing because the mouse went down on the taskbar: if that press was on this
-    /// group's button, the launch it is about to make must not open the panel again
-    /// (issue #17). A panel opened by hover is left out: its button was never
+    /// Closing because the mouse went down on the taskbar, or on the icon on the desktop
+    /// this panel was opened from: if that press was on this group's button, the launch it
+    /// is about to make must not open the panel again (issue #17). A panel opened by hover is left out: its button was never
     /// clicked to open it, so a click there means "open", not "close".
     /// </summary>
     private void NoteTaskbarPress()
     {
         if (_parent is not null || _anchor is not null) return;
-        if (MouseOnTaskbar()) ClickToggle.Remember(_category.Name);
+        if (MouseOnTaskbar() || (_desktopIcon is { } icon && MouseAt(out POINT p) && icon.Contains(p.X, p.Y)))
+            ClickToggle.Remember(_category.Name);
     }
 
     /// <summary>
@@ -840,6 +856,8 @@ public partial class PopupWindow : Window
         _anchor = null;
         _clickPosition = null;
         _buttonLookup = null;
+        _desktopIcon = null;
+        _iconLookup = null;
         _asking = _openedToAsk = false;
         Left = OffScreen;
         Top = OffScreen;
@@ -934,7 +952,7 @@ public partial class PopupWindow : Window
     /// at about fifty milliseconds, against roughly nine hundred to start a fresh
     /// process.
     /// </summary>
-    public void ShowFor(Category category, HoverAnchor? anchor, System.Drawing.Point? origin = null, bool fromTray = false)
+    public void ShowFor(Category category, HoverAnchor? anchor, System.Drawing.Point? origin = null, bool fromTray = false, string? desktopIcon = null)
     {
         // A slide still running from the last showing must not carry on moving the
         // panel, nor finish by putting it away.
@@ -953,7 +971,7 @@ public partial class PopupWindow : Window
 
         _category = category;
         _anchor = anchor?.InOwnPixels();
-        BeginClickPosition(category.Name, origin, coldStart: false, fromTray);
+        BeginClickPosition(category.Name, origin, coldStart: false, fromTray, desktopIcon);
         _closing = false;
         _hadFocus = false;
         _mouseWentUp = false;
@@ -1254,6 +1272,8 @@ public partial class PopupWindow : Window
     private string Animation(RECT r, TaskbarHelper.TaskbarInfo tb)
     {
         string style = Animation();
+        // Beside an icon on the desktop there is nothing to come out from behind of.
+        if (style == PanelAnimation.Rise && _desktopIcon is not null) return PanelAnimation.Peek;
         if (style != PanelAnimation.Rise || tb.Handle == IntPtr.Zero) return style;
 
         POINT tucked = Tucked(r, tb);
@@ -1358,6 +1378,7 @@ public partial class PopupWindow : Window
     private (int X, int Y) OpeningPoint()
     {
         if (_anchor is not null) return (_anchor.CenterX, _anchor.CenterY);
+        if (_desktopIcon is { } icon) return (icon.X + icon.Width / 2, icon.Y + icon.Height / 2);
         if (_clickPosition is not { } click) return _heldAt ?? TaskbarHelper.GetCursor();
         var point = TaskbarHelper.FromRealPixels(click.X, click.Y, click.X, click.Y);
         return (point.Left, point.Top);
@@ -1399,6 +1420,8 @@ public partial class PopupWindow : Window
     /// </summary>
     private Point TargetOverTaskbar()
     {
+        if (_desktopIcon is not null) return TargetBesideIcon();
+
         // Most of the lookup overlaps layout. An unresponsive shell must never
         // prevent opening, and later resizing must keep the same anchor.
         if (_buttonLookup is { } lookup)
@@ -1447,6 +1470,38 @@ public partial class PopupWindow : Window
         return new Point(left, top);
     }
 
+    /// <summary>Where the panel goes when the group was opened from its icon on the desktop.</summary>
+    private Point TargetBesideIcon()
+    {
+        if (_iconLookup is { } lookup)
+        {
+            if (lookup.Wait(ButtonPatience) && lookup.Result is { } found) _desktopIcon = InOwnPixels(found);
+            _iconLookup = null;
+        }
+
+        double scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        if (scale <= 0) scale = 1;
+
+        _openedAt = OpeningPoint();
+        var tb = TaskbarHelper.GetTaskbarAt(_openedAt.X, _openedAt.Y);
+        var size = new System.Drawing.Size((int)Math.Ceiling(ActualWidth * scale), (int)Math.Ceiling(ActualHeight * scale));
+        var (at, from) = IconPlace.Beside(_desktopIcon!.Value, size,
+            System.Drawing.Rectangle.FromLTRB(tb.WorkLeft, tb.WorkTop, tb.WorkRight, tb.WorkBottom), (int)Math.Round(4 * scale));
+
+        // No taskbar to go by: only the side it comes in from.
+        _bar = new TaskbarHelper.TaskbarInfo
+        {
+            Edge = from, WorkLeft = tb.WorkLeft, WorkTop = tb.WorkTop, WorkRight = tb.WorkRight, WorkBottom = tb.WorkBottom
+        };
+        return new Point(at.X / scale, at.Y / scale);
+    }
+
+    private static System.Drawing.Rectangle InOwnPixels(System.Drawing.Rectangle real)
+    {
+        var (left, top, right, bottom) = TaskbarHelper.FromRealPixels(real.Left, real.Top, real.Right, real.Bottom);
+        return System.Drawing.Rectangle.FromLTRB(left, top, right, bottom);
+    }
+
     /// <summary>
     /// Puts a subgroup beside the panel it was opened from, with its first app level
     /// with the icon that opened it, as a submenu sits: to the right, or to the left
@@ -1482,7 +1537,13 @@ public partial class PopupWindow : Window
         RECT area = WorkAreaOf(parentHwnd, scale);
         TaskbarHelper.TaskbarInfo tb = Root._bar;
         int x, y;
-        if (PanelLayouts.IsRow(_parent!._category.PanelLayout)
+        if (PanelLayouts.IsRow(_parent!._category.PanelLayout) && Root._desktopIcon is not null)
+        {
+            // Away from the icon there is no taskbar to keep off: below, if it fits.
+            x = (icon.Left + icon.Right) / 2 - w / 2;
+            y = p.Bottom + gap + h <= area.Bottom ? p.Bottom + gap : p.Top - h - gap;
+        }
+        else if (PanelLayouts.IsRow(_parent!._category.PanelLayout)
             && (tb.Edge == TaskbarHelper.Edge.Bottom || tb.Edge == TaskbarHelper.Edge.Top))
         {
             x = (icon.Left + icon.Right) / 2 - w / 2;

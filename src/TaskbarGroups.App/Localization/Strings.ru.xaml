@@ -44,6 +44,10 @@
     <s:String x:Key="Loc_Main_ImportNone">Здесь не найдено ни одной группы. Выберите папку, в которую был установлен Taskbar Groups, или его папку «config».</s:String>
     <s:String x:Key="Loc_Main_ImportFailTitle">Не удалось импортировать</s:String>
     <s:String x:Key="Loc_Group_More">Другие действия</s:String>
+    <s:String x:Key="Loc_Group_ToDesktop">Добавить на рабочий стол</s:String>
+    <s:String x:Key="Loc_Group_OffDesktop">Убрать с рабочего стола</s:String>
+    <s:String x:Key="Loc_Group_OnDesktopTitle">Группа на рабочем столе</s:String>
+    <s:String x:Key="Loc_Group_OnDesktopText">Откройте оттуда «{0}», и группа появится рядом со значком.</s:String>
     <s:String x:Key="Loc_Group_Duplicate">Дублировать</s:String>
     <s:String x:Key="Loc_Group_Export">Экспортировать…</s:String>
     <s:String x:Key="Loc_Group_ExportFailTitle">Не удалось экспортировать</s:String>

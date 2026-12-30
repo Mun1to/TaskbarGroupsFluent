@@ -13,8 +13,8 @@ namespace TaskbarGroups.App;
 /// <summary>
 /// The per-app settings inside a group: the name shown in the panel, its icon,
 /// and how a program is started: its arguments, the folder it works in, the size
-/// its window opens at, and whether it starts as administrator. Works on the <see cref="ProgramShortcut"/> it is given, and
-/// only writes to it when the user saves.
+/// its window opens at, and whether it starts as administrator. Works on the
+/// <see cref="ProgramShortcut"/> it is given, and only writes to it when the user saves.
 /// </summary>
 public partial class AppOptionsWindow : FluentWindow
 {

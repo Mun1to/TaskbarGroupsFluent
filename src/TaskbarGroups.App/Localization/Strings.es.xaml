@@ -44,6 +44,10 @@
     <s:String x:Key="Loc_Main_ImportNone">No encontré grupos ahí. Elige la carpeta donde estaba instalado Taskbar Groups, o su carpeta "config".</s:String>
     <s:String x:Key="Loc_Main_ImportFailTitle">No se pudo importar</s:String>
     <s:String x:Key="Loc_Group_More">Más opciones</s:String>
+    <s:String x:Key="Loc_Group_ToDesktop">Añadir al escritorio</s:String>
+    <s:String x:Key="Loc_Group_OffDesktop">Quitar del escritorio</s:String>
+    <s:String x:Key="Loc_Group_OnDesktopTitle">Ya está en tu escritorio</s:String>
+    <s:String x:Key="Loc_Group_OnDesktopText">Abre «{0}» desde ahí y el grupo sale justo al lado.</s:String>
     <s:String x:Key="Loc_Group_Duplicate">Duplicar</s:String>
     <s:String x:Key="Loc_Group_Export">Exportar…</s:String>
     <s:String x:Key="Loc_Group_ExportFailTitle">No se pudo exportar</s:String>

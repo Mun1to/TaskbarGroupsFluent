@@ -289,6 +289,8 @@ public class LeftoverIconsTests
     private static (List<Shot>, Late, List<Step>) Drive()
     {
         string home = AppContext.BaseDirectory.TrimEnd('\\');
+        // Apart from the panel of whoever runs this.
+        Environment.SetEnvironmentVariable("TBGF_CHANNEL", Channel);
         Animate(PanelAnimation.None);
         Assert.StartsWith(home, Paths.ConfigPath);
         MakeGroup("Red", Color.Red, apps: 4);
@@ -401,12 +403,73 @@ public class LeftoverIconsTests
             await followed;
             late = new Late(place.X, before, after, Across());
 
+            await OpenFromTheDesktop(panel);
             await ClickOnIt(panel, button, clicked);
             await RestOnApps(panel, button);
             app.Shutdown();
         };
         app.Run();
         return late;
+    }
+
+    [Fact]
+    public void AGroupOnTheDesktopOpensBesideItsIcon()
+    {
+        _ = Panel.Value;
+        Assert.InRange(_besideIcon.X, 1, 10);
+        Assert.InRange(_besideIcon.Y, -1, 1);
+        // Explorer did not say where: beside the pointer, which is on the icon.
+        Assert.InRange(_besidePointer.X, 30, 60);
+        Assert.InRange(_besidePointer.Y, -60, -30);
+    }
+
+    [Fact] // As a second click on its button does: the first press closes it, and what that opens is not shown.
+    public void OpeningItAgainFromTheDesktopClosesIt() => Assert.Equal((true, true), (_closedByThePress, _sameClick));
+
+    private const string Channel = ".PanelTests";
+    private static Point _besideIcon, _besidePointer;
+    private static bool _closedByThePress, _sameClick;
+
+    private static async Task OpenFromTheDesktop(PopupWindow panel)
+    {
+        const string link = @"C:\Users\me\Desktop\Red.lnk";
+        var icon = new Rectangle(300, 300, 96, 120);
+        var mouse = (X: 340, Y: 350, Left: false, Right: false, OnTaskbar: false);
+        PopupWindow.MouseForTests = () => mouse;
+        async Task<Point> Open()
+        {
+            App.ShowGroup(panel, "Red", null, new Point(mouse.X, mouse.Y), desktopIcon: link);
+            await Task.Delay(250);
+            GetWindowRect(Handle(panel), out RECT r);
+            return new Point(r.Left, r.Top);
+        }
+        try
+        {
+            DesktopIcons.Ask = _ => null;
+            Point at = await Open();
+            var pointer = TaskbarHelper.FromRealPixels(mouse.X, mouse.Y, mouse.X, mouse.Y);
+            _besidePointer = new Point(at.X - pointer.Left, at.Y - pointer.Top);
+            panel.HideForReuse();
+
+            DesktopIcons.Ask = asked => asked == link ? icon : null;
+            at = await Open();
+            var place = TaskbarHelper.FromRealPixels(icon.Left, icon.Top, icon.Right, icon.Bottom);
+            _besideIcon = new Point(at.X - place.Right, at.Y - place.Top);
+
+            mouse = mouse with { Left = true };
+            await Until(() => panel.IsParked);
+            _closedByThePress = panel.IsParked;
+            // What the launch reads: the note is there, for this group. Where the cursor was is the real one.
+            string note = (string)Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\TaskbarGroupsFluent.ClosedByClick" + Channel, "", null);
+            _sameClick = note?.EndsWith("|Red") == true;
+            ClickToggle.JustClosed("Red", () => null);
+        }
+        finally
+        {
+            DesktopIcons.Ask = DesktopIcons.AskExplorer;
+            PopupWindow.MouseForTests = null;
+            panel.HideForReuse();
+        }
     }
 
     // With a mouse of its own, so nobody's is moved. The panel looks at it every 50 ms.

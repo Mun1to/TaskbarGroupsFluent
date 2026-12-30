@@ -72,21 +72,26 @@ namespace TaskbarGroups.Core
         /// button (issue #36).
         /// </summary>
         public static bool Click(string group, System.Drawing.Point? origin, bool fromTray, int timeoutMs)
-            => Send(ClickMessage(group, origin, fromTray), timeoutMs);
+            => Click(group, origin, fromTray, null, timeoutMs);
+
+        /// <summary>The same, with the shortcut on the desktop it came from, if it did.</summary>
+        public static bool Click(string group, System.Drawing.Point? origin, bool fromTray, string? desktopIcon, int timeoutMs)
+            => Send(ClickMessage(group, origin, fromTray, desktopIcon), timeoutMs);
 
         /// <summary>
         /// "click", the group and, when known, where it was clicked, in real pixels.
-        /// A click by the clock adds "tray" at the end; one on the taskbar reads as it
-        /// always did. Without a point there is nothing to follow, so nothing is added.
+        /// A click by the clock adds "tray" at the end, and one on the desktop "desktop"
+        /// and its shortcut; one on the taskbar reads as it always did. Without a point there is nothing to follow, so nothing is added.
         /// </summary>
-        public static string ClickMessage(string group, System.Drawing.Point? origin, bool fromTray)
+        public static string ClickMessage(string group, System.Drawing.Point? origin, bool fromTray, string? desktopIcon = null)
         {
             if (origin is not { } point) return $"click\t{group}";
             string message = FormattableString.Invariant($"click\t{group}\t{point.X}\t{point.Y}");
-            return fromTray ? message + "\t" + TrayMark : message;
+            return fromTray ? message + "\t" + TrayMark
+                : desktopIcon is { Length: > 0 } ? message + "\t" + DesktopMark + "\t" + desktopIcon : message;
         }
 
-        private const string TrayMark = "tray";
+        private const string TrayMark = "tray", DesktopMark = "desktop";
 
         /// <summary>
         /// True if a warm flyout has finished loading and is listening. This is what
@@ -213,16 +218,26 @@ namespace TaskbarGroups.Core
         /// clock (see <see cref="ClickMessage"/>).
         /// </summary>
         public static bool TryParseClick(string message, out string group, out System.Drawing.Point? origin, out bool fromTray)
+            => TryParseClick(message, out group, out origin, out fromTray, out _);
+
+        /// <summary>The same, and the shortcut on the desktop it came from, or null.</summary>
+        public static bool TryParseClick(string message, out string group, out System.Drawing.Point? origin, out bool fromTray, out string? desktopIcon)
         {
             group = string.Empty;
             origin = null;
             fromTray = false;
+            desktopIcon = null;
             string[] parts = message.Split('\t');
-            if (parts.Length is not (2 or 4 or 5) || parts[0] != "click" || parts[1].Length == 0) return false;
+            if (parts.Length is not (2 or 4 or 5 or 6) || parts[0] != "click" || parts[1].Length == 0) return false;
             if (parts.Length == 5)
             {
                 if (parts[4] != TrayMark) return false;
                 fromTray = true;
+            }
+            if (parts.Length == 6)
+            {
+                if (parts[4] != DesktopMark || parts[5].Length == 0) return false;
+                desktopIcon = parts[5];
             }
             if (parts.Length >= 4)
             {

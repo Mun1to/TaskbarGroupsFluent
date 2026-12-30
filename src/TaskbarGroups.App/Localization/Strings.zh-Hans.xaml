@@ -44,6 +44,10 @@
     <s:String x:Key="Loc_Main_ImportNone">在此处找不到分组。请选择 Taskbar Groups 原来的安装文件夹，或其中的“config”文件夹。</s:String>
     <s:String x:Key="Loc_Main_ImportFailTitle">导入失败</s:String>
     <s:String x:Key="Loc_Group_More">更多选项</s:String>
+    <s:String x:Key="Loc_Group_ToDesktop">添加到桌面</s:String>
+    <s:String x:Key="Loc_Group_OffDesktop">从桌面移除</s:String>
+    <s:String x:Key="Loc_Group_OnDesktopTitle">已添加到桌面</s:String>
+    <s:String x:Key="Loc_Group_OnDesktopText">从桌面打开“{0}”，分组就会显示在图标旁边。</s:String>
     <s:String x:Key="Loc_Group_Duplicate">创建副本</s:String>
     <s:String x:Key="Loc_Group_Export">导出…</s:String>
     <s:String x:Key="Loc_Group_ExportFailTitle">导出失败</s:String>

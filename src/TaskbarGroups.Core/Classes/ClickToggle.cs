@@ -49,7 +49,7 @@ namespace TaskbarGroups.Core
         {
             try
             {
-                if (GetCursorPos(out POINT p)) Remember(group, p.X, p.Y);
+                if (Cursor() is { } p) Remember(group, p.X, p.Y);
             }
             catch { /* without the note, the click just opens the panel again */ }
         }
@@ -82,7 +82,21 @@ namespace TaskbarGroups.Core
         /// way, so it can only ever swallow one click.
         /// </summary>
         public static bool JustClosed(string group)
-            => JustClosed(group, () => GetCursorPos(out POINT p) ? (p.X, p.Y) : null);
+            => JustClosed(group, Cursor);
+
+        // In real pixels, whoever asks: the panel, that notes it, and the launcher, that
+        // reads the note, are told different places on a screen with a scale of its own.
+        private static (int X, int Y)? Cursor()
+        {
+            IntPtr previous = SetThreadDpiAwarenessContext(PerMonitorV2);
+            try { return GetCursorPos(out POINT p) ? (p.X, p.Y) : null; }
+            finally { SetThreadDpiAwarenessContext(previous); }
+        }
+
+        private static readonly IntPtr PerMonitorV2 = new(-4);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
 
         internal static bool JustClosed(string group, Func<(int X, int Y)?> cursor)
         {

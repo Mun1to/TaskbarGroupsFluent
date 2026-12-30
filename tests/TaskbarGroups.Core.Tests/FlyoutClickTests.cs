@@ -42,6 +42,20 @@ public class FlyoutClickTests
     }
 
     [Fact]
+    public void AClickOnTheDesktopSaysOnWhichIcon()
+    {
+        string message = FlyoutChannel.ClickMessage("Work apps", new Point(80, 300), fromTray: false, @"C:\Users\me\Desktop\Work apps.lnk");
+        Assert.True(FlyoutChannel.TryParseClick(message, out var group, out var point, out bool fromTray, out string icon));
+        Assert.Equal(("Work apps", new Point(80, 300), false, @"C:\Users\me\Desktop\Work apps.lnk"), (group, point.Value, fromTray, icon));
+
+        Assert.True(FlyoutChannel.TryParseClick("click\tWork apps\t80\t300", out _, out _, out _, out icon));
+        Assert.Null(icon);
+        Assert.False(FlyoutChannel.TryParseClick("click\tWork apps\t80\t300\tdesktop\t", out _, out _));
+        Assert.False(FlyoutChannel.TryParseClick("click\tWork apps\t80\t300\tdesktop", out _, out _));
+        Assert.False(FlyoutChannel.TryParseClick("click\tWork apps\t80\t300\ttray\tC:\\x.lnk", out _, out _));
+    }
+
+    [Fact]
     public void ClickOnThePinnedButtonStillFollowsIt()
     {
         string message = FlyoutChannel.ClickMessage("Work apps", new Point(-1300, 996), fromTray: false);

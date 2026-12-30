@@ -383,6 +383,8 @@ public partial class MainWindow : FluentWindow
             if (Directory.Exists(configDir) && !RecycleBin.Send(configDir, new System.Windows.Interop.WindowInteropHelper(this).Handle)) return;
             if (File.Exists(group.ShortcutPath)) File.Delete(group.ShortcutPath);
             GroupJumpList.Remove(group.Name);
+            // Its icon on the desktop would open nothing.
+            TakeOffDesktop(group);
 
             // It may have been the last reason for the program by the clock to run,
             // and then its startup entry has to go too. The program drops the icon
@@ -407,9 +409,40 @@ public partial class MainWindow : FluentWindow
     private void MoreGroup_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { Tag: GroupItem group } button) return;
-        ShowMenu(button,
+        var items = new List<(string Text, Action Run)>
+        {
             (Loc.Get("Loc_Group_Duplicate"), () => DuplicateGroup(group)),
-            (Loc.Get("Loc_Group_Export"), () => ExportGroup(group)));
+            (Loc.Get("Loc_Group_Export"), () => ExportGroup(group))
+        };
+        // A separator is only for the taskbar.
+        if (!group.IsSeparator)
+        {
+            bool there = DesktopShortcut.Of(group.Name).Count > 0;
+            items.Insert(0, there
+                ? (Loc.Get("Loc_Group_OffDesktop"), () => TakeOffDesktop(group))
+                : (Loc.Get("Loc_Group_ToDesktop"), () => PutOnDesktop(group)));
+        }
+        ShowMenu(button, items.ToArray());
+    }
+
+    private static void PutOnDesktop(GroupItem group)
+    {
+        try
+        {
+            DesktopShortcut.Add(group.Source);
+            // The desktop is most likely behind this very window.
+            ShowMessage(Loc.Get("Loc_Group_OnDesktopTitle"), Loc.Format("Loc_Group_OnDesktopText", group.Name));
+        }
+        catch (Exception ex)
+        {
+            ShowMessage(Loc.Get("Loc_Common_Attention"), ex.Message);
+        }
+    }
+
+    private void TakeOffDesktop(GroupItem group)
+    {
+        try { DesktopShortcut.Remove(group.Name, new System.Windows.Interop.WindowInteropHelper(this).Handle); }
+        catch (Exception ex) { ShowMessage(Loc.Get("Loc_Common_Attention"), ex.Message); }
     }
 
     private void ImportButton_Click(object sender, RoutedEventArgs e)

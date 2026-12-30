@@ -864,6 +864,12 @@ public partial class GroupEditorWindow : FluentWindow
             string? pinned = TaskbarPin.FindPinnedShortcut(_originalName ?? name, Paths.PanelLauncher);
             bool hasPin = pinned is not null && File.Exists(fresh);
             if (hasPin && (renamed || iconChanged)) TaskbarPin.UpdatePinnedShortcut(pinned!, fresh);
+            if (renamed || iconChanged)
+            {
+                try { DesktopShortcut.Renew(_originalName ?? name, category); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
+                { /* the group is saved; its icon on the desktop can be put there again */ }
+            }
 
             // Finish the rename before offering to open Explorer at the new link.
             if (renamed && File.Exists(fresh))

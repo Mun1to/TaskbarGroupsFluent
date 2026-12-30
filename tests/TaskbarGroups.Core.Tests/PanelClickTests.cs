@@ -36,11 +36,20 @@ public class PanelClickTests
     }
 
     [Fact]
+    public void TheIconOnTheDesktopIsPassedOnToo()
+    {
+        var click = PanelClick.FromRelay(new[] { "Games" }, Started + @"|12|80,300|desktop:C:\Users\me\Desktop\Games.lnk|no-panel");
+        var got = PanelClick.FromRelay(new[] { "Games" }, click.ToRelay());
+        Assert.Equal((@"C:\Users\me\Desktop\Games.lnk", false, new Point(80, 300)), (got.DesktopIcon, got.FromTray, got.Origin.Value));
+    }
+
+    [Fact]
     public void AClickWithNoKnownPlace_StaysWithout()
     {
         var got = PanelClick.FromRelay(new[] { "Games" }, Started + "|12|||no-panel");
         Assert.Null(got.Origin);
         Assert.False(got.FromTray);
+        Assert.Null(got.DesktopIcon);
     }
 
     [Theory] // Then the panel's program takes the click as if it had been started by it.

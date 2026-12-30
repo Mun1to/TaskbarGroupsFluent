@@ -3,6 +3,7 @@
 using System;
 using System.Drawing;
 using System.Globalization;
+using System.IO;
 
 namespace TaskbarGroups.Core
 {
@@ -55,5 +56,26 @@ namespace TaskbarGroups.Core
             at = new Point(x, y);
             return true;
         }
+
+        /// <summary>
+        /// The user's desktop. TBGF_DESKTOP_DIR points it somewhere else, only so that
+        /// the tests put nothing on a real one.
+        /// </summary>
+        public static string DesktopFolder
+            => Environment.GetEnvironmentVariable("TBGF_DESKTOP_DIR") is { Length: > 0 } test
+                ? test : Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+
+        /// <summary>
+        /// The shortcut a click came from when it is one on the desktop, the user's or the
+        /// one all users share, or null for any other. The panel then opens beside that
+        /// icon, and not over the button of a group that may be pinned as well.
+        /// </summary>
+        public static string? OnDesktop(string? link)
+            => link is { Length: > 0 }
+                && (IsIn(link, DesktopFolder) || IsIn(link, Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory)))
+                ? link : null;
+
+        private static bool IsIn(string file, string folder)
+            => folder.Length > 0 && string.Equals(Path.GetDirectoryName(file), Path.TrimEndingDirectorySeparator(folder), StringComparison.OrdinalIgnoreCase);
     }
 }

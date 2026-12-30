@@ -56,6 +56,12 @@ namespace TaskbarGroups.Core
         /// </summary>
         public bool FromTray { get; private set; }
 
+        /// <summary>
+        /// The shortcut on the desktop that was opened, or null when the click came from
+        /// somewhere else: the panel then opens beside its icon.
+        /// </summary>
+        public string? DesktopIcon { get; private set; }
+
         /// <summary>When Windows created the process the click started.</summary>
         public DateTime Started { get; private set; }
 
@@ -106,6 +112,7 @@ namespace TaskbarGroups.Core
                 Group = string.Join(" ", args),
                 Origin = icon ?? WherePointed(),
                 FromTray = fromTray,
+                DesktopIcon = fromTray ? null : ClickSource.OnDesktop(OpenedThrough()),
                 Started = started,
                 StartMs = startMs
             };
@@ -119,8 +126,10 @@ namespace TaskbarGroups.Core
             Started.Ticks.ToString(CultureInfo.InvariantCulture),
             StartMs.ToString("0.###", CultureInfo.InvariantCulture),
             Origin is { } p ? FormattableString.Invariant($"{p.X},{p.Y}") : string.Empty,
-            FromTray ? "tray" : string.Empty,
+            FromTray ? "tray" : DesktopIcon is { } icon ? DesktopMark + icon : string.Empty,
             Why);
+
+        private const string DesktopMark = "desktop:";
 
         /// <summary>
         /// The click the launcher passes on to this process, or null if there is none.
@@ -143,6 +152,7 @@ namespace TaskbarGroups.Core
                 Group = string.Join(" ", args),
                 Origin = ClickSource.TryReadTray(parts[2], out var at) ? at : null,
                 FromTray = parts[3] == "tray",
+                DesktopIcon = parts[3].StartsWith(DesktopMark, StringComparison.Ordinal) ? parts[3][DesktopMark.Length..] : null,
                 Started = new DateTime(ticks, DateTimeKind.Utc),
                 StartMs = startMs,
                 Why = parts[4]
@@ -171,7 +181,7 @@ namespace TaskbarGroups.Core
             bool wasOnScreen = OnScreen(warm);
 
             Why = "no-answer";
-            if (!FlyoutChannel.Click(Group, Origin, FromTray, ReachMs)) return false;
+            if (!FlyoutChannel.Click(Group, Origin, FromTray, DesktopIcon, ReachMs)) return false;
 
             // Already showing a group (opened by hover): it takes the new one in place,
             // and there is nothing to wait for.
@@ -202,6 +212,15 @@ namespace TaskbarGroups.Core
             string? value = Environment.GetEnvironmentVariable(variable);
             if (value is not null) Environment.SetEnvironmentVariable(variable, null);
             return value;
+        }
+
+        // Windows tells a program started through a shortcut which one it was, in place of
+        // the title of a console. Measured: also through the alias of a Store package.
+        private static string? OpenedThrough()
+        {
+            const uint TitleIsLinkName = 0x800;
+            GetStartupInfo(out var startup);
+            return (startup.Flags & TitleIsLinkName) != 0 ? Marshal.PtrToStringUni(startup.Title) : null;
         }
 
         // Explorer may supply the launch monitor in STARTUPINFO.hStdOutput. Keep a

@@ -44,6 +44,10 @@
     <s:String x:Key="Loc_Main_ImportNone">No groups found there. Pick the folder where Taskbar Groups was installed, or its "config" folder.</s:String>
     <s:String x:Key="Loc_Main_ImportFailTitle">Couldn't import</s:String>
     <s:String x:Key="Loc_Group_More">More options</s:String>
+    <s:String x:Key="Loc_Group_ToDesktop">Add to the desktop</s:String>
+    <s:String x:Key="Loc_Group_OffDesktop">Remove from the desktop</s:String>
+    <s:String x:Key="Loc_Group_OnDesktopTitle">It's on your desktop</s:String>
+    <s:String x:Key="Loc_Group_OnDesktopText">Open “{0}” from there and the group shows right beside it.</s:String>
     <s:String x:Key="Loc_Group_Duplicate">Duplicate</s:String>
     <s:String x:Key="Loc_Group_Export">Export…</s:String>
     <s:String x:Key="Loc_Group_ExportFailTitle">Couldn't export</s:String>

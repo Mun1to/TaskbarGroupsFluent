@@ -285,7 +285,7 @@ namespace TaskbarGroups.Core
         // The pinned shortcut launches the background flyout with the group
         // name as its argument. A unique AppUserModelID keeps each pinned
         // group from stacking with the main app on the taskbar.
-        private void InstallShortcut(string file)
+        internal void InstallShortcut(string file, string icon = null)
         {
             string folder = Path.Combine(Paths.ConfigPath, this.Name);
             ShellLink.InstallShortcut(
@@ -293,7 +293,7 @@ namespace TaskbarGroups.Core
                 (IsSeparator ? SeparatorAppIdPrefix : AppIdPrefix) + this.Name,
                 "\"" + this.Name + "\"",
                 folder,
-                Path.Combine(folder, "GroupIcon.ico"),
+                icon ?? Path.Combine(folder, "GroupIcon.ico"),
                 file,
                 IsSeparator ? SeparatorArgument : this.Name
             );

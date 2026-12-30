@@ -116,7 +116,7 @@ public partial class App : Application
         // dismisses the one already on screen.
         CloseOtherFlyouts();
 
-        var w = new PopupWindow(category, anchor, Program.Click?.Origin, Program.Click?.FromTray ?? false);
+        var w = new PopupWindow(category, anchor, Program.Click?.Origin, Program.Click?.FromTray ?? false, Program.Click?.DesktopIcon);
 
         // The watcher starts us before the dwell is up so that loading and waiting
         // happen at the same time; whatever is left of the wait is seen out here.
@@ -345,9 +345,9 @@ public partial class App : Application
             return;
         }
 
-        if (FlyoutChannel.TryParseClick(message, out string clicked, out var origin, out bool fromTray))
+        if (FlyoutChannel.TryParseClick(message, out string clicked, out var origin, out bool fromTray, out string? desktopIcon))
         {
-            ShowGroup(window, clicked, null, origin, fromTray);
+            ShowGroup(window, clicked, null, origin, fromTray, desktopIcon);
             return;
         }
 
@@ -358,10 +358,10 @@ public partial class App : Application
         ShowGroup(window, group, new HoverAnchor(left, top, right, bottom));
     }
 
-    internal static void ShowGroup(PopupWindow window, string group, HoverAnchor? anchor, System.Drawing.Point? origin = null, bool fromTray = false)
+    internal static void ShowGroup(PopupWindow window, string group, HoverAnchor? anchor, System.Drawing.Point? origin = null, bool fromTray = false, string? desktopIcon = null)
     {
         // Clicked while it was already up by hover: there is nothing to show again.
-        if (anchor is null && !fromTray && window.HoldOpen(group)) return;
+        if (anchor is null && !fromTray && desktopIcon is null && window.HoldOpen(group)) return;
         if (anchor is not null && window.AlreadyShows(group, anchor)) return;
 
         string dir = Path.Combine(Paths.ConfigPath, group);
@@ -369,7 +369,7 @@ public partial class App : Application
 
         try
         {
-            window.ShowFor(new Category(dir), anchor, origin, fromTray);
+            window.ShowFor(new Category(dir), anchor, origin, fromTray, desktopIcon);
         }
         catch
         {

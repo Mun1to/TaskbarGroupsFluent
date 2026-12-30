@@ -109,6 +109,13 @@ namespace TaskbarGroups.Core
         public static string AppLauncher =>
             AppPackage.IsPackaged ? AppPackage.PanelAlias : MainApplication;
 
+        /// <summary>
+        /// Where the icons of the groups on the desktop are, apart from the groups
+        /// themselves so that no exported group takes one along. See <see cref="DesktopShortcut"/>.
+        /// </summary>
+        public static string DesktopIconsPath
+            => Path.Combine(Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(ConfigPath)) ?? ConfigPath, "DesktopIcons");
+
         private static string setupConfigPath()
         {
             defaultConfigPath = Path.Combine(AppPackage.DataRoot, "config");
