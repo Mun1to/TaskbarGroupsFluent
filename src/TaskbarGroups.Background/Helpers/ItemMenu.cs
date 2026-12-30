@@ -13,8 +13,11 @@ namespace TaskbarGroups.Background.Helpers;
 /// </summary>
 internal static class ItemMenu
 {
-    /// <summary>One line of the menu. A null in the list is the line that splits it.</summary>
-    internal sealed record Line(string Glyph, string Text, Action Run);
+    /// <summary>
+    /// One line of the menu; with nothing to run, what the menu is about. A null in the list
+    /// is the line that splits it.
+    /// </summary>
+    internal sealed record Line(string Glyph, string Text, Action? Run);
 
     /// <summary>
     /// Whether to show it: when the user picked it, and not with Shift held, which goes
@@ -39,7 +42,12 @@ internal static class ItemMenu
                 continue;
             }
             var item = new MenuItem { Header = line.Text, Tag = line.Glyph, Style = (Style)owner.FindResource("ItemMenuLine") };
-            item.Click += (_, _) => picked(line.Run);
+            if (line.Run is { } run) item.Click += (_, _) => picked(run);
+            else
+            {
+                item.IsEnabled = false;
+                item.Style = (Style)owner.FindResource("ItemMenuTitle");
+            }
             menu.Items.Add(item);
         }
         Built?.Invoke(menu);
@@ -100,13 +108,16 @@ internal static class ItemMenu
     }
 
     // Segoe Fluent Icons in Windows 11 and Segoe MDL2 Assets in Windows 10: the same code points.
-    public const string OpenGlyph = "\uE8A7", AdminGlyph = "\uE7EF", FolderGlyph = "\uE838", RestoreGlyph = "\uE7A7", MoreGlyph = "\uE712";
+    public const string OpenGlyph = "\uE8A7", AdminGlyph = "\uE7EF", FolderGlyph = "\uE838", RestoreGlyph = "\uE7A7", RemoveGlyph = "\uE74D", MoreGlyph = "\uE712";
 
     // The words Windows uses for the same things.
     public static string Open => UiPreferences.Say("Open", "Abrir", "Открыть", "打开");
     public static string OpenFolder => UiPreferences.Say("Open the folder", "Abrir la carpeta", "Открыть папку", "打开文件夹");
     public static string RunAsAdmin => UiPreferences.Say("Run as administrator", "Ejecutar como administrador", "Запуск от имени администратора", "以管理员身份运行");
     public static string FileLocation => UiPreferences.Say("Open file location", "Abrir ubicación del archivo", "Расположение файла", "打开文件所在的位置");
+    public static string NotFound(string name) => UiPreferences.Say($"“{name}” can't be found", $"No se encuentra «{name}»", $"Не удаётся найти «{name}»", $"找不到“{name}”");
+    public static string RemoveFromGroup => UiPreferences.Say("Remove from the group", "Quitar del grupo", "Убрать из группы", "从分组中移除");
+    public static string EmptyGroup => UiPreferences.Say("This group is empty. Add apps from the pencil.", "Este grupo está vacío. Añade apps desde el lápiz.", "Группа пуста. Добавьте приложения, нажав на карандаш.", "此分组为空。请单击铅笔图标添加应用。");
     public static string OpenAll => UiPreferences.Say("Open all", "Abrir todas", "Открыть все", "全部打开");
     public static string OpenSoMany(int count) => UiPreferences.Say($"Open {count} items at once?", $"¿Abrir {count} elementos a la vez?", $"Открыть сразу все ({count})?", $"同时打开 {count} 个项目？");
     public static string OpenTheOthers(int count) => UiPreferences.Say($"Open the other {count}?", $"¿Abrir los {count} que faltan?", $"Открыть остальные ({count})?", $"打开其余 {count} 个？");

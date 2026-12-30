@@ -198,6 +198,7 @@
     <s:String x:Key="Loc_Sub_StoreApp">Aplicación</s:String>
     <s:String x:Key="Loc_Sub_Folder">Carpeta</s:String>
     <s:String x:Key="Loc_Sub_Program">Programa</s:String>
+    <s:String x:Key="Loc_Sub_Missing">No se encuentra</s:String>
     <s:String x:Key="Loc_Sub_Separator">Línea del panel</s:String>
 
     <!-- Selector de apps de la Store -->

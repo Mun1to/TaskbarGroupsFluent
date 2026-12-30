@@ -355,6 +355,18 @@ namespace TaskbarGroups.Core
         }
 
         /// <summary>
+        /// Takes an entry out of the group and saves it: what the panel offers for an app that
+        /// is no longer there. As with <see cref="AddAndSave"/>, only the list changes.
+        /// </summary>
+        public bool RemoveAndSave(ProgramShortcut entry)
+        {
+            if (ShortcutList?.Remove(entry) != true) return false;
+            path ??= Path.Combine(Paths.ConfigPath, Name);
+            writeXML();
+            return true;
+        }
+
+        /// <summary>
         /// Puts the group's icon by the clock, or takes it away, and saves that alone:
         /// what its menu there does (issue #37). The resident program sees the file
         /// change and follows.
@@ -428,6 +440,15 @@ namespace TaskbarGroups.Core
             string path = Path.Combine(Paths.ConfigPath, this.Name);
             string iconPath = Path.Combine(path, "Icons");
 
+            // An app that is not there has no icon to give any more: it keeps the one it had.
+            var kept = new Dictionary<string, byte[]>();
+            foreach (var ps in ShortcutList)
+            {
+                if (ps.HasCustomIcon || TargetExists(ps)) continue;
+                string had = generateCachePath(ps);
+                if (File.Exists(had)) kept[had] = File.ReadAllBytes(had);
+            }
+
             // Check and delete current icons folder to completely rebuild the icon cache
             // Only done on re-edits of the group and isn't done usually
             if (Directory.Exists(iconPath))
@@ -447,6 +468,11 @@ namespace TaskbarGroups.Core
                 ProgramShortcut ps = ShortcutList[i];
                 if (ps.IsSeparator) continue;
                 string savePath = generateCachePath(ps);
+                if (kept.TryGetValue(savePath, out byte[] had))
+                {
+                    File.WriteAllBytes(savePath, had);
+                    continue;
+                }
                 using (Image img = ResolveShortcutImage(ps))
                     img?.Save(savePath, ImageFormat.Png);
             }
@@ -597,12 +623,15 @@ namespace TaskbarGroups.Core
         public bool ShouldRebuildIcon => !IsFolderGroup && GridIcon;
 
         /// <summary>
-        /// Whether the app, file or folder behind <paramref name="ps"/> is still there.
+        /// Whether the app, file, folder or group behind <paramref name="ps"/> is still there.
         /// It asks the drive it lives on, so it can take seconds: never on the way to
         /// showing a panel.
         /// </summary>
         public static bool TargetExists(ProgramShortcut ps)
-            => ps.isWindowsApp || ps.IsGroup || File.Exists(ps.FilePath) || Directory.Exists(ps.FilePath);
+            => ps.IsSeparator || ps.IsShellItem ? true
+             : ps.IsGroup ? File.Exists(Path.Combine(Paths.ConfigPath, ps.GroupName, "ObjectData.xml"))
+             : ps.isWindowsApp ? AppCatalog.Has(ps.FilePath)
+             : File.Exists(ps.FilePath) || Directory.Exists(ps.FilePath);
 
         // Try to load an iamge from the cache
         // Takes in a programPath (shortcut) and processes it to the proper file name

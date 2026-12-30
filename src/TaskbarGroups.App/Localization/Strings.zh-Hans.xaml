@@ -198,6 +198,7 @@
     <s:String x:Key="Loc_Sub_StoreApp">应用</s:String>
     <s:String x:Key="Loc_Sub_Folder">文件夹</s:String>
     <s:String x:Key="Loc_Sub_Program">程序</s:String>
+    <s:String x:Key="Loc_Sub_Missing">找不到</s:String>
     <s:String x:Key="Loc_Sub_Separator">面板分隔线</s:String>
 
     <!-- Store app picker -->

@@ -601,6 +601,11 @@ public partial class PopupWindow : Window
         }
         _itemCount = _category.AppCount;
         ItemsHost.ItemsSource = items;
+        if (items.Count == 0)
+        {
+            EmptyText.Text = ItemMenu.EmptyGroup;
+            EmptyText.Visibility = Visibility.Visible;
+        }
         CheckAppsLater(items);
         MarkRunningLater(items);
     }
@@ -649,9 +654,8 @@ public partial class PopupWindow : Window
 
     /// <summary>
     /// With the panel already up, looks at each app away from it: an icon that was
-    /// never saved is made and saved now, and an app that is no longer there gets
-    /// the missing icon, as it did before it was checked first. Each answer reaches
-    /// the panel as it comes, and none of them holds it up.
+    /// never saved is made and saved now, and that of an app that is no longer there
+    /// goes dim. Each answer reaches the panel as it comes, and none of them holds it up.
     ///
     /// One thread per drive, so a drive that takes seconds to answer only delays
     /// the apps that live on it.
@@ -688,6 +692,7 @@ public partial class PopupWindow : Window
             {
                 if (_listing != listing) return;
                 ImageSource? icon = null;
+                bool there = true;
                 try
                 {
                     if (!hasIcon)
@@ -695,15 +700,16 @@ public partial class PopupWindow : Window
                         using var made = category.loadImageCache(item.Shortcut);
                         icon = made.ToImageSource();
                     }
-                    else if (!Category.TargetExists(item.Shortcut))
-                    {
-                        using var missing = Category.GetErrorImage();
-                        icon = missing.ToImageSource();
-                    }
+                    there = Category.TargetExists(item.Shortcut);
                 }
                 catch { }
-                if (icon is not null)
-                    Dispatcher.BeginInvoke(() => { if (_listing == listing) item.Icon = icon; }, DispatcherPriority.Background);
+                if (icon is null && there) continue;
+                Dispatcher.BeginInvoke(() =>
+                {
+                    if (_listing != listing) return;
+                    if (icon is not null) item.Icon = icon;
+                    item.IsMissing = !there;
+                }, DispatcherPriority.Background);
             }
         })
         { IsBackground = true, Name = "app-icons" };
@@ -2000,6 +2006,7 @@ public partial class PopupWindow : Window
     private void ShowItemMenu(PopupItem item, int x, int y, bool byKeyboard = false)
     {
         ProgramShortcut entry = item.Shortcut;
+        if (IsStillMissing(item)) { ShowMissingMenu(item, x, y, byKeyboard); return; }
         string? name = ShellContextMenu.ParsingName(entry);
         if (name is null) return;
         if (!ItemMenu.Wanted) { ShowMenu(name, x, y, null); return; }
@@ -2023,6 +2030,23 @@ public partial class PopupWindow : Window
         lines.Add(new(ItemMenu.MoreGlyph, ItemMenu.More, () => ShowMenu(name, x, y, null)));
         ShowOwnMenu(lines, x, y, byKeyboard);
     }
+
+    /// <summary>Asked again when it is about to matter: the drive it is on may have been plugged in since.</summary>
+    private static bool IsStillMissing(PopupItem item)
+        => item.IsMissing && (item.IsMissing = !Category.TargetExists(item.Shortcut));
+
+    // Windows has no menu for what is not there, so it is this one whichever the user picked.
+    private void ShowMissingMenu(PopupItem item, int x, int y, bool byKeyboard)
+        => ShowOwnMenu(
+        [
+            new("", ItemMenu.NotFound(item.DisplayName), null),
+            new(ItemMenu.RemoveGlyph, ItemMenu.RemoveFromGroup, () =>
+            {
+                try { if (!_category.RemoveAndSave(item.Shortcut)) return; }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return; }
+                ShowAgainInPlace();
+            })
+        ], x, y, byKeyboard);
 
     private System.Windows.Controls.ContextMenu? _menu;
 
@@ -2141,8 +2165,15 @@ public partial class PopupWindow : Window
             return; // a group that cannot be written keeps what it had
         }
 
-        // Shown straight away, in place: the layout may gain a column or a row,
-        // which would leave a subgroup open beside it out of place.
+        ShowAgainInPlace();
+    }
+
+    /// <summary>
+    /// With what the group has now: the layout may gain a column or a row, or lose one,
+    /// which would leave a subgroup open beside it out of place.
+    /// </summary>
+    private void ShowAgainInPlace()
+    {
         CloseChild();
         LoadItems();
         ApplyAppearance();
@@ -2167,6 +2198,13 @@ public partial class PopupWindow : Window
             // Something in the folder a group shows: a folder of it opens beside
             // the panel, anything else as File Explorer would open it.
             if (item.Shortcut.IsShellItem) { OpenShellEntry(fe, item); return; }
+            // Not there any more: it says so, and stays open for the answer.
+            if (IsStillMissing(item))
+            {
+                Point corner = fe.PointToScreen(new Point(0, fe.ActualHeight));
+                ShowMissingMenu(item, (int)corner.X, (int)corner.Y, byKeyboard: false);
+                return;
+            }
             // A group inside this one opens beside it, and this panel stays.
             if (item.Shortcut.IsGroup && OpenSubgroup(fe, item.Shortcut)) return;
             Launch(item.Shortcut);

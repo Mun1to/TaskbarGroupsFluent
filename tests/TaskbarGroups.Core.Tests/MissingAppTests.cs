@@ -1,0 +1,93 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using TaskbarGroups.Core;
+using Xunit;
+
+// An entry whose app is gone: told apart from those that are there, and taken out when asked.
+[Collection("Paths")]
+public class MissingAppTests : IDisposable
+{
+    private readonly string _home = Directory.CreateTempSubdirectory("tbg-missing-").FullName;
+    private readonly string _config = Paths.ConfigPath, _shortcuts = Paths.ShortcutsPath;
+
+    public MissingAppTests()
+    {
+        Paths.ConfigPath = Directory.CreateDirectory(Path.Combine(_home, "config")).FullName;
+        Paths.ShortcutsPath = Directory.CreateDirectory(Path.Combine(_home, "Shortcuts")).FullName;
+    }
+
+    public void Dispose()
+    {
+        Paths.ConfigPath = _config;
+        Paths.ShortcutsPath = _shortcuts;
+        try { Directory.Delete(_home, true); } catch { }
+    }
+
+    private static ProgramShortcut App(string path, string name = "") => new() { FilePath = path, name = name };
+
+    private static Category Save(string name, params ProgramShortcut[] entries)
+    {
+        var group = new Category { Name = name, ShortcutList = new List<ProgramShortcut>(entries) };
+        using var icon = new Bitmap(64, 64);
+        group.CreateConfig(icon);
+        return new Category(Path.Combine(Paths.ConfigPath, name));
+    }
+
+    [Fact]
+    public void AFileOrAFolderIsMissingWhenItIsNotThere()
+    {
+        string file = Path.Combine(_home, "app.exe");
+        Assert.False(Category.TargetExists(App(file)));
+        File.WriteAllText(file, "");
+        Assert.True(Category.TargetExists(App(file)));
+        Assert.True(Category.TargetExists(App(_home)));
+        Assert.False(Category.TargetExists(App(Path.Combine(_home, "no folder"))));
+        Assert.True(Category.TargetExists(ProgramShortcut.ForSeparator("More")));
+    }
+
+    [Fact]
+    public void AGroupInsideAnotherIsMissingOnceItIsDeleted()
+    {
+        Save("Inner");
+        var entry = ProgramShortcut.ForGroup("Inner");
+        Assert.True(Category.TargetExists(entry));
+        Directory.Delete(Path.Combine(Paths.ConfigPath, "Inner"), true);
+        Assert.False(Category.TargetExists(entry));
+    }
+
+    [Fact] // One of these wrongly taken for gone would go dim in somebody's panel.
+    public void EveryAppOfWindowsListIsThereAndAnUninstalledOneIsNot()
+    {
+        var apps = AppCatalog.Enumerate();
+        Assert.NotEmpty(apps);
+        Assert.Empty(apps.Where(a => !AppCatalog.Has(a.LaunchId)).Select(a => a.LaunchId));
+        Assert.False(AppCatalog.Has("Contoso.NeverInstalled_8wekyb3d8bbwe!App"));
+        Assert.False(Category.TargetExists(new ProgramShortcut { FilePath = "Contoso.NeverInstalled_8wekyb3d8bbwe!App", isWindowsApp = true }));
+    }
+
+    [Fact]
+    public void TakingOneOutLeavesTheRestAsTheyWere()
+    {
+        var group = Save("Work", App("C:\\gone\\a.exe", "A"), App("C:\\gone\\b.exe", "B"), App("C:\\gone\\c.exe", "C"));
+        Assert.True(group.RemoveAndSave(group.ShortcutList[1]));
+        Assert.False(group.RemoveAndSave(App("C:\\gone\\b.exe", "B")));
+        Assert.Equal(new[] { "A", "C" }, new Category(Path.Combine(Paths.ConfigPath, "Work")).ShortcutList.Select(s => s.name));
+    }
+
+    [Fact]
+    public void AnAppThatIsGoneKeepsTheIconItHad()
+    {
+        string file = Path.Combine(_home, "app.exe");
+        File.Copy(Path.Combine(Environment.SystemDirectory, "notepad.exe"), file);
+        var group = Save("Work", App(file, "Notes"));
+        string icon = Directory.GetFiles(Path.Combine(Paths.ConfigPath, "Work"), "*.png", SearchOption.AllDirectories).Single(f => f.Contains("Icons"));
+        byte[] had = File.ReadAllBytes(icon);
+
+        File.Delete(file);
+        group.cacheIcons();
+        Assert.Equal(had, File.ReadAllBytes(icon));
+    }
+}

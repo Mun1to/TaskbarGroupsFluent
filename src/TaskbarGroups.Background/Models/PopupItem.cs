@@ -17,6 +17,7 @@ public class PopupItem : INotifyPropertyChanged
     private ImageSource? _icon;
     private bool _hasChildren;
     private RunningState _running;
+    private bool _isMissing;
 
     public ProgramShortcut Shortcut { get; init; } = null!;
     public string DisplayName { get; init; } = "";
@@ -27,6 +28,30 @@ public class PopupItem : INotifyPropertyChanged
         get => _icon;
         set { if (!Equals(_icon, value)) { _icon = value; Changed(nameof(Icon)); } }
     }
+
+    /// <summary>
+    /// What it opens is no longer there. Its icon goes dim, and a click or a right click
+    /// offers to take it out of the group; it is never taken out by itself.
+    /// </summary>
+    public bool IsMissing
+    {
+        get => _isMissing;
+        set
+        {
+            if (_isMissing == value) return;
+            _isMissing = value;
+            Changed(nameof(IconOpacity));
+            Changed(nameof(NameOpacity));
+            Changed(nameof(Tip));
+            Changed(nameof(MissingTip));
+        }
+    }
+
+    public double IconOpacity => _isMissing ? 0.35 : 1;
+    public double NameOpacity => _isMissing ? 0.6 : 1;
+    /// <summary>Beside its whole name, only what the name does not say.</summary>
+    public string? MissingTip => _isMissing ? Tip : null;
+    public string Tip => _isMissing ? Helpers.ItemMenu.NotFound(DisplayName) : DisplayName;
 
     /// <summary>A folder known to hold something: it opens beside the panel, and shows a chevron.</summary>
     public bool HasChildren

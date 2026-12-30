@@ -218,6 +218,15 @@ namespace TaskbarGroups.Core
         // release notes, management console snap-ins (.msc), and uninstallers.
         // Real apps (including packaged Store apps, KnownFolder desktop apps, and system
         // tools like Settings, File Explorer or PowerShell) are preserved.
+        /// <summary>Whether an app of that list is still installed.</summary>
+        public static bool Has(string launchId)
+        {
+            IntPtr item = ShellFolder.IdList("shell:AppsFolder\\" + launchId);
+            if (item == IntPtr.Zero) return false;
+            Marshal.FreeCoTaskMem(item);
+            return true;
+        }
+
         private static bool IsNoise(string name, string id)
         {
             string lid = id.ToLowerInvariant();

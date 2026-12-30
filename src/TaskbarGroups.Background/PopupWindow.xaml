@@ -155,6 +155,17 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style x:Key="ItemMenuTitle" TargetType="MenuItem">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <TextBlock Text="{TemplateBinding Header}" FontWeight="SemiBold" MaxWidth="280" Margin="12,8,16,8"
+                                   TextWrapping="Wrap" Foreground="{DynamicResource MenuTextBrush}" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style x:Key="ItemMenuSeparator" TargetType="Separator">
             <Setter Property="OverridesDefaultStyle" Value="True" />
             <Setter Property="Template">
@@ -248,13 +259,13 @@
              layouts existed, and still the default. -->
         <DataTemplate x:Key="TileWithLabel">
             <Button Style="{StaticResource IconButton}" Tag="{Binding}"
-                    Click="Item_Click" ToolTip="{Binding DisplayName}"
+                    Click="Item_Click" ToolTip="{Binding Tip}"
                     Width="80" Height="88" Margin="2">
                 <Grid>
                     <StackPanel VerticalAlignment="Center">
-                        <Image Source="{Binding Icon}" Width="44" Height="44"
+                        <Image Source="{Binding Icon}" Opacity="{Binding IconOpacity}" Width="44" Height="44"
                                RenderOptions.BitmapScalingMode="HighQuality" />
-                        <TextBlock Text="{Binding DisplayName}" Foreground="{DynamicResource FlyoutTextBrush}"
+                        <TextBlock Text="{Binding DisplayName}" Foreground="{DynamicResource FlyoutTextBrush}" Opacity="{Binding NameOpacity}"
                                    FontSize="{DynamicResource TileLabelSize}" TextAlignment="Center" Margin="0,6,0,0"
                                    TextTrimming="CharacterEllipsis" MaxWidth="68" />
                     </StackPanel>
@@ -269,10 +280,10 @@
              there as a tooltip. -->
         <DataTemplate x:Key="TileIconOnly">
             <Button Style="{StaticResource IconButton}" Tag="{Binding}"
-                    Click="Item_Click" ToolTip="{Binding DisplayName}"
+                    Click="Item_Click" ToolTip="{Binding Tip}"
                     Width="52" Height="52" Margin="2">
                 <Grid>
-                    <Image Source="{Binding Icon}" Width="32" Height="32"
+                    <Image Source="{Binding Icon}" Opacity="{Binding IconOpacity}" Width="32" Height="32"
                            RenderOptions.BitmapScalingMode="HighQuality" />
                     <TextBlock Style="{StaticResource Chevron}" HorizontalAlignment="Right"
                                VerticalAlignment="Top" Margin="0,-4,-4,0" FontSize="8" />
@@ -284,7 +295,7 @@
         <!-- The icon with its name beside it, for a column: reads like a menu. -->
         <DataTemplate x:Key="LineWithLabel">
             <Button Style="{StaticResource IconButton}" Tag="{Binding}"
-                    Click="Item_Click" HorizontalContentAlignment="Stretch"
+                    Click="Item_Click" ToolTip="{Binding MissingTip}" HorizontalContentAlignment="Stretch"
                     MinWidth="190" Height="44" Margin="1">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -292,9 +303,9 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <Image Source="{Binding Icon}" Width="28" Height="28"
+                    <Image Source="{Binding Icon}" Opacity="{Binding IconOpacity}" Width="28" Height="28"
                            RenderOptions.BitmapScalingMode="HighQuality" />
-                    <TextBlock Grid.Column="1" Text="{Binding DisplayName}" Foreground="{DynamicResource FlyoutTextBrush}"
+                    <TextBlock Grid.Column="1" Text="{Binding DisplayName}" Foreground="{DynamicResource FlyoutTextBrush}" Opacity="{Binding NameOpacity}"
                                FontSize="{DynamicResource LineLabelSize}" VerticalAlignment="Center" Margin="12,0,8,0"
                                TextTrimming="CharacterEllipsis" MaxWidth="220" />
                     <TextBlock Grid.Column="2" Style="{StaticResource Chevron}" Margin="0,0,4,0" />
@@ -306,7 +317,7 @@
         <!-- The same, at a fixed width, so a list can wrap into even columns. -->
         <DataTemplate x:Key="ListCell">
             <Button Style="{StaticResource IconButton}" Tag="{Binding}"
-                    Click="Item_Click" HorizontalContentAlignment="Stretch"
+                    Click="Item_Click" ToolTip="{Binding MissingTip}" HorizontalContentAlignment="Stretch"
                     Width="200" Height="44" Margin="1">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -314,9 +325,9 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <Image Source="{Binding Icon}" Width="28" Height="28"
+                    <Image Source="{Binding Icon}" Opacity="{Binding IconOpacity}" Width="28" Height="28"
                            RenderOptions.BitmapScalingMode="HighQuality" />
-                    <TextBlock Grid.Column="1" Text="{Binding DisplayName}" Foreground="{DynamicResource FlyoutTextBrush}"
+                    <TextBlock Grid.Column="1" Text="{Binding DisplayName}" Foreground="{DynamicResource FlyoutTextBrush}" Opacity="{Binding NameOpacity}"
                                FontSize="{DynamicResource LineLabelSize}" VerticalAlignment="Center" Margin="12,0,0,0"
                                TextTrimming="CharacterEllipsis" MaxWidth="140" />
                     <TextBlock Grid.Column="2" Style="{StaticResource Chevron}" Margin="4,0,2,0" />
