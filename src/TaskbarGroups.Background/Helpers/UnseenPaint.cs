@@ -33,38 +33,55 @@ internal static class UnseenPaint
     };
 
     /// <summary>
-    /// The same, for a window that was showing something else: comes back once that is no
-    /// longer in it. With every processor busy, what WPF had drawn was measured reaching
-    /// the window a turn or two of the screen after <see cref="Finish(Dispatcher)"/> said,
-    /// in 2 of every 48 showings, so the window itself is asked.
+    /// The same, and comes back only once <paramref name="mark"/> is in the corner of the
+    /// window. With every processor busy, what WPF had drawn was measured reaching the
+    /// window some turns of the screen after <see cref="Finish(Dispatcher)"/> said, in 2 of
+    /// every 48 showings. Telling it by what the window had before failed too: what is
+    /// parked off every screen can come back blank, or half gone.
     /// </summary>
-    /// <param name="before">What it had, from <see cref="Look"/>; null if it cannot be told apart.</param>
-    internal static void Finish(Dispatcher dispatcher, IntPtr hwnd, Picture? before)
+    /// <param name="mark">A colour from <see cref="NextMark"/>, drawn together with all the rest.</param>
+    internal static void Finish(Dispatcher dispatcher, IntPtr hwnd, Color mark)
     {
         Finish(dispatcher);
-        if (before is null || before.IsBlank) return;
-        for (int turn = 0; turn < MostTurns && Look(hwnd)?.LooksLike(before) == true; turn++) DwmFlush();
+        for (int turn = 0; turn < _mostTurns; turn++)
+        {
+            if (Corner(hwnd) == mark)
+            {
+                _mostTurns = MostTurns;
+                return;
+            }
+            DwmFlush();
+        }
+        // It may be that it cannot be read here, and then every showing would wait for nothing.
+        _mostTurns = FewTurns;
     }
 
-    /// <summary>About a tenth of a second: two groups that look the same must not hold the panel for longer.</summary>
-    private const int MostTurns = 6;
-
-    /// <summary>What Windows has in a window right now, seen or not. Null if it cannot be read.</summary>
-    internal static Picture? Look(IntPtr hwnd)
+    /// <summary>
+    /// A colour no showing had just before, so close to <paramref name="like"/> that nobody
+    /// would tell it apart, in a corner that Windows 11 does not even show.
+    /// </summary>
+    internal static Color NextMark(Color like)
     {
-        if (!GetWindowRect(hwnd, out RECT r)) return null;
-        int width = r.Right - r.Left, height = r.Bottom - r.Top;
-        if (width <= 0 || height <= 0) return null;
+        _marks = (_marks + 1) & 0x1FF;
+        return Color.FromRgb((byte)(like.R & ~7 | _marks & 7), (byte)(like.G & ~7 | _marks >> 3 & 7), (byte)(like.B & ~7 | _marks >> 6));
+    }
 
-        IntPtr screen = GetDC(IntPtr.Zero), dc = CreateCompatibleDC(screen), bitmap = CreateCompatibleBitmap(screen, width, height);
+    private static int _marks;
+
+    // Half a second, which only a PC that cannot keep up gets to, and what it is when the mark never showed.
+    private const int MostTurns = 30, FewTurns = 2;
+    private static int _mostTurns = MostTurns;
+
+    /// <summary>What Windows has in the first pixel of a window right now, seen or not.</summary>
+    private static Color? Corner(IntPtr hwnd)
+    {
+        IntPtr screen = GetDC(IntPtr.Zero), dc = CreateCompatibleDC(screen), bitmap = CreateCompatibleBitmap(screen, 1, 1);
         IntPtr previous = SelectObject(dc, bitmap);
         try
         {
             if (!PrintWindow(hwnd, dc, PW_RENDERFULLCONTENT)) return null;
-            SelectObject(dc, previous);
-            var pixels = new uint[width * height];
-            var header = new BitmapHeader { Size = 40, Width = width, Height = -height, Planes = 1, Bits = 32 };
-            return GetDIBits(dc, bitmap, 0, (uint)height, pixels, ref header, 0) == 0 ? null : new Picture(width, height, pixels);
+            uint pixel = GetPixel(dc, 0, 0);
+            return Color.FromRgb((byte)pixel, (byte)(pixel >> 8), (byte)(pixel >> 16));
         }
         finally
         {
@@ -75,71 +92,17 @@ internal static class UnseenPaint
         }
     }
 
-    internal sealed class Picture(int width, int height, uint[] pixels)
-    {
-        // The grain of the glass, and what is behind it, are not something drawn in it.
-        private const int Different = 40, Enough = 20;
-
-        /// <summary>Whether there is nothing drawn in it: a panel that left by fading out, for one.</summary>
-        public bool IsBlank
-        {
-            get
-            {
-                uint first = pixels[height / 2 * width + 4];
-                int drawn = 0;
-                for (int i = 0; i < pixels.Length; i += 3)
-                    if (Far(pixels[i], first) && ++drawn > Enough) return false;
-                return true;
-            }
-        }
-
-        /// <summary>Whether the two show the same, where they overlap: one may be of another size.</summary>
-        public bool LooksLike(Picture other)
-        {
-            int across = Math.Min(width, other.Width), down = Math.Min(height, other.Height), apart = 0;
-            for (int y = 0; y < down; y += 2)
-                for (int x = 0; x < across; x += 2)
-                    if (Far(pixels[y * width + x], other.At(x, y)) && ++apart > Enough) return false;
-            return true;
-        }
-
-        private int Width => width;
-        private int Height => height;
-        private uint At(int x, int y) => pixels[y * width + x];
-
-        private static bool Far(uint a, uint b)
-            => Math.Abs((int)(a & 0xFF) - (int)(b & 0xFF)) > Different
-            || Math.Abs((int)(a >> 8 & 0xFF) - (int)(b >> 8 & 0xFF)) > Different
-            || Math.Abs((int)(a >> 16 & 0xFF) - (int)(b >> 16 & 0xFF)) > Different;
-    }
-
     private const uint PW_RENDERFULLCONTENT = 2;
 
-    [StructLayout(LayoutKind.Sequential)]
-    private struct RECT { public int Left, Top, Right, Bottom; }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct BitmapHeader
-    {
-        public uint Size;
-        public int Width, Height;
-        public ushort Planes, Bits;
-        public uint Compression, ImageSize;
-        public int DotsX, DotsY;
-        public uint Colours, ColoursThatMatter;
-    }
-
-    [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hwnd, out RECT r);
     [DllImport("user32.dll")] private static extern bool PrintWindow(IntPtr hwnd, IntPtr dc, uint flags);
     [DllImport("user32.dll")] private static extern IntPtr GetDC(IntPtr hwnd);
     [DllImport("user32.dll")] private static extern int ReleaseDC(IntPtr hwnd, IntPtr dc);
     [DllImport("gdi32.dll")] private static extern IntPtr CreateCompatibleDC(IntPtr dc);
     [DllImport("gdi32.dll")] private static extern IntPtr CreateCompatibleBitmap(IntPtr dc, int width, int height);
     [DllImport("gdi32.dll")] private static extern IntPtr SelectObject(IntPtr dc, IntPtr what);
+    [DllImport("gdi32.dll")] private static extern uint GetPixel(IntPtr dc, int x, int y);
     [DllImport("gdi32.dll")] private static extern bool DeleteObject(IntPtr what);
     [DllImport("gdi32.dll")] private static extern bool DeleteDC(IntPtr dc);
-    [DllImport("gdi32.dll")]
-    private static extern int GetDIBits(IntPtr dc, IntPtr bitmap, uint first, uint lines, [Out] uint[] pixels, ref BitmapHeader header, uint usage);
 
     /// <summary>
     /// Draws what is still waiting to be drawn and comes back once it is in the

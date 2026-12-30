@@ -856,14 +856,9 @@ public partial class PopupWindow : Window
     private void HandMemoryBack()
     {
         if (!IsParked) return;
-        // Looked at now, with time to spare, for the next showing to tell itself from it.
-        _leftWith = UnseenPaint.Look(new WindowInteropHelper(this).Handle);
         TrimMemory();
         _handedBack = true;
     }
-
-    /// <summary>What a parked flyout still has in its window: the group it showed last.</summary>
-    private UnseenPaint.Picture? _leftWith;
 
     /// <summary>
     /// How long a flyout that was woken stays ready before it hands its memory back again,
@@ -948,12 +943,6 @@ public partial class PopupWindow : Window
         CloseMenu();
         _handedBack = false;
 
-        // Another group than the one it has painted: that one must be gone before it shows.
-        IntPtr hwnd = new WindowInteropHelper(this).Handle;
-        var before = string.Equals(_category.Name, category.Name, StringComparison.OrdinalIgnoreCase)
-            ? null : _leftWith ?? UnseenPaint.Look(hwnd);
-        _leftWith = null;
-
         // Still showing the group before: put away first, or that one would be seen
         // turning into this one on its way to the new place.
         if (!IsParked)
@@ -987,8 +976,9 @@ public partial class PopupWindow : Window
         // Cloaked until this group is painted: what the window holds until then is
         // the one before (issue #37).
         Point target = TargetOverTaskbar();
+        IntPtr hwnd = new WindowInteropHelper(this).Handle;
         bool cloaked = UnseenPaint.Cloak(hwnd, true);
-        try { Arrive(target, paintFirst: cloaked, before); }
+        try { Arrive(target, paintFirst: cloaked); }
         finally { if (cloaked) UnseenPaint.Cloak(hwnd, false); }
 
         StartDismissGuard();
@@ -1085,10 +1075,9 @@ public partial class PopupWindow : Window
     /// screen at sixty moves a second or more.
     ///
     /// With <paramref name="paintFirst"/>, for a cloaked warm panel, it is painted at the
-    /// target before any of that, in place of what it had <paramref name="before"/>, see
-    /// <see cref="UnseenPaint"/>.
+    /// target before any of that, see <see cref="UnseenPaint"/>.
     /// </summary>
-    private void Arrive(Point target, bool paintFirst = false, UnseenPaint.Picture? before = null)
+    private void Arrive(Point target, bool paintFirst = false)
     {
         IntPtr hwnd = new WindowInteropHelper(this).Handle;
         TaskbarHelper.TaskbarInfo tb = _bar;
@@ -1121,7 +1110,11 @@ public partial class PopupWindow : Window
         {
             Left = target.X;
             Top = target.Y;
-            UnseenPaint.Finish(Dispatcher, hwnd, before);
+            // The last thing drawn, so that with it in the window everything else is.
+            Color mark = UnseenPaint.NextMark(_tint);
+            PaintMark.Width = PaintMark.Height = 1 / scale;
+            PaintMark.Background = new SolidColorBrush(mark);
+            UnseenPaint.Finish(Dispatcher, hwnd, mark);
         }
 
         var end = new POINT { X = x, Y = y };

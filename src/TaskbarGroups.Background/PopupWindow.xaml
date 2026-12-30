@@ -367,43 +367,48 @@
         </ItemsPanelTemplate>
     </Window.Resources>
 
-    <Border x:Name="RootBorder" CornerRadius="8" Padding="10"
-            Background="#F0202020" BorderBrush="{DynamicResource FlyoutBorderBrush}" BorderThickness="1">
-        <!-- Named so a peeking panel can fade its apps in; the glass behind them cannot fade. -->
-        <DockPanel x:Name="ContentHost">
-            <!-- The group's name, with a pencil that opens its editor straight away. At
-                 the bottom it is a strip across the panel, as in the Start menu and the
-                 quick settings (issue #36). -->
-            <Border x:Name="HeaderBar" DockPanel.Dock="Top" Margin="8,0,0,4" Visibility="Collapsed">
-            <Grid>
-                <TextBlock x:Name="HeaderText" Foreground="{DynamicResource FlyoutTextBrush}"
-                           FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"
-                           TextTrimming="CharacterEllipsis" MaxWidth="260" HorizontalAlignment="Left"
-                           Margin="0,0,72,0" />
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button x:Name="OpenAllButton" Style="{StaticResource IconButton}"
-                            Width="32" Height="32" Click="OpenAll_Click">
-                        <TextBlock x:Name="OpenAllGlyph" Text="&#xE8A7;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                   FontSize="14" Foreground="{DynamicResource FlyoutTextBrush}" />
-                    </Button>
-                    <Button x:Name="EditButton" Style="{StaticResource IconButton}"
-                            Width="32" Height="32" Click="Edit_Click">
-                        <TextBlock Text="&#xE70F;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                   FontSize="14" Foreground="{DynamicResource FlyoutTextBrush}" />
-                    </Button>
-                </StackPanel>
-            </Grid>
-            </Border>
-            <!-- What a folder group says when there is nothing to list. -->
-            <TextBlock x:Name="EmptyText" DockPanel.Dock="Top" Visibility="Collapsed"
-                       Foreground="{DynamicResource FlyoutTextBrush}" Opacity="0.75" FontSize="13"
-                       Margin="12,10" MaxWidth="260" TextWrapping="Wrap" />
-            <!-- Scrolls only when the panel would be taller than the screen. -->
-            <ScrollViewer x:Name="ItemsScroll" Focusable="False"
-                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <ItemsControl x:Name="ItemsHost" ItemTemplate="{StaticResource TileWithLabel}"
-                              ItemsPanel="{StaticResource GridPanel}" />
-            </ScrollViewer>
-        </DockPanel>
-    </Border>
+    <Grid>
+        <Border x:Name="RootBorder" CornerRadius="8" Padding="10"
+                Background="#F0202020" BorderBrush="{DynamicResource FlyoutBorderBrush}" BorderThickness="1">
+            <!-- Named so a peeking panel can fade its apps in; the glass behind them cannot fade. -->
+            <DockPanel x:Name="ContentHost">
+                <!-- The group's name, with a pencil that opens its editor straight away. At
+                     the bottom it is a strip across the panel, as in the Start menu and the
+                     quick settings (issue #36). -->
+                <Border x:Name="HeaderBar" DockPanel.Dock="Top" Margin="8,0,0,4" Visibility="Collapsed">
+                <Grid>
+                    <TextBlock x:Name="HeaderText" Foreground="{DynamicResource FlyoutTextBrush}"
+                               FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" MaxWidth="260" HorizontalAlignment="Left"
+                               Margin="0,0,72,0" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button x:Name="OpenAllButton" Style="{StaticResource IconButton}"
+                                Width="32" Height="32" Click="OpenAll_Click">
+                            <TextBlock x:Name="OpenAllGlyph" Text="&#xE8A7;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                       FontSize="14" Foreground="{DynamicResource FlyoutTextBrush}" />
+                        </Button>
+                        <Button x:Name="EditButton" Style="{StaticResource IconButton}"
+                                Width="32" Height="32" Click="Edit_Click">
+                            <TextBlock Text="&#xE70F;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                       FontSize="14" Foreground="{DynamicResource FlyoutTextBrush}" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+                </Border>
+                <!-- What a folder group says when there is nothing to list. -->
+                <TextBlock x:Name="EmptyText" DockPanel.Dock="Top" Visibility="Collapsed"
+                           Foreground="{DynamicResource FlyoutTextBrush}" Opacity="0.75" FontSize="13"
+                           Margin="12,10" MaxWidth="260" TextWrapping="Wrap" />
+                <!-- Scrolls only when the panel would be taller than the screen. -->
+                <ScrollViewer x:Name="ItemsScroll" Focusable="False"
+                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl x:Name="ItemsHost" ItemTemplate="{StaticResource TileWithLabel}"
+                                  ItemsPanel="{StaticResource GridPanel}" />
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+        <!-- One pixel that says this showing is painted; see UnseenPaint. -->
+        <Border x:Name="PaintMark" HorizontalAlignment="Left" VerticalAlignment="Top"
+                SnapsToDevicePixels="True" IsHitTestVisible="False" />
+    </Grid>
 </Window>
