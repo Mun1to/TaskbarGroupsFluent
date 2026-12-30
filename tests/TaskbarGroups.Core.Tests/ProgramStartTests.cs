@@ -1,3 +1,7 @@
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Xml.Serialization;
 using TaskbarGroups.Core;
 using Xunit;
 
@@ -31,5 +35,65 @@ public class ProgramStartTests
         Assert.Equal("--x 1", start.Arguments);
         Assert.Equal("runas", start.Verb);
         Assert.True(start.UseShellExecute);
+        Assert.Equal(ProcessWindowStyle.Normal, start.WindowStyle);
+    }
+
+    [Fact]
+    public void TheFolderAndTheWindowTheUserAskedForAreKept()
+    {
+        var start = ProgramStart.For(@"C:\a\b.exe", new ProgramShortcut { StartIn = $" \"{Path.GetTempPath()}\" ", OpensAs = WindowSize.Maximized });
+        Assert.Equal(Path.GetTempPath(), start.WorkingDirectory);
+        Assert.Equal(ProcessWindowStyle.Maximized, start.WindowStyle);
+        Assert.Equal(ProcessWindowStyle.Minimized, ProgramStart.For(@"C:\a\b.exe", new ProgramShortcut { OpensAs = WindowSize.Minimized }).WindowStyle);
+    }
+
+    [Theory]
+    [InlineData(@"%SystemRoot%\System32", true)]
+    [InlineData("Work", false)]      // from where? nobody knows
+    [InlineData("  ", false)]
+    [InlineData(null, false)]
+    public void AFolderToStartInIsAWholePath(string startIn, bool goes)
+        => Assert.Equal(goes ? Environment.SystemDirectory : "", ProgramStart.FolderAsked(startIn), ignoreCase: true);
+
+    [Fact] // Windows goes by the folder a shortcut has of its own, whatever it is told.
+    public void WithAFolderOfItsOwnWhatTheShortcutOpensIsStartedInstead()
+    {
+        string root = Directory.CreateTempSubdirectory("tbg-start-").FullName;
+        try
+        {
+            string program = Path.Combine(root, "Notes.exe"), link = Path.Combine(root, "Notes.lnk");
+            File.WriteAllText(program, "");
+            ShellLink.InstallShortcut(program, "", "Notes", root, program, link, "--quiet");
+
+            var asItIs = ProgramStart.For(link, new ProgramShortcut { Arguments = "a.txt", OpensAs = WindowSize.Maximized });
+            Assert.Equal((link, "a.txt"), (asItIs.FileName, asItIs.Arguments));
+            var elsewhere = ProgramStart.For(link, new ProgramShortcut { Arguments = "a.txt", StartIn = Path.GetTempPath() });
+            Assert.Equal((program, "--quiet a.txt", Path.GetTempPath()), (elsewhere.FileName, elsewhere.Arguments, elsewhere.WorkingDirectory));
+
+            // One that is not there is as if nothing had been asked.
+            var gone = ProgramStart.For(link, new ProgramShortcut { StartIn = Path.Combine(root, "gone") });
+            Assert.Equal((link, ""), (gone.FileName, gone.Arguments));
+            Assert.Equal(root, ProgramStart.For(program, new ProgramShortcut { StartIn = Path.Combine(root, "gone") }).WorkingDirectory);
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
+    [Fact] // A group saved by this version reads the same in one from before, and the other way round.
+    public void AnEntryWithoutTheseOptionsIsSavedAsItAlwaysWas()
+    {
+        static string Saved(ProgramShortcut entry)
+        {
+            using var text = new StringWriter();
+            new XmlSerializer(typeof(ProgramShortcut)).Serialize(text, entry);
+            return text.ToString();
+        }
+        string plain = Saved(new ProgramShortcut { FilePath = @"C:\a\b.exe" });
+        Assert.DoesNotContain("StartIn", plain);
+        Assert.DoesNotContain("OpensAs", plain);
+        Assert.DoesNotContain("HasStartOptions", plain);
+
+        using var saved = new StringReader(Saved(new ProgramShortcut { FilePath = @"C:\a\b.exe", StartIn = @"D:\Work", OpensAs = WindowSize.Minimized }));
+        var back = (ProgramShortcut)new XmlSerializer(typeof(ProgramShortcut)).Deserialize(saved);
+        Assert.Equal((@"D:\Work", WindowSize.Minimized, true), (back.StartIn, back.OpensAs, back.HasStartOptions));
     }
 }

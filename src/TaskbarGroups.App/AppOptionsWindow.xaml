@@ -6,17 +6,27 @@
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         mc:Ignorable="d"
         Title="{DynamicResource Loc_AppOpt_Title}"
-        Width="460" SizeToContent="Height"
+        Width="480" SizeToContent="Height"
         ResizeMode="NoResize"
         WindowBackdropType="Mica"
         WindowCornerPreference="Round"
         ExtendsContentIntoTitleBar="True"
         WindowStartupLocation="CenterOwner">
 
-    <StackPanel>
+    <!-- As tall as it needs to be, and on a small screen no taller than that: there
+         what does not fit scrolls, and the buttons are always in sight. The Tab key
+         goes by the order of this file, so everything is written as it is seen. -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
         <ui:TitleBar Title="{DynamicResource Loc_AppOpt_Title}" Padding="12,6"
                      ShowMaximize="False" ShowMinimize="False" />
 
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False">
         <StackPanel Margin="20,4,20,16">
             <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                 <Image x:Name="AppIcon" Width="32" Height="32" VerticalAlignment="Center"
@@ -27,15 +37,15 @@
             </StackPanel>
 
             <TextBlock Text="{DynamicResource Loc_AppOpt_Name}" FontSize="13" Margin="0,0,0,4"
-                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                       Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
             <ui:TextBox x:Name="NameBox" Margin="0,0,0,4" />
             <TextBlock x:Name="NameHint" Text="{DynamicResource Loc_AppOpt_NameHint}" FontSize="12" Margin="0,0,0,14"
-                       TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                       TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
 
             <!-- The icon at the top is the preview: it changes as soon as one is picked. -->
             <StackPanel x:Name="IconSection">
                 <TextBlock Text="{DynamicResource Loc_AppOpt_Icon}" FontSize="13" Margin="0,0,0,4"
-                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                     <ui:Button Content="{DynamicResource Loc_AppOpt_PickIcon}" Icon="{ui:SymbolIcon Image24}"
                                Click="PickIcon_Click" />
@@ -43,27 +53,56 @@
                                Icon="{ui:SymbolIcon ArrowUndo24}" Margin="8,0,0,0" Click="AutoIcon_Click" />
                 </StackPanel>
                 <TextBlock Text="{DynamicResource Loc_AppOpt_IconHint}" FontSize="12" Margin="0,0,0,14"
-                           TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                           TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
             </StackPanel>
 
             <StackPanel x:Name="ProgramOnly">
                 <TextBlock Text="{DynamicResource Loc_AppOpt_Args}" FontSize="13" Margin="0,0,0,4"
-                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                 <ui:TextBox x:Name="ArgsBox" Margin="0,0,0,4" TextChanged="ArgsBox_TextChanged" />
                 <TextBlock Text="{DynamicResource Loc_AppOpt_ArgsHint}" FontSize="12" Margin="0,0,0,14"
-                           TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                           TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+
+                <TextBlock Text="{DynamicResource Loc_AppOpt_StartIn}" FontSize="13" Margin="0,0,0,4"
+                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                <Grid Margin="0,0,0,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ui:TextBox x:Name="StartInBox" TextChanged="StartInBox_TextChanged"
+                                AutomationProperties.Name="{DynamicResource Loc_AppOpt_StartIn}" />
+                    <ui:Button Grid.Column="1" Icon="{ui:SymbolIcon FolderOpen24}" Margin="8,0,0,0"
+                               VerticalAlignment="Stretch" ToolTip="{DynamicResource Loc_Editor_PickFolder}"
+                               AutomationProperties.Name="{DynamicResource Loc_Editor_PickFolder}"
+                               Click="PickStartIn_Click" />
+                </Grid>
+                <TextBlock x:Name="StartInHint" Text="{DynamicResource Loc_AppOpt_StartInHint}" FontSize="12" Margin="0,0,0,14"
+                           TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+
+                <TextBlock Text="{DynamicResource Loc_AppOpt_Window}" FontSize="13" Margin="0,0,0,4"
+                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                <ComboBox x:Name="WindowBox" Margin="0,0,0,4" HorizontalAlignment="Stretch"
+                          AutomationProperties.Name="{DynamicResource Loc_AppOpt_Window}">
+                    <ComboBoxItem Content="{DynamicResource Loc_AppOpt_WindowNormal}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_AppOpt_WindowMinimized}" />
+                    <ComboBoxItem Content="{DynamicResource Loc_AppOpt_WindowMaximized}" />
+                </ComboBox>
+                <TextBlock Text="{DynamicResource Loc_AppOpt_WindowHint}" FontSize="12" Margin="0,0,0,14"
+                           TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
 
                 <ui:ToggleSwitch x:Name="AdminToggle" Content="{DynamicResource Loc_AppOpt_Admin}" />
                 <TextBlock Text="{DynamicResource Loc_AppOpt_AdminHint}" FontSize="12" Margin="0,4,0,0"
-                           TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                           TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
             </StackPanel>
 
             <TextBlock x:Name="NotForThisKind" Text="{DynamicResource Loc_AppOpt_NotForStore}" FontSize="12"
                        TextWrapping="Wrap" Visibility="Collapsed"
-                       Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
         </StackPanel>
+        </ScrollViewer>
 
-        <Border Padding="20,12"
+        <Border Grid.Row="2" Padding="20,12"
                 Background="{DynamicResource ControlFillColorDefaultBrush}"
                 BorderBrush="{DynamicResource ControlElevationBorderBrush}"
                 BorderThickness="0,1,0,0">
@@ -72,5 +111,5 @@
                 <ui:Button Content="{DynamicResource Loc_AppOpt_Save}" Appearance="Primary" Click="Save_Click" />
             </StackPanel>
         </Border>
-    </StackPanel>
+    </Grid>
 </ui:FluentWindow>

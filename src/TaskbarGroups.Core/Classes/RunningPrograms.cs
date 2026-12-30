@@ -81,11 +81,12 @@ namespace TaskbarGroups.Core
         /// The window to bring to the front instead of starting <paramref name="entry"/> once
         /// more: the one used last. Zero when it has to be started, either because it has none
         /// or because it asks its program for something of its own, as a shortcut to a page
-        /// does of the browser: a window of that program may be showing anything else.
+        /// does of the browser and a folder to start in of a console: a window of that
+        /// program may be showing anything else.
         /// </summary>
         public IntPtr WindowInsteadOf(ProgramShortcut entry)
         {
-            if (entry == null || !string.IsNullOrWhiteSpace(entry.Arguments)) return IntPtr.Zero;
+            if (entry == null || !string.IsNullOrWhiteSpace(entry.Arguments) || !string.IsNullOrWhiteSpace(entry.StartIn)) return IntPtr.Zero;
             var windows = Matching(entry, asItIs: true);
             return windows.Count > 0 ? windows[0].Handle : IntPtr.Zero;
         }

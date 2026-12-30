@@ -12,8 +12,8 @@ namespace TaskbarGroups.App;
 
 /// <summary>
 /// The per-app settings inside a group: the name shown in the panel, its icon,
-/// the arguments a program is started with, and whether it starts as
-/// administrator. Works on the <see cref="ProgramShortcut"/> it is given, and
+/// and how a program is started: its arguments, the folder it works in, the size
+/// its window opens at, and whether it starts as administrator. Works on the <see cref="ProgramShortcut"/> it is given, and
 /// only writes to it when the user saves.
 /// </summary>
 public partial class AppOptionsWindow : FluentWindow
@@ -36,6 +36,7 @@ public partial class AppOptionsWindow : FluentWindow
     {
         InitializeComponent();
         Helpers.AppTheme.Watch(this);
+        MaxHeight = SystemParameters.WorkArea.Height;
         _shortcut = shortcut;
         _defaultName = defaultName;
         _customIcon = shortcut.CustomIcon;
@@ -55,6 +56,8 @@ public partial class AppOptionsWindow : FluentWindow
         ProgramOnly.Visibility = program ? Visibility.Visible : Visibility.Collapsed;
         NotForThisKind.Visibility = program ? Visibility.Collapsed : Visibility.Visible;
         ArgsBox.Text = shortcut.Arguments ?? "";
+        StartInBox.Text = shortcut.StartIn ?? "";
+        WindowBox.SelectedIndex = Math.Max(0, Array.IndexOf(WindowSizes, shortcut.OpensAs));
         AdminToggle.IsChecked = shortcut.RunAsAdmin;
 
         // A separator only has its title, and with none it is just the line.
@@ -70,6 +73,35 @@ public partial class AppOptionsWindow : FluentWindow
         LookForWebApp(refreshIcon: false);
         UpdateIconButtons();
         _ready = true;
+    }
+
+    // In the order of the list. The first is as the program likes, which is not written down.
+    private static readonly string?[] WindowSizes = { null, WindowSize.Minimized, WindowSize.Maximized };
+
+    private void PickStartIn_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Microsoft.Win32.OpenFolderDialog { Title = Loc.Get("Loc_Editor_PickFolder") };
+        string now = ProgramStart.FolderAsked(StartInBox.Text);
+        if (now.Length == 0) now = ProgramStart.FolderOf(_shortcut.FilePath);
+        if (now.Length > 0) dialog.InitialDirectory = now;
+        if (dialog.ShowDialog(this) == true) StartInBox.Text = dialog.FolderName;
+    }
+
+    // With a folder that is not there the program starts in its own, without a word, so it
+    // is said here. Looked at on another thread: the drive may be asleep, or gone.
+    private async void StartInBox_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+    {
+        string typed = StartInBox.Text ?? "";
+        bool there = typed.Trim().Length == 0;
+        if (!there)
+        {
+            await Task.Delay(400);
+            if (typed != StartInBox.Text) return;
+            there = await Task.Run(() => Directory.Exists(ProgramStart.FolderAsked(typed)));
+            if (typed != StartInBox.Text) return;
+        }
+        StartInHint.SetResourceReference(System.Windows.Controls.TextBlock.TextProperty, there ? "Loc_AppOpt_StartInHint" : "Loc_AppOpt_StartInMissing");
+        StartInHint.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, there ? "TextFillColorSecondaryBrush" : "SystemFillColorCautionBrush");
     }
 
     private string CurrentArguments()
@@ -180,6 +212,9 @@ public partial class AppOptionsWindow : FluentWindow
         if (ProgramOnly.Visibility == Visibility.Visible)
         {
             _shortcut.Arguments = (ArgsBox.Text ?? "").Trim();
+            string folder = (StartInBox.Text ?? "").Trim();
+            _shortcut.StartIn = folder.Length > 0 ? folder : null;
+            _shortcut.OpensAs = WindowSizes[Math.Max(0, WindowBox.SelectedIndex)];
             _shortcut.RunAsAdmin = AdminToggle.IsChecked == true;
         }
         DialogResult = true;

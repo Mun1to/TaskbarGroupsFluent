@@ -9,6 +9,16 @@
         public string Arguments = "";
         public string WorkingDirectory = Paths.exeString;
 
+        /// <summary>
+        /// The folder the program works in, when the user gave it one; null for its own.
+        /// Not <see cref="WorkingDirectory"/>, which every group ever saved carries with
+        /// the folder of this app in it, and which nothing reads.
+        /// </summary>
+        public string StartIn { get; set; }
+
+        /// <summary>How its window opens, one of <see cref="WindowSize"/>; null for as it likes.</summary>
+        public string OpensAs { get; set; }
+
         /// <summary>Start the program elevated. Windows asks for consent every time.</summary>
         public bool RunAsAdmin { get; set; }
 
@@ -22,6 +32,13 @@
         /// same, and a version from before it ignores it and shows the automatic one.
         /// </summary>
         public string CustomIcon { get; set; }
+
+        /// <summary>
+        /// Whether it asks for more than being opened, which only a program can be given:
+        /// Windows opens what comes from its own list with none of this.
+        /// </summary>
+        public bool HasStartOptions
+            => !string.IsNullOrWhiteSpace(Arguments) || !string.IsNullOrWhiteSpace(StartIn) || !string.IsNullOrEmpty(OpensAs) || RunAsAdmin;
 
         // Read-only, so the XML serializer leaves it out of ObjectData.xml.
         public bool HasCustomIcon => !string.IsNullOrEmpty(CustomIcon);

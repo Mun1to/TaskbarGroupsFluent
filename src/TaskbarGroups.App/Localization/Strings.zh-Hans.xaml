@@ -169,9 +169,17 @@
     <s:String x:Key="Loc_AppOpt_NameHint">显示在面板图标下方的名称。留空则使用应用原名。</s:String>
     <s:String x:Key="Loc_AppOpt_Args">启动参数</s:String>
     <s:String x:Key="Loc_AppOpt_ArgsHint">启动时传给程序的参数，例如 --incognito 或要打开的文件路径。</s:String>
+    <s:String x:Key="Loc_AppOpt_StartIn">起始位置</s:String>
+    <s:String x:Key="Loc_AppOpt_StartInHint">程序运行时所在的文件夹。留空则使用程序自己的文件夹。</s:String>
+    <s:String x:Key="Loc_AppOpt_StartInMissing">目前找不到该文件夹，程序将使用自己的文件夹。</s:String>
+    <s:String x:Key="Loc_AppOpt_Window">窗口</s:String>
+    <s:String x:Key="Loc_AppOpt_WindowNormal">常规</s:String>
+    <s:String x:Key="Loc_AppOpt_WindowMinimized">最小化</s:String>
+    <s:String x:Key="Loc_AppOpt_WindowMaximized">最大化</s:String>
+    <s:String x:Key="Loc_AppOpt_WindowHint">打开时的窗口状态。有些程序始终按自己的方式打开。</s:String>
     <s:String x:Key="Loc_AppOpt_Admin">以管理员身份运行</s:String>
     <s:String x:Key="Loc_AppOpt_AdminHint">Windows 每次启动此程序时都会请求授权。</s:String>
-    <s:String x:Key="Loc_AppOpt_NotForStore">商店应用、网页链接、游戏链接和文件夹都由 Windows 打开，不支持启动参数或以管理员身份运行。</s:String>
+    <s:String x:Key="Loc_AppOpt_NotForStore">商店应用、网页链接、游戏链接和文件夹都由 Windows 打开，因此无法更改其启动方式。</s:String>
     <s:String x:Key="Loc_AppOpt_Save">保存</s:String>
     <s:String x:Key="Loc_AppOpt_SeparatorPlaceholder">无标题</s:String>
     <s:String x:Key="Loc_AppOpt_SeparatorHint">显示在分隔线中间的文字。留空则仅显示分隔线。</s:String>
@@ -289,7 +297,7 @@
     <s:String x:Key="Loc_AppOpt_Icon">图标</s:String>
     <s:String x:Key="Loc_AppOpt_PickIcon">选择图标…</s:String>
     <s:String x:Key="Loc_AppOpt_AutoIcon">使用自动图标</s:String>
-    <s:String x:Key="Loc_AppOpt_IconHint">可使用图片（.png、.ico 或 .svg），也可以使用程序（.exe）或库文件（.dll 或 .icl）中的图标。</s:String>
+    <s:String x:Key="Loc_AppOpt_IconHint">图片（.png、.ico、.svg）或程序的图标（.exe、.dll、.icl）。</s:String>
     <s:String x:Key="Loc_AppOpt_PickIconTitle">为应用选择图标</s:String>
     <s:String x:Key="Loc_AppOpt_IconFilter">图标和图片</s:String>
     <s:String x:Key="Loc_AppOpt_IconLoadFail">无法从该文件读取图标。</s:String>

@@ -1956,7 +1956,11 @@ public partial class PopupWindow : Window
         if (program is not null)
             lines.Add(new(ItemMenu.AdminGlyph, ItemMenu.RunAsAdmin, () =>
             {
-                Launch(new ProgramShortcut { FilePath = program, name = entry.name, Arguments = entry.Arguments, RunAsAdmin = true });
+                Launch(new ProgramShortcut
+                {
+                    FilePath = program, name = entry.name, Arguments = entry.Arguments,
+                    StartIn = entry.StartIn, OpensAs = entry.OpensAs, RunAsAdmin = true
+                });
                 Root.CloseOnce();
             }));
         if (file is not null)
@@ -2141,11 +2145,11 @@ public partial class PopupWindow : Window
             }
             else if (ps.isWindowsApp)
             {
-                // Picked from the app list. A desktop app with arguments or an
-                // administrator start goes through its Start menu shortcut, which
-                // takes both; Store apps have none and, like any app without
-                // either, open through Windows as the Start menu does.
-                string? desktop = NeedsOwnStart(ps) ? AppCatalog.DesktopLaunchPath(ps.FilePath) : null;
+                // Picked from the app list. A desktop app with options of its own, such as
+                // arguments or an administrator start, goes through its Start menu
+                // shortcut, which takes them; Store apps have none and, like any app
+                // without options, open through Windows as the Start menu does.
+                string? desktop = ps.HasStartOptions ? AppCatalog.DesktopLaunchPath(ps.FilePath) : null;
                 if (desktop is not null)
                 {
                     Launches.Start(ProgramStart.For(desktop, ps));
@@ -2172,7 +2176,4 @@ public partial class PopupWindow : Window
     }
 
     private static readonly LaunchTrace Launches = new();
-
-    private static bool NeedsOwnStart(ProgramShortcut ps)
-        => !string.IsNullOrWhiteSpace(ps.Arguments) || ps.RunAsAdmin;
 }

@@ -99,6 +99,7 @@ public class RunningProgramsTests : IDisposable
         Assert.Equal(0, open.WindowInsteadOf(Program(Link("Page", browser, "Chrome", "https://example.com"))));
         Assert.Equal(0, open.WindowInsteadOf(Program(Link("Own page", browser, "", "https://example.com"))));
         Assert.Equal(0, open.WindowInsteadOf(new ProgramShortcut { FilePath = browser, name = "x", Arguments = "https://example.com" }));
+        Assert.Equal(0, open.WindowInsteadOf(new ProgramShortcut { FilePath = browser, name = "x", StartIn = @"D:\Work" }));
         // A web app has a window of its own, whatever its shortcut passes to the browser.
         Assert.Equal(2, open.WindowInsteadOf(Program(Link("Mail", browser, "Chrome._crx_mail", "--app-id=mail"))));
         // The mark is another matter: its program is open.
