@@ -119,7 +119,7 @@ public partial class PopupWindow
         var app = new PreviewPlace.Box((int)a.X, (int)a.Y, (int)b.X, (int)b.Y);
         var others = Family().Where(w => !ReferenceEquals(w, panel)).Select(BoxOf).ToList();
 
-        _preview ??= new PreviewWindow(this, _isDark, _tint, GoToWindow);
+        _preview ??= new PreviewWindow(this, _isDark, _tint, _look == PanelLooks.Glass, GoToWindow);
         // Lit while its windows are out, as the entry of an open subgroup is.
         Light(button);
         bool named = panel._category.ShowLabels || PanelLayouts.IsList(panel._category.PanelLayout);

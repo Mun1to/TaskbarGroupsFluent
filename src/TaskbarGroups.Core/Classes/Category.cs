@@ -67,6 +67,9 @@ namespace TaskbarGroups.Core
         /// </summary>
         public int TextScale = 100;
 
+        /// <summary>What the flyout is made of, one of <see cref="PanelLooks"/>; empty for what the settings say.</summary>
+        public string PanelLook = "";
+
         /// <summary>
         /// The taskbar icon is built from the first apps in the group rather than
         /// picked by the user, so it has to be rebuilt whenever those apps change.
@@ -115,7 +118,8 @@ namespace TaskbarGroups.Core
             ShowHeader = look.ShowHeader,
             HeaderPosition = look.HeaderPosition,
             IconScale = look.IconScale,
-            TextScale = look.TextScale
+            TextScale = look.TextScale,
+            PanelLook = look.PanelLook
         };
 
         Regex specialCharRegex = new Regex("[*'\",_&#^@]");
@@ -169,6 +173,7 @@ namespace TaskbarGroups.Core
                 this.HeaderPosition = category.HeaderPosition;
                 this.IconScale = category.IconScale;
                 this.TextScale = category.TextScale;
+                this.PanelLook = category.PanelLook ?? "";
                 this.GridIcon = category.GridIcon;
                 this.FolderSource = category.FolderSource ?? "";
                 this.ShowInTray = category.ShowInTray;

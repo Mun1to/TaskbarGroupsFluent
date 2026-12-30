@@ -159,6 +159,8 @@
     <s:String x:Key="Loc_Editor_SortTip">Puts the apps in order by name. Separators stay where they are, and each section is sorted on its own.</s:String>
     <s:String x:Key="Loc_Editor_SortDone">They are already in order.</s:String>
     <s:String x:Key="Loc_Editor_SortIcon">The group's icon is made from its first apps, so it changes with them.</s:String>
+    <s:String x:Key="Loc_Editor_Look">Look</s:String>
+    <s:String x:Key="Loc_Editor_LookDefault">As in settings</s:String>
     <s:String x:Key="Loc_Editor_AppOptions">App options</s:String>
     <s:String x:Key="Loc_Editor_Group">Group</s:String>
     <s:String x:Key="Loc_Editor_GroupTip">Add another group, which opens next to this panel like a submenu</s:String>
@@ -281,6 +283,11 @@
     <s:String x:Key="Loc_Settings_DelayFast">Fast</s:String>
     <s:String x:Key="Loc_Settings_DelayNormal">Normal</s:String>
     <s:String x:Key="Loc_Settings_DelayRelaxed">Relaxed</s:String>
+    <s:String x:Key="Loc_Settings_LookTitle">Panel look</s:String>
+    <s:String x:Key="Loc_Settings_LookSubtitle">For every group. Each group can also have its own.</s:String>
+    <s:String x:Key="Loc_Look_Glass">Glass</s:String>
+    <s:String x:Key="Loc_Look_Solid">Solid</s:String>
+    <s:String x:Key="Loc_Look_Accent">Windows color</s:String>
     <s:String x:Key="Loc_Settings_AnimateTitle">Panel animation</s:String>
     <s:String x:Key="Loc_Settings_AnimateSubtitle">How a group comes and goes: rising a little, or from behind the taskbar. With Windows' animations off, nothing moves.</s:String>
     <s:String x:Key="Loc_Settings_AnimateNone">None</s:String>

@@ -10,12 +10,16 @@ namespace TaskbarGroups.Background.Helpers;
 
 /// <summary>
 /// The look of a window of the panel: glass and round corners on Windows 11, and an
-/// opaque square one on Windows 10 or with transparency effects switched off.
+/// opaque square one on Windows 10. With transparency effects switched off, or when the
+/// user wants it so, it is opaque on Windows 11 too.
 /// </summary>
 internal static class PanelGlass
 {
-    /// <summary>Dresses a window that has a handle already, with <paramref name="root"/> as its whole content.</summary>
-    public static void Dress(Window window, Border root, bool isDark, Color tint)
+    /// <summary>
+    /// Dresses a window that has a handle already, with <paramref name="root"/> as its whole
+    /// content. A window dressed before changes from one look to the other.
+    /// </summary>
+    public static void Dress(Window window, Border root, bool isDark, Color tint, bool wantsGlass)
     {
         IntPtr hwnd = new WindowInteropHelper(window).Handle;
         bool glass = false;
@@ -26,7 +30,8 @@ internal static class PanelGlass
             DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref dark, sizeof(int));
             int round = DWMWCP_ROUND;
             DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref round, sizeof(int));
-            glass = TransparencyEffectsOn() && ApplyAcrylicBlur(hwnd, isDark, tint);
+            glass = wantsGlass && TransparencyEffectsOn() && ApplyAcrylicBlur(hwnd, isDark, tint);
+            if (!glass) SetAccent(hwnd, default);
         }
 
         if (glass)
@@ -38,6 +43,7 @@ internal static class PanelGlass
         else
         {
             // No glass: opaque so nothing shows through (avoids a black backdrop).
+            if (HwndSource.FromHwnd(hwnd)?.CompositionTarget is { } target) target.BackgroundColor = Color.FromRgb(tint.R, tint.G, tint.B);
             var solid = new SolidColorBrush(Color.FromArgb(255, tint.R, tint.G, tint.B));
             window.Background = solid;
             root.Background = solid;
@@ -67,7 +73,11 @@ internal static class PanelGlass
             // AABBGGRR, the byte order the accent policy expects.
             GradientColor = (uint)(alpha << 24 | tint.B << 16 | tint.G << 8 | tint.R)
         };
+        return SetAccent(hwnd, accent);
+    }
 
+    private static bool SetAccent(IntPtr hwnd, AccentPolicy accent)
+    {
         int size = Marshal.SizeOf<AccentPolicy>();
         IntPtr ptr = Marshal.AllocHGlobal(size);
         try

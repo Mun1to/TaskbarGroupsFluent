@@ -28,6 +28,10 @@ public partial class SettingsWindow : FluentWindow
         InstantToggle.IsChecked = Settings.settingInfo.instantOpen;
         TrayIconToggle.IsChecked = !Settings.settingInfo.hideTrayIcon;
         DelayBox.SelectedIndex = HoverDelay.Closest(Settings.settingInfo.hoverDelayMs);
+        LookBox.Items.Add(Loc.Get("Loc_Look_Glass"));
+        LookBox.Items.Add(Loc.Get("Loc_Look_Solid"));
+        LookBox.Items.Add(Loc.Get("Loc_Look_Accent"));
+        LookBox.SelectedIndex = System.Array.IndexOf(PanelLooks.All, PanelLooks.Of(null));
         AnimationBox.Items.Add(Loc.Get("Loc_Settings_AnimateNone"));
         AnimationBox.Items.Add(Loc.Get("Loc_Settings_AnimatePeek"));
         AnimationBox.Items.Add(Loc.Get("Loc_Settings_AnimateRise"));
@@ -119,6 +123,14 @@ public partial class SettingsWindow : FluentWindow
     }
 
     // Only stored: every panel reads it as it shows, the warm one included.
+    private void LookBox_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading || LookBox.SelectedIndex < 0) return;
+
+        Settings.settingInfo.panelLook = PanelLooks.All[LookBox.SelectedIndex];
+        Settings.writeXML();
+    }
+
     private void AnimationBox_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (_loading) return;

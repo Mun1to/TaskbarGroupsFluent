@@ -159,6 +159,8 @@
     <s:String x:Key="Loc_Editor_SortTip">Pone las apps en orden por su nombre. Los separadores se quedan donde están y cada parte se ordena por su lado.</s:String>
     <s:String x:Key="Loc_Editor_SortDone">Ya están en orden.</s:String>
     <s:String x:Key="Loc_Editor_SortIcon">El icono del grupo está hecho con sus primeras apps, así que cambia con ellas.</s:String>
+    <s:String x:Key="Loc_Editor_Look">Aspecto</s:String>
+    <s:String x:Key="Loc_Editor_LookDefault">Como en los ajustes</s:String>
     <s:String x:Key="Loc_Editor_AppOptions">Opciones de la app</s:String>
     <s:String x:Key="Loc_Editor_Group">Grupo</s:String>
     <s:String x:Key="Loc_Editor_GroupTip">Añadir otro grupo, que se abre al lado de este panel, como un submenú</s:String>
@@ -281,6 +283,11 @@
     <s:String x:Key="Loc_Settings_DelayFast">Rápido</s:String>
     <s:String x:Key="Loc_Settings_DelayNormal">Normal</s:String>
     <s:String x:Key="Loc_Settings_DelayRelaxed">Relajado</s:String>
+    <s:String x:Key="Loc_Settings_LookTitle">Aspecto del panel</s:String>
+    <s:String x:Key="Loc_Settings_LookSubtitle">Para todos los grupos. Cada grupo puede tener también el suyo.</s:String>
+    <s:String x:Key="Loc_Look_Glass">Cristal</s:String>
+    <s:String x:Key="Loc_Look_Solid">Sólido</s:String>
+    <s:String x:Key="Loc_Look_Accent">Color de Windows</s:String>
     <s:String x:Key="Loc_Settings_AnimateTitle">Animación del panel</s:String>
     <s:String x:Key="Loc_Settings_AnimateSubtitle">Cómo entra y sale un grupo: asomando un poco o desde detrás de la barra. Sin las animaciones de Windows, nada se mueve.</s:String>
     <s:String x:Key="Loc_Settings_AnimateNone">Ninguna</s:String>

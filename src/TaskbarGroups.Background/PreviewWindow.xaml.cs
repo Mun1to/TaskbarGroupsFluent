@@ -25,6 +25,7 @@ public partial class PreviewWindow : Window
 {
     private readonly bool _isDark;
     private readonly Color _tint;
+    private readonly bool _glass;
     private readonly Action<IntPtr> _goTo;
     private readonly Dictionary<PreviewCard, IntPtr> _pictures = new();
     private List<PreviewCard> _cards = new();
@@ -33,11 +34,12 @@ public partial class PreviewWindow : Window
     internal static Action<IntPtr>? Made { get; set; }
 
     /// <param name="goTo">Run with the window that was picked.</param>
-    internal PreviewWindow(PopupWindow panel, bool isDark, Color tint, Action<IntPtr> goTo)
+    internal PreviewWindow(PopupWindow panel, bool isDark, Color tint, bool glass, Action<IntPtr> goTo)
     {
         InitializeComponent();
         _isDark = isDark;
         _tint = tint;
+        _glass = glass;
         _goTo = goTo;
         Resources.MergedDictionaries.Add(panel.Resources);
         // Owned, so it stays over the panel and goes with it.
@@ -64,7 +66,7 @@ public partial class PreviewWindow : Window
             handled = true;
             return MA_NOACTIVATE;
         });
-        PanelGlass.Dress(this, RootBorder, _isDark, _tint);
+        PanelGlass.Dress(this, RootBorder, _isDark, _tint, _glass);
         Made?.Invoke(Handle);
     }
 

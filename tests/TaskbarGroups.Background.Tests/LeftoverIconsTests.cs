@@ -404,6 +404,7 @@ public class LeftoverIconsTests
             late = new Late(place.X, before, after, Across());
 
             await OpenFromTheDesktop(panel);
+            await WearLooks(panel, button);
             await ClickOnIt(panel, button, clicked);
             await RestOnApps(panel, button);
             app.Shutdown();
@@ -468,6 +469,38 @@ public class LeftoverIconsTests
         {
             DesktopIcons.Ask = DesktopIcons.AskExplorer;
             PopupWindow.MouseForTests = null;
+            panel.HideForReuse();
+        }
+    }
+
+    [Fact] // The same warm panel, from one look to another and back.
+    public void ThePanelIsPaintedInTheLookOfItsGroup()
+    {
+        _ = Panel.Value;
+        Assert.Equal(new[] { "glass", "solid", "accent", "glass", "solid" }, _looks.Select(l => l.Look));
+        Assert.All(_looks, l => Assert.InRange(l.Red, Enough, int.MaxValue));
+        foreach (var (look, seen, _) in _looks)
+        {
+            Color wanted = PanelLooks.Colours(look, UiPreferences.IsLight()).Back;
+            if (look == PanelLooks.Glass) Assert.NotEqual(PanelLooks.Colours(PanelLooks.Accent, false).Back.ToArgb(), seen.ToArgb());
+            else Assert.Equal((look, wanted.ToArgb()), (look, seen.ToArgb()));
+        }
+    }
+
+    private static readonly List<(string Look, Color Seen, int Red)> _looks = new();
+
+    private static async Task WearLooks(PopupWindow panel, HoverAnchor button)
+    {
+        foreach (string look in new[] { PanelLooks.Glass, PanelLooks.Solid, PanelLooks.Accent, PanelLooks.Glass, PanelLooks.Solid })
+        {
+            Category group = Read("Red");
+            group.PanelLook = look;
+            panel.ShowFor(group, button);
+            KeepOpen(panel);
+            await Until(() => !panel.IsParked && !Moving(panel));
+            await Task.Delay(100);
+            using (Bitmap shot = Shoot(Handle(panel)))
+                _looks.Add((look, shot.GetPixel(shot.Width / 2, shot.Height - 5), Look(Handle(panel)).Red));
             panel.HideForReuse();
         }
     }
@@ -691,18 +724,23 @@ public class LeftoverIconsTests
         }
     }
 
-    // How much red and how much blue there is in the window, as Windows has it.
-    private static unsafe (int Red, int Blue) Look(IntPtr hwnd)
+    // What is in the window, as Windows has it.
+    private static Bitmap Shoot(IntPtr hwnd)
     {
         GetWindowRect(hwnd, out RECT r);
-        int w = r.Right - r.Left, h = r.Bottom - r.Top, red = 0, blue = 0;
-        using var shot = new Bitmap(w, h, PixelFormat.Format32bppArgb);
-        using (Graphics g = Graphics.FromImage(shot))
-        {
-            IntPtr dc = g.GetHdc();
-            PrintWindow(hwnd, dc, PW_RENDERFULLCONTENT);
-            g.ReleaseHdc(dc);
-        }
+        var shot = new Bitmap(r.Right - r.Left, r.Bottom - r.Top, PixelFormat.Format32bppArgb);
+        using Graphics g = Graphics.FromImage(shot);
+        IntPtr dc = g.GetHdc();
+        PrintWindow(hwnd, dc, PW_RENDERFULLCONTENT);
+        g.ReleaseHdc(dc);
+        return shot;
+    }
+
+    // How much red and how much blue there is in it.
+    private static unsafe (int Red, int Blue) Look(IntPtr hwnd)
+    {
+        using Bitmap shot = Shoot(hwnd);
+        int w = shot.Width, h = shot.Height, red = 0, blue = 0;
         BitmapData bits = shot.LockBits(new Rectangle(0, 0, w, h), ImageLockMode.ReadOnly, shot.PixelFormat);
         for (int y = 0; y < h; y += 2)
         {

@@ -76,6 +76,8 @@ public partial class PopupWindow : Window
     // more and no click of its own, it would otherwise go by the mouse.
     private (int X, int Y)? _heldAt;
 
+    private string _look = "";
+    private bool _darkMenus;
     private Color _tint = Color.FromRgb(0x20, 0x20, 0x20);
     private bool _isDark = true;
     private DispatcherTimer? _guard;
@@ -274,11 +276,24 @@ public partial class PopupWindow : Window
 
     // Follow the Windows light/dark setting: a light panel with dark text under a
     // light theme, a dark panel with white text under a dark one. The template
-    // binds text/border/hover to these window resources via DynamicResource.
+    // binds text/border/hover to these window resources via DynamicResource. In every
+    // showing, since a warm panel goes from one group to another, each with its look, and
+    // lives through the changes of Windows' own colours.
     private void ApplyTheme()
     {
-        _isDark = !IsLightTheme();
-        _tint = _isDark ? Color.FromRgb(0x20, 0x20, 0x20) : Color.FromRgb(0xF3, 0xF3, 0xF3);
+        bool light = IsLightTheme();
+        string look = PanelLooks.Of(_category.PanelLook);
+        var (back, dark) = PanelLooks.Colours(look, light);
+        Color tint = Color.FromRgb(back.R, back.G, back.B);
+        if (look == _look && tint == _tint && dark == _isDark && _darkMenus == !light) return;
+        (_look, _tint, _isDark, _darkMenus) = (look, tint, dark, !light);
+
+        IntPtr hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd != IntPtr.Zero) PanelGlass.Dress(this, RootBorder, _isDark, _tint, look == PanelLooks.Glass);
+        // It was made in the colours of before.
+        HidePreview();
+        _preview?.Close();
+        _preview = null;
 
         Resources["FlyoutTextBrush"] = Frozen(_isDark ? Colors.White : Color.FromRgb(0x1A, 0x1A, 0x1A));
         Resources["FlyoutBorderBrush"] = Frozen(_isDark
@@ -291,7 +306,7 @@ public partial class PopupWindow : Window
             ? Color.FromArgb(0x55, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x40, 0x00, 0x00, 0x00));
         // The mark of an open program, in the shade of the accent the taskbar uses, and
         // of a minimized one, in its grey.
-        var accent = WindowsAccent.Shade(_isDark ? 2 : -1);
+        var accent = WindowsAccent.Shade(look == PanelLooks.Accent ? 3 : _isDark ? 2 : -1);
         Resources["FlyoutRunningBrush"] = Frozen(Color.FromRgb(accent.R, accent.G, accent.B));
         Resources["FlyoutMinimizedBrush"] = Frozen(_isDark
             ? Color.FromArgb(0xB4, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x90, 0x00, 0x00, 0x00));
@@ -417,7 +432,7 @@ public partial class PopupWindow : Window
         TakeFocus();
 
         System.Windows.Controls.ContextMenu? menu = null;
-        menu = ItemMenu.Ask(this, all.Question, ItemMenu.Open, ItemMenu.Cancel, _isDark, yes =>
+        menu = ItemMenu.Ask(this, all.Question, ItemMenu.Open, ItemMenu.Cancel, _darkMenus, yes =>
         {
             menu!.IsOpen = false;
             if (!yes) { EndQuestion(); return; }
@@ -493,7 +508,7 @@ public partial class PopupWindow : Window
         // waiting off every screen, showed there all the time and switched to nothing.
         SetWindowLong(hwnd, GWL_EXSTYLE, GetWindowLong(hwnd, GWL_EXSTYLE) | WS_EX_TOOLWINDOW);
 
-        PanelGlass.Dress(this, RootBorder, _isDark, _tint);
+        PanelGlass.Dress(this, RootBorder, _isDark, _tint, _look == PanelLooks.Glass);
     }
 
     // WPF sizes the window once while it is still creating it, and at that moment
@@ -997,6 +1012,7 @@ public partial class PopupWindow : Window
         // comes in is read on every showing.
         Settings.Reload();
 
+        ApplyTheme();
         LoadItems();
         ApplyAppearance();
         FitToContent();
@@ -2075,7 +2091,7 @@ public partial class PopupWindow : Window
         TakeFocus();
 
         System.Windows.Controls.ContextMenu? menu = null;
-        menu = ItemMenu.Build(this, lines, _isDark, run =>
+        menu = ItemMenu.Build(this, lines, _darkMenus, run =>
         {
             menu!.IsOpen = false;
             Dispatcher.BeginInvoke(run, DispatcherPriority.Background);
@@ -2116,7 +2132,7 @@ public partial class PopupWindow : Window
 
         bool ran;
         _menuOpen = true;
-        try { ran = ShellContextMenu.Show(hwnd, name, x, y, _isDark, extra); }
+        try { ran = ShellContextMenu.Show(hwnd, name, x, y, _darkMenus, extra); }
         finally { _menuOpen = false; }
 
         if (ran) { _ranCommand = true; Root.CloseOnce(); return; }

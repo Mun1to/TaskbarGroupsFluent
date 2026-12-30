@@ -175,6 +175,10 @@ namespace TaskbarGroups.Core
         [XmlElement]
         public bool hideTrayIcon { get; set; } = false;
 
+        /// <summary>What the panel is made of, one of <see cref="PanelLooks"/>. A group can have its own.</summary>
+        [XmlElement]
+        public string panelLook { get; set; } = PanelLooks.Glass;
+
         /// <summary>
         /// How the panel comes and goes, one of <see cref="PanelAnimation"/>. None by
         /// default: it is a matter of taste, and the panel has always appeared at once.

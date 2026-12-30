@@ -159,6 +159,8 @@
     <s:String x:Key="Loc_Editor_SortTip">按名称排列应用。分隔线保持原位，每个部分单独排序。</s:String>
     <s:String x:Key="Loc_Editor_SortDone">已按顺序排列。</s:String>
     <s:String x:Key="Loc_Editor_SortIcon">分组图标由前几个应用组成，因此会随之改变。</s:String>
+    <s:String x:Key="Loc_Editor_Look">外观</s:String>
+    <s:String x:Key="Loc_Editor_LookDefault">与设置相同</s:String>
     <s:String x:Key="Loc_Editor_AppOptions">应用选项</s:String>
     <s:String x:Key="Loc_Editor_Group">分组</s:String>
     <s:String x:Key="Loc_Editor_GroupTip">添加另一个分组作为子菜单，在当前面板旁展开</s:String>
@@ -281,6 +283,11 @@
     <s:String x:Key="Loc_Settings_DelayFast">短</s:String>
     <s:String x:Key="Loc_Settings_DelayNormal">标准</s:String>
     <s:String x:Key="Loc_Settings_DelayRelaxed">长</s:String>
+    <s:String x:Key="Loc_Settings_LookTitle">面板外观</s:String>
+    <s:String x:Key="Loc_Settings_LookSubtitle">适用于所有分组，每个分组也可以单独设置。</s:String>
+    <s:String x:Key="Loc_Look_Glass">玻璃</s:String>
+    <s:String x:Key="Loc_Look_Solid">纯色</s:String>
+    <s:String x:Key="Loc_Look_Accent">Windows 主题色</s:String>
     <s:String x:Key="Loc_Settings_AnimateTitle">面板动画</s:String>
     <s:String x:Key="Loc_Settings_AnimateSubtitle">展开和收起时，面板可轻轻浮起，也可像“开始”菜单一样从任务栏滑出。关闭 Windows 动画效果时将不播放动画。</s:String>
     <s:String x:Key="Loc_Settings_AnimateNone">无</s:String>

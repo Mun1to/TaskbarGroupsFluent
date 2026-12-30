@@ -14,7 +14,7 @@ public partial class GroupEditorWindow
     /// <summary>All that the editor holds. An entry of the list is never changed, only put in place of another.</summary>
     private sealed record EditorState(
         string Name, ShortcutEntry[] Apps, DrawingImage? Icon, bool GridIcon, bool IconFromFolder, bool ShowsFolder, string Folder,
-        string Layout, int Columns, int IconSize, int TextSize, bool Labels, bool Header, int HeaderAt, bool InTray)
+        string Layout, int Columns, int IconSize, int TextSize, int Look, bool Labels, bool Header, int HeaderAt, bool InTray)
     {
         public static bool Same(EditorState a, EditorState b) => a.Apps.SequenceEqual(b.Apps) && a with { Apps = b.Apps } == b;
 
@@ -28,7 +28,7 @@ public partial class GroupEditorWindow
 
     private EditorState Now() => new(
         NameTextBox.Text ?? "", _shortcuts.ToArray(), _groupImage, _gridIcon, _iconFromFolder, FolderMode, _folderSource,
-        SelectedLayout(), ColumnsCombo.SelectedIndex, IconSizeCombo.SelectedIndex, TextSizeCombo.SelectedIndex,
+        SelectedLayout(), ColumnsCombo.SelectedIndex, IconSizeCombo.SelectedIndex, TextSizeCombo.SelectedIndex, LookCombo.SelectedIndex,
         LabelsToggle.IsChecked == true, HeaderToggle.IsChecked == true, HeaderPositionCombo.SelectedIndex, TrayToggle.IsChecked == true);
 
     // Later, once all that one thing the user did has changed is in: picking a folder gives
@@ -100,6 +100,7 @@ public partial class GroupEditorWindow
             ColumnsCombo.SelectedIndex = state.Columns;
             IconSizeCombo.SelectedIndex = state.IconSize;
             TextSizeCombo.SelectedIndex = state.TextSize;
+            LookCombo.SelectedIndex = state.Look;
             LabelsToggle.IsChecked = state.Labels;
             HeaderToggle.IsChecked = state.Header;
             HeaderPositionCombo.SelectedIndex = state.HeaderAt;

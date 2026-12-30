@@ -357,14 +357,14 @@
                         <Grid x:Name="ColumnsRow" Margin="0,0,0,10">
                             <TextBlock Text="{DynamicResource Loc_Editor_Columns}" VerticalAlignment="Center"
                                        Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                            <ComboBox x:Name="ColumnsCombo" HorizontalAlignment="Right" MinWidth="150"
+                            <ComboBox x:Name="ColumnsCombo" HorizontalAlignment="Right" MinWidth="170"
                                       SelectionChanged="PanelOption_Changed" />
                         </Grid>
 
                         <Grid Margin="0,0,0,12">
                             <TextBlock Text="{DynamicResource Loc_Editor_IconSize}" VerticalAlignment="Center"
                                        Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                            <ComboBox x:Name="IconSizeCombo" HorizontalAlignment="Right" MinWidth="150"
+                            <ComboBox x:Name="IconSizeCombo" HorizontalAlignment="Right" MinWidth="170"
                                       SelectionChanged="PanelOption_Changed" />
                         </Grid>
 
@@ -372,7 +372,14 @@
                         <Grid x:Name="TextSizeRow" Margin="0,0,0,12">
                             <TextBlock Text="{DynamicResource Loc_Editor_TextSize}" VerticalAlignment="Center"
                                        Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                            <ComboBox x:Name="TextSizeCombo" HorizontalAlignment="Right" MinWidth="150"
+                            <ComboBox x:Name="TextSizeCombo" HorizontalAlignment="Right" MinWidth="170"
+                                      SelectionChanged="PanelOption_Changed" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,12">
+                            <TextBlock Text="{DynamicResource Loc_Editor_Look}" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            <ComboBox x:Name="LookCombo" HorizontalAlignment="Right" MinWidth="170"
                                       SelectionChanged="PanelOption_Changed" />
                         </Grid>
 
@@ -383,7 +390,7 @@
                         <Grid x:Name="HeaderPositionRow" Margin="0,10,0,0">
                             <TextBlock Text="{DynamicResource Loc_Editor_HeaderPosition}" VerticalAlignment="Center"
                                        Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                            <ComboBox x:Name="HeaderPositionCombo" HorizontalAlignment="Right" MinWidth="150"
+                            <ComboBox x:Name="HeaderPositionCombo" HorizontalAlignment="Right" MinWidth="170"
                                       SelectionChanged="PanelOption_Changed" />
                         </Grid>
 

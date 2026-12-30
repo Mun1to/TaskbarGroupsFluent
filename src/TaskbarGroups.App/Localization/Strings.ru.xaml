@@ -159,6 +159,8 @@
     <s:String x:Key="Loc_Editor_SortTip">Расставляет приложения по названию. Разделители остаются на месте, каждая часть сортируется отдельно.</s:String>
     <s:String x:Key="Loc_Editor_SortDone">Уже по порядку.</s:String>
     <s:String x:Key="Loc_Editor_SortIcon">Значок группы составлен из её первых приложений, поэтому он изменится вместе с ними.</s:String>
+    <s:String x:Key="Loc_Editor_Look">Вид</s:String>
+    <s:String x:Key="Loc_Editor_LookDefault">Как в настройках</s:String>
     <s:String x:Key="Loc_Editor_AppOptions">Настройки приложения</s:String>
     <s:String x:Key="Loc_Editor_Group">Группа</s:String>
     <s:String x:Key="Loc_Editor_GroupTip">Добавить другую группу, которая открывается рядом с этой панелью, как подменю</s:String>
@@ -281,6 +283,11 @@
     <s:String x:Key="Loc_Settings_DelayFast">Короткая</s:String>
     <s:String x:Key="Loc_Settings_DelayNormal">Обычная</s:String>
     <s:String x:Key="Loc_Settings_DelayRelaxed">Длинная</s:String>
+    <s:String x:Key="Loc_Settings_LookTitle">Вид панели</s:String>
+    <s:String x:Key="Loc_Settings_LookSubtitle">Для всех групп. У каждой группы может быть и свой.</s:String>
+    <s:String x:Key="Loc_Look_Glass">Стекло</s:String>
+    <s:String x:Key="Loc_Look_Solid">Сплошной</s:String>
+    <s:String x:Key="Loc_Look_Accent">Цвет Windows</s:String>
     <s:String x:Key="Loc_Settings_AnimateTitle">Анимация панели</s:String>
     <s:String x:Key="Loc_Settings_AnimateSubtitle">Как появляется и исчезает группа: слегка приподнимаясь или из-за панели задач. Без анимации Windows ничего не двигается.</s:String>
     <s:String x:Key="Loc_Settings_AnimateNone">Нет</s:String>
