@@ -340,6 +340,14 @@ public partial class App : Application
             return;
         }
 
+        if (message == "wake")
+        {
+            // Queued, not done here: the channel is busy until this returns, and a click
+            // that finds it busy for too long gives this panel up.
+            window.Dispatcher.BeginInvoke(window.Wake, System.Windows.Threading.DispatcherPriority.Background);
+            return;
+        }
+
         if (FlyoutChannel.TryParseClick(message, out string clicked, out var origin, out bool fromTray))
         {
             ShowGroup(window, clicked, null, origin, fromTray);

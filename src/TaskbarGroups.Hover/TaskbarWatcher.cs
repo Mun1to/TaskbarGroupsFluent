@@ -189,16 +189,19 @@ internal sealed class TaskbarWatcher : IDisposable
                 if (hover && DateTime.UtcNow - _cachedAt > ApproachRefresh)
                     RefreshButtons(near);
                 _warm.KeepReady(keep);
+                _warm.Wake();
             }
-            else if (!keep)
+            else
             {
-                _warm.ReleaseIfIdle();
+                _warm.LetSleep();
+                if (!keep) _warm.ReleaseIfIdle();
             }
 
             return;
         }
 
         _warm.KeepReady(keep);
+        _warm.Wake();
         if (!hover)
         {
             _hovered = null;

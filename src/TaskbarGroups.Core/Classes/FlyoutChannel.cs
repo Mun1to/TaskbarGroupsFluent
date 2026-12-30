@@ -113,6 +113,13 @@ namespace TaskbarGroups.Core
         public static EventWaitHandle CreateReady()
             => new EventWaitHandle(true, EventResetMode.ManualReset, ReadyName);
 
+        /// <summary>
+        /// Tells a warm flyout that the cursor is on its way to the taskbar, so it can take
+        /// back the memory it handed to Windows before a click has to wait for it. One from
+        /// before this message existed takes no notice.
+        /// </summary>
+        public static bool Wake(int timeoutMs = 200) => Send("wake", timeoutMs);
+
         /// <summary>Asks a warm flyout to put its panel away but stay loaded.</summary>
         public static bool Hide(int timeoutMs = 200) => Send("hide", timeoutMs);
 

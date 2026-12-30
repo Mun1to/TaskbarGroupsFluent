@@ -43,6 +43,7 @@ internal sealed class WarmFlyout : IDisposable
     private static readonly TimeSpan LongestRetry = TimeSpan.FromMinutes(5);
 
     private DateTime? _awaySince;
+    private bool _woken;
 
     private Process? _process;
     private DateTime _startedAt;
@@ -87,6 +88,23 @@ internal sealed class WarmFlyout : IDisposable
             CountShortLife();
         }
     }
+
+    /// <summary>
+    /// Called while the cursor is on or near the taskbar: tells the loaded flyout, once per
+    /// visit, that it is about to be needed. One that has waited for hours has nothing left
+    /// in memory, and the first click used to pay for bringing it all back from the disk:
+    /// close to a second on a PC where the next ones took a tenth of that (issue #37).
+    /// </summary>
+    public void Wake()
+    {
+        if (_woken || !IsReady) return;
+        _woken = true;
+        // Away from here: this is the thread that follows the cursor.
+        ThreadPool.QueueUserWorkItem(_ => FlyoutChannel.Wake());
+    }
+
+    /// <summary>Called while the cursor is away from the taskbar, so the next visit wakes the flyout again.</summary>
+    public void LetSleep() => _woken = false;
 
     /// <summary>
     /// Lets go of a warm flyout that has ended by itself, and holds back the next

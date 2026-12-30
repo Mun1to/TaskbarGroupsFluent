@@ -879,7 +879,67 @@ public partial class PopupWindow : Window
         // Parked, a warm flyout only waits, so what it holds is given back now and
         // paged in again the next time it shows. Low priority, so a showing already
         // queued goes first, and skipped if one did.
-        Dispatcher.BeginInvoke(() => { if (IsParked) TrimMemory(); }, DispatcherPriority.ContextIdle);
+        Dispatcher.BeginInvoke(HandMemoryBack, DispatcherPriority.ContextIdle);
+    }
+
+    /// <summary>True while what this parked flyout holds is handed back to Windows.</summary>
+    private bool _handedBack;
+
+    private void HandMemoryBack()
+    {
+        if (!IsParked) return;
+        TrimMemory();
+        _handedBack = true;
+    }
+
+    /// <summary>
+    /// How long a flyout that was woken stays ready before it hands its memory back again,
+    /// if nobody asked anything of it.
+    /// </summary>
+    private static readonly TimeSpan AwakeTime = TimeSpan.FromMinutes(1);
+
+    private DispatcherTimer? _awake;
+
+    /// <summary>
+    /// The cursor is on its way to the taskbar: goes through what a showing needs while
+    /// still parked, so that its memory is back before the click and not during it. After
+    /// hours of waiting it has to come from the disk, and that is most of what the first
+    /// panel took (issue #37). Nothing of this is seen, and the focus is left alone.
+    /// </summary>
+    public void Wake()
+    {
+        if (!Reusable || !IsParked || !_handedBack) return;
+        _handedBack = false;
+
+        try
+        {
+            string dir = Path.Combine(Paths.ConfigPath, _category.Name ?? string.Empty);
+            if (!_category.IsFolderGroup && File.Exists(Path.Combine(dir, "ObjectData.xml")))
+            {
+                Settings.Reload();
+                _category = new Category(dir);
+                LoadItems();
+            }
+            ApplyAppearance();
+            FitToContent();
+            UpdateLayout();
+        }
+        catch { /* the showing itself reads it all again */ }
+
+        _awake ??= NewAwakeTimer();
+        _awake.Stop();
+        _awake.Start();
+    }
+
+    private DispatcherTimer NewAwakeTimer()
+    {
+        var timer = new DispatcherTimer { Interval = AwakeTime };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            if (!_handedBack) HandMemoryBack();
+        };
+        return timer;
     }
 
     /// <summary>
@@ -913,6 +973,7 @@ public partial class PopupWindow : Window
         StopSlide();
         CloseChild();
         CloseMenu();
+        _handedBack = false;
 
         // Still showing the group before: put away first, or that one would be seen
         // turning into this one on its way to the new place.

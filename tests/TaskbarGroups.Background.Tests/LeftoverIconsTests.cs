@@ -86,6 +86,36 @@ public class LeftoverIconsTests
 
     private static string[] _document = [], _program = [];
 
+    // Issue #37: the first panel after hours of waiting took close to a second, bringing
+    // back from the disk what the parked panel had handed over. It does that before the
+    // click now, as the cursor gets near the taskbar.
+    [Fact]
+    public void AWokenPanelHasItsMemoryBackAndStaysOutOfSight()
+    {
+        _ = Panel.Value;
+        Assert.True(_awakeMb - _asleepMb > 8, $"{_asleepMb} MB asleep, {_awakeMb} MB awake");
+        Assert.True(_wokeParked);
+        Assert.True(_asleepAgainMb < _awakeMb, $"{_awakeMb} MB awake, {_asleepAgainMb} MB once it was not needed");
+    }
+
+    private static long _asleepMb, _awakeMb, _asleepAgainMb;
+    private static bool _wokeParked;
+
+    private static async Task WakeIt(PopupWindow panel)
+    {
+        static long Held() { using var me = System.Diagnostics.Process.GetCurrentProcess(); return me.WorkingSet64 >> 20; }
+        async Task Idle() => await panel.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.SystemIdle);
+
+        await Idle();
+        _asleepMb = Held();
+        panel.Wake();
+        await Idle();
+        _awakeMb = Held();
+        _wokeParked = panel.IsParked;
+        typeof(PopupWindow).GetMethod("HandMemoryBack", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(panel, null);
+        _asleepAgainMb = Held();
+    }
+
     [Fact] // The same group can have a button on the taskbar of each screen.
     public void HoveringItOnAnotherButtonTakesThePanelThere()
         => Assert.True(Assert.Single(Panel.Value.Clicked, s => s.After == "hovered on its other button") is { OnScreen: true, Moves: > 0 });
@@ -197,6 +227,7 @@ public class LeftoverIconsTests
                 }
             }
             panel.HideForReuse();
+            await WakeIt(panel);
 
             UnseenPaint.Cloak = (_, _) => true;
             Animate(PanelAnimation.None);
