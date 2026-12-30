@@ -487,10 +487,25 @@ public class LeftoverIconsTests
         }
     }
 
+    [Fact] // One of "Open all" left without an answer closed the next panel as soon as it was up.
+    public void TheQuestionOfAGroupDoesNotGoOnInTheNext()
+    {
+        _ = Panel.Value;
+        Assert.False(_stillAsking);
+    }
+
+    private static bool _stillAsking = true;
+
     private static readonly List<(string Look, Color Seen, int Red)> _looks = new();
 
     private static async Task WearLooks(PopupWindow panel, HoverAnchor button)
     {
+        var asking = new[] { "_asking", "_openedToAsk" }.Select(name => typeof(PopupWindow).GetField(name, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)).ToList();
+        asking.ForEach(f => f.SetValue(panel, true));
+        panel.ShowFor(Read("Red"), button);
+        _stillAsking = asking.Any(f => (bool)f.GetValue(panel));
+        panel.HideForReuse();
+
         foreach (string look in new[] { PanelLooks.Glass, PanelLooks.Solid, PanelLooks.Accent, PanelLooks.Glass, PanelLooks.Solid })
         {
             Category group = Read("Red");

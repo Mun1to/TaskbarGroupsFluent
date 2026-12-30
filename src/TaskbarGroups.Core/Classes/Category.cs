@@ -376,7 +376,7 @@ namespace TaskbarGroups.Core
         /// <param name="found">Each path as the group has it, and the entry as it is now.</param>
         public static void SaveTrails(string group, IReadOnlyCollection<(string Was, ProgramShortcut Now)> found)
         {
-            lock (SavingTrails)
+            using (WholeFile.Hold(Path.Combine(Paths.ConfigPath, group, "ObjectData.xml")))
             {
                 var saved = new Category(Path.Combine(Paths.ConfigPath, group));
                 bool changed = false;
@@ -387,13 +387,12 @@ namespace TaskbarGroups.Core
                         if (ps.FilePath != now.FilePath && ps.name == ProgramShortcut.NameFor(was, Directory.Exists(now.FilePath))) ps.name = now.name;
                         ps.FilePath = now.FilePath;
                         ps.Trail = now.Trail;
+                        ps.Before = now.Before;
                         changed = true;
                     }
                 if (changed) saved.writeXML();
             }
         }
-
-        private static readonly object SavingTrails = new();
 
         /// <summary>
         /// Takes an entry out of the group and saves it: what the panel offers for an app that
@@ -431,20 +430,7 @@ namespace TaskbarGroups.Core
             writeXML();
         }
 
-        private void writeXML()
-        {
-            //
-            // XML config
-            //
-            System.Xml.Serialization.XmlSerializer writer =
-                new System.Xml.Serialization.XmlSerializer(typeof(Category));
-
-            using (FileStream file = System.IO.File.Create(Path.Combine(@path, "ObjectData.xml")))
-            {
-                writer.Serialize(file, this);
-                file.Close();
-            }
-        }
+        private void writeXML() => WholeFile.WriteXml(Path.Combine(path, "ObjectData.xml"), this);
 
         private static void createMultiIcon(Image iconImage, string filePath)
         {
@@ -482,6 +468,18 @@ namespace TaskbarGroups.Core
                 return new Bitmap(ms);
         }
 
+        /// <summary>
+        /// For a group about to be saved under another name: its icons go along, for the apps
+        /// whose drive is not there to give them again.
+        /// </summary>
+        public static void BringIcons(string before, string now)
+        {
+            string from = Path.Combine(Paths.ConfigPath, before, "Icons"), to = Path.Combine(Paths.ConfigPath, now, "Icons");
+            if (string.Equals(from, to, StringComparison.OrdinalIgnoreCase) || !Directory.Exists(from)) return;
+            Directory.CreateDirectory(to);
+            foreach (string icon in Directory.EnumerateFiles(from)) File.Copy(icon, Path.Combine(to, Path.GetFileName(icon)), true);
+        }
+
         // Goal is to create a folder with icons of the programs pre-cached and ready to be read
         // Avoids having the icons need to be rebuilt everytime which takes time and resources
         public void cacheIcons()
@@ -493,13 +491,14 @@ namespace TaskbarGroups.Core
             string path = Path.Combine(Paths.ConfigPath, this.Name);
             string iconPath = Path.Combine(path, "Icons");
 
-            // An app that is not there has no icon to give any more: it keeps the one it had.
+            // An app that is not there has no icon to give any more: it keeps the one it had. If
+            // it had none, none is saved, or it would keep that one once it is back.
             var kept = new Dictionary<string, byte[]>();
             foreach (var ps in ShortcutList)
             {
                 if (ps.HasCustomIcon || TargetExists(ps)) continue;
                 string had = generateCachePath(ps);
-                if (File.Exists(had)) kept[had] = File.ReadAllBytes(had);
+                kept[had] = File.Exists(had) ? File.ReadAllBytes(had) : null;
             }
 
             // Check and delete current icons folder to completely rebuild the icon cache
@@ -523,7 +522,7 @@ namespace TaskbarGroups.Core
                 string savePath = generateCachePath(ps);
                 if (kept.TryGetValue(savePath, out byte[] had))
                 {
-                    File.WriteAllBytes(savePath, had);
+                    if (had != null) File.WriteAllBytes(savePath, had);
                     continue;
                 }
                 using (Image img = ResolveShortcutImage(ps))
@@ -683,13 +682,14 @@ namespace TaskbarGroups.Core
         /// <summary>
         /// Whether the app, file, folder or group behind <paramref name="ps"/> is still there.
         /// It asks the drive it lives on, so it can take seconds: never on the way to
-        /// showing a panel.
+        /// showing a panel. What is no path, such as a web address, is Windows' to find.
         /// </summary>
         public static bool TargetExists(ProgramShortcut ps)
             => ps.IsSeparator || ps.IsShellItem ? true
              : ps.IsGroup ? File.Exists(Path.Combine(Paths.ConfigPath, ps.GroupName, "ObjectData.xml"))
              : ps.isWindowsApp ? AppCatalog.Has(ps.FilePath)
-             : File.Exists(ps.FilePath) || Directory.Exists(ps.FilePath);
+             : File.Exists(ps.FilePath) || Directory.Exists(ps.FilePath)
+               || !string.IsNullOrWhiteSpace(ps.FilePath) && !Path.IsPathFullyQualified(ps.FilePath);
 
         // Try to load an iamge from the cache
         // Takes in a programPath (shortcut) and processes it to the proper file name

@@ -19,6 +19,8 @@ namespace TaskbarGroups.Core
         public static List<string> Of(string group)
         {
             var found = new List<string>();
+            // Windows gives no folder for a desktop kept on a share that is off.
+            if (ClickSource.DesktopFolder.Length == 0) return found;
             try
             {
                 foreach (string link in Directory.EnumerateFiles(ClickSource.DesktopFolder, "*.lnk"))
@@ -35,6 +37,7 @@ namespace TaskbarGroups.Core
         public static void Add(Category group)
         {
             if (Of(group.Name).Count > 0) return;
+            if (!Directory.Exists(ClickSource.DesktopFolder)) throw new DirectoryNotFoundException(ClickSource.DesktopFolder);
             string link = Free(NameOf(group.Name));
             group.InstallShortcut(link, FreshIcon(group.Name));
             Tell(SHCNE_CREATE, link);

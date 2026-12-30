@@ -36,6 +36,7 @@ namespace TaskbarGroups.Core
             using Stream config = entry.Open();
             var saved = System.Xml.Linq.XDocument.Load(config);
             System.Xml.Linq.Extensions.Remove(saved.Descendants(nameof(ProgramShortcut.Trail)));
+            System.Xml.Linq.Extensions.Remove(saved.Descendants(nameof(ProgramShortcut.Before)));
             config.SetLength(0);
             saved.Save(config);
         }
@@ -104,6 +105,9 @@ namespace TaskbarGroups.Core
         {
             var category = new Category(groupDir);
             category.Name = UniqueName(string.IsNullOrWhiteSpace(preferredName) ? category.Name : preferredName);
+            // One from somewhere else opens what it says it opens, and is not to be led anywhere.
+            if (preferredName == null)
+                foreach (var ps in category.ShortcutList ?? new List<ProgramShortcut>()) ps.Trail = ps.Before = null;
 
             using Image image = LoadGroupImage(groupDir) ?? Category.GetErrorImage();
             category.CreateConfig(image);

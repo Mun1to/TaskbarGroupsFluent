@@ -911,6 +911,7 @@ public partial class GroupEditorWindow : FluentWindow
         DrawingImage groupImage = _groupImage ?? GenerateDefaultGroupImage(name);
         try
         {
+            if (_originalName is not null) Category.BringIcons(_originalName, name);
             category.CreateConfig(groupImage);
         }
         catch (Exception ex)

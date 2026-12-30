@@ -71,14 +71,7 @@ namespace TaskbarGroups.Core
         {
             try
             {
-                System.Xml.Serialization.XmlSerializer writer =
-                new System.Xml.Serialization.XmlSerializer(typeof(Setting));
-
-                using (FileStream file = System.IO.File.Create(settingsPath))
-                {
-                    writer.Serialize(file, settingInfo);
-                    file.Close();
-                }
+                WholeFile.WriteXml(settingsPath, settingInfo);
             }
             catch (IOException e)
             {

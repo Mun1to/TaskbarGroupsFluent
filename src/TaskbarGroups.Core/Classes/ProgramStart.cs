@@ -3,6 +3,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Threading.Tasks;
 
 namespace TaskbarGroups.Core
 {
@@ -55,7 +56,7 @@ namespace TaskbarGroups.Core
         public static ProcessStartInfo For(string path, ProgramShortcut entry)
         {
             string folder = FolderAsked(entry.StartIn), arguments = entry.Arguments ?? string.Empty;
-            if (!Directory.Exists(folder)) folder = string.Empty;
+            if (!IsThere(folder)) folder = string.Empty;
             if (folder.Length > 0 && Opens(path) is var (target, own))
             {
                 path = target;
@@ -78,6 +79,17 @@ namespace TaskbarGroups.Core
             // prompt throws, which the caller takes as a start that failed.
             if (entry.RunAsAdmin) start.Verb = "runas";
             return start;
+        }
+
+        // A share that is off takes some twenty seconds to say so, with the panel waiting for it.
+        private static bool IsThere(string folder)
+        {
+            if (folder.Length == 0) return false;
+            string root = Path.GetPathRoot(folder) ?? string.Empty;
+            bool share = root is ['\\' or '/', '\\' or '/', ..] || new DriveInfo(root).DriveType == DriveType.Network;
+            if (!share) return Directory.Exists(folder);
+            var asked = Task.Run(() => Directory.Exists(folder));
+            return asked.Wait(2000) && asked.Result;
         }
 
         // What a shortcut opens and with what, or null for what is not one or does not say.

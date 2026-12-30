@@ -110,6 +110,38 @@ public sealed class FileTrailTests : IDisposable
         Assert.Equal((At("Report v2.docx"), after), (entry.FilePath, entry.name));
     }
 
+    [Fact] // An update sets the program aside, puts the new one in its place and deletes the old one.
+    public void AProgramThatComesBackToItsPlaceIsFoundThere()
+    {
+        string app = Write("App", "app.exe"), aside = At("App.old", "app.exe");
+        var entry = ProgramShortcut.ForPath(app);
+        entry.NoteTrail();
+        Directory.Move(At("App"), At("App.old"));
+        Assert.True(entry.Follow());
+        Assert.Equal((aside, app), (entry.FilePath, entry.Before));
+
+        Write("App", "app.exe");
+        Assert.False(entry.Follow());
+        Directory.Delete(At("App.old"), true);
+        Assert.True(entry.Follow());
+        Assert.Equal((app, null), (entry.FilePath, entry.Before));
+        Assert.True(entry.NoteTrail());
+        Assert.False(entry.Follow());
+    }
+
+    [Fact]
+    public void AnImportedGroupIsNotLedAnywhere()
+    {
+        using var icon = new System.Drawing.Bitmap(32, 32);
+        string elsewhere = Write("other.exe");
+        var hostile = new Category { Name = "Hostile", ShortcutList = [new() { FilePath = At("nothing.exe"), name = "App", Trail = FileTrail.Of(elsewhere), Before = elsewhere }] };
+        hostile.CreateConfig(icon);
+        string name = GroupTransfer.ImportFolder(Path.Combine(Paths.ConfigPath, "Hostile"));
+        var entry = new Category(Path.Combine(Paths.ConfigPath, name)).ShortcutList[0];
+        Assert.Equal((null, null), (entry.Trail, entry.Before));
+        Assert.False(entry.Follow());
+    }
+
     [Fact]
     public void AnExportedGroupSaysNothingOfTheDrive()
     {
@@ -124,6 +156,7 @@ public sealed class FileTrailTests : IDisposable
         using var config = new StreamReader(zip.GetEntry("ObjectData.xml").Open());
         string text = config.ReadToEnd();
         Assert.DoesNotContain("Trail", text);
+        Assert.DoesNotContain("Before", text);
         Assert.Contains("a.txt", text);
         Assert.Single(new Category(Path.Combine(Paths.ConfigPath, name)).ShortcutList);
     }

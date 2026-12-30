@@ -43,6 +43,13 @@
         /// <summary>What its file is remembered by, see <see cref="FileTrail"/>; null for what has none.</summary>
         public string Trail { get; set; }
 
+        /// <summary>
+        /// Where its file was before it was followed to where it is now. An update may set the
+        /// folder of a program aside, put the new one in its place and then delete the old one:
+        /// followed there, it would be lost with it.
+        /// </summary>
+        public string Before { get; set; }
+
         private bool HasFile => !isWindowsApp && !IsGroup && !IsSeparator && !IsShellItem && !string.IsNullOrWhiteSpace(FilePath);
 
         /// <summary>Remembers its file, to find it again if it moves. True if that is news.</summary>
@@ -59,14 +66,21 @@
         /// </summary>
         public bool Follow()
         {
-            if (!HasFile || Trail == null || System.IO.File.Exists(FilePath) || System.IO.Directory.Exists(FilePath)) return false;
-            if (FileTrail.Where(Trail, FilePath) is not { } now) return false;
+            if (!HasFile || (Trail ?? Before) == null || IsThere(FilePath)) return false;
+            string now = FileTrail.Where(Trail, FilePath), before = FilePath;
+            if (now == null)
+            {
+                if (!IsThere(Before)) return false;
+                (now, before) = (Before, null);
+            }
 
             bool folder = System.IO.Directory.Exists(now);
             if (name == NameFor(FilePath, folder)) name = NameFor(now, folder);
-            FilePath = now;
+            (FilePath, Before) = (now, before);
             return true;
         }
+
+        private static bool IsThere(string path) => System.IO.File.Exists(path) || System.IO.Directory.Exists(path);
 
         /// <summary>One of its own, to change without touching this one.</summary>
         public ProgramShortcut Copy() => (ProgramShortcut)MemberwiseClone();

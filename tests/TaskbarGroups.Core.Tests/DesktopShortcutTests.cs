@@ -124,4 +124,14 @@ public class DesktopShortcutTests : IDisposable
         string shared = Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory);
         Assert.NotNull(ClickSource.OnDesktop(Path.Combine(shared, "Games.lnk")));
     }
+
+    [Fact] // A desktop kept on a share that is off.
+    public void ADesktopThatIsNotThereHoldsNothing()
+    {
+        var group = Make("Work");
+        Environment.SetEnvironmentVariable("TBGF_DESKTOP_DIR", Path.Combine(_home, "off"));
+        Assert.Empty(DesktopShortcut.Of("Work"));
+        DesktopShortcut.Renew("Work", group);
+        Assert.ThrowsAny<IOException>(() => DesktopShortcut.Add(group));
+    }
 }

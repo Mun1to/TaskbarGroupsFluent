@@ -731,7 +731,7 @@ public partial class PopupWindow : Window
                     if (icon is not null) item.Icon = icon;
                     item.IsMissing = !there;
                     if (!moved) return;
-                    (item.Shortcut.FilePath, item.Shortcut.name, item.Shortcut.Trail) = (entry.FilePath, entry.name, entry.Trail);
+                    (item.Shortcut.FilePath, item.Shortcut.name, item.Shortcut.Trail, item.Shortcut.Before) = (entry.FilePath, entry.name, entry.Trail, entry.Before);
                     item.DisplayName = ResolveName(entry);
                 }, DispatcherPriority.Background);
             }
@@ -988,8 +988,9 @@ public partial class PopupWindow : Window
     public void ShowFor(Category category, HoverAnchor? anchor, System.Drawing.Point? origin = null, bool fromTray = false, string? desktopIcon = null)
     {
         // A slide still running from the last showing must not carry on moving the
-        // panel, nor finish by putting it away.
+        // panel, nor finish by putting it away. Nor does its question go on in this one.
         StopSlide();
+        _asking = _openedToAsk = false;
         CloseChild();
         CloseMenu();
         _handedBack = false;
@@ -2034,7 +2035,11 @@ public partial class PopupWindow : Window
     private void ShowItemMenu(PopupItem item, int x, int y, bool byKeyboard = false)
     {
         ProgramShortcut entry = item.Shortcut;
-        if (IsStillMissing(item)) { ShowMissingMenu(item, x, y, byKeyboard); return; }
+        if (item.IsMissing)
+        {
+            LookAgain(item, () => ShowItemMenu(item, x, y, byKeyboard), () => ShowMissingMenu(item, x, y, byKeyboard));
+            return;
+        }
         string? name = ShellContextMenu.ParsingName(entry);
         if (name is null) return;
         if (!ItemMenu.Wanted) { ShowMenu(name, x, y, null); return; }
@@ -2059,9 +2064,33 @@ public partial class PopupWindow : Window
         ShowOwnMenu(lines, x, y, byKeyboard);
     }
 
-    /// <summary>Asked again when it is about to matter: the drive it is on may have been plugged in since.</summary>
-    private static bool IsStillMissing(PopupItem item)
-        => item.IsMissing && (item.IsMissing = !Category.TargetExists(item.Shortcut));
+    /// <summary>
+    /// Looks for an app that was gone when it is about to matter: its drive may have been
+    /// plugged in since. A share that is off takes some twenty seconds to say so, and it is
+    /// taken for gone long before that; if it does turn up, it is no longer dim.
+    /// </summary>
+    private async void LookAgain(PopupItem item, Action there, Action gone)
+    {
+        int listing = _listing;
+        ProgramShortcut entry = item.Shortcut.Copy();
+        var answer = new System.Threading.Tasks.TaskCompletionSource<bool>();
+        var thread = new System.Threading.Thread(() =>
+        {
+            bool found = false;
+            try { found = Category.TargetExists(entry); } catch { }
+            answer.SetResult(found);
+        })
+        { IsBackground = true, Name = "look-again" };
+        thread.SetApartmentState(System.Threading.ApartmentState.STA);
+        thread.Start();
+
+        bool back = await System.Threading.Tasks.Task.WhenAny(answer.Task, System.Threading.Tasks.Task.Delay(400)) == answer.Task && await answer.Task;
+        if (_listing != listing || _closing || IsParked) return;
+        if (!back) gone();
+        if (!await answer.Task || _listing != listing) return;
+        item.IsMissing = false;
+        if (back) there();
+    }
 
     // Windows has no menu for what is not there, so it is this one whichever the user picked.
     private void ShowMissingMenu(PopupItem item, int x, int y, bool byKeyboard)
@@ -2245,10 +2274,10 @@ public partial class PopupWindow : Window
             // the panel, anything else as File Explorer would open it.
             if (item.Shortcut.IsShellItem) { OpenShellEntry(fe, item); return; }
             // Not there any more: it says so, and stays open for the answer.
-            if (IsStillMissing(item))
+            if (item.IsMissing)
             {
                 Point corner = fe.PointToScreen(new Point(0, fe.ActualHeight));
-                ShowMissingMenu(item, (int)corner.X, (int)corner.Y, byKeyboard: false);
+                LookAgain(item, () => Item_Click(sender, e), () => ShowMissingMenu(item, (int)corner.X, (int)corner.Y, byKeyboard: false));
                 return;
             }
             // A group inside this one opens beside it, and this panel stays.

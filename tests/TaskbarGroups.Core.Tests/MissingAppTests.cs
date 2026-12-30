@@ -46,6 +46,30 @@ public class MissingAppTests : IDisposable
         Assert.True(Category.TargetExists(App(_home)));
         Assert.False(Category.TargetExists(App(Path.Combine(_home, "no folder"))));
         Assert.True(Category.TargetExists(ProgramShortcut.ForSeparator("More")));
+        // Windows finds these on its own.
+        Assert.True(Category.TargetExists(App("https://example.com/")));
+        Assert.True(Category.TargetExists(App("steam://rungameid/440")));
+        Assert.False(Category.TargetExists(App("")));
+    }
+
+    [Fact] // With its drive away, an app has no icon to give: it takes the one it had to the new name.
+    public void ARenamedGroupKeepsTheIconsOfWhatIsNotThere()
+    {
+        string file = Path.Combine(_home, "app.txt");
+        File.WriteAllText(file, "");
+        var group = Save("Work", App(file, "App"), App(Path.Combine(_home, "never.exe"), "Never"));
+        string icon = group.generateCachePath(group.ShortcutList[0]), never = group.generateCachePath(group.ShortcutList[1]);
+        Assert.True(File.Exists(icon));
+        Assert.False(File.Exists(never));
+        byte[] had = File.ReadAllBytes(icon);
+        File.Delete(file);
+
+        Category.BringIcons("Work", "Job");
+        group = Save("Job", [.. group.ShortcutList]);
+        Assert.Equal(had, File.ReadAllBytes(group.generateCachePath(group.ShortcutList[0])));
+        Assert.False(File.Exists(group.generateCachePath(group.ShortcutList[1])));
+        Category.BringIcons("Job", "job");
+        Category.BringIcons("Not there", "Job");
     }
 
     [Fact]
