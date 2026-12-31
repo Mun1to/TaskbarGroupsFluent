@@ -537,6 +537,11 @@ internal sealed class TaskbarWatcher : IDisposable
             Left = (int)Math.Round(button.Bounds.Left), Top = (int)Math.Round(button.Bounds.Top),
             Right = (int)Math.Round(button.Bounds.Right), Bottom = (int)Math.Round(button.Bounds.Bottom)
         })).ToList();
+
+        // Nothing else is done while Windows answers, so with the computer at its limit an
+        // icon can be come and gone in the meantime (measured: 1.8 s, and no panel).
+        double took = (DateTime.UtcNow - _cachedAt).TotalMilliseconds;
+        if (took > 500) _trace.Event("slow", string.Format(CultureInfo.InvariantCulture, "Windows took {0:0} ms to say where the buttons are", took));
     }
 
     /// <summary>
