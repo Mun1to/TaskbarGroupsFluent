@@ -405,6 +405,7 @@ public class LeftoverIconsTests
 
             await OpenFromTheDesktop(panel);
             await WearLooks(panel, button);
+            await SayTheirNames(panel, button);
             await ClickOnIt(panel, button, clicked);
             await RestOnApps(panel, button);
             app.Shutdown();
@@ -518,6 +519,56 @@ public class LeftoverIconsTests
                 _looks.Add((look, shot.GetPixel(shot.Width / 2, shot.Height - 5), Look(Handle(panel)).Red));
             panel.HideForReuse();
         }
+    }
+
+    [Fact] // Somebody who hears the panel instead of seeing it: a button without a name is just "button".
+    public void EveryButtonOfThePanelSaysItsName()
+    {
+        _ = Panel.Value;
+        Assert.Contains("App 0", _names);
+        Assert.Contains(UiPreferences.Say("Edit group", "Editar grupo", "Изменить группу", "编辑分组"), _names);
+        Assert.DoesNotContain("", _names);
+    }
+
+    [Fact] // It came out in one line across the screen, and white on a dark panel.
+    public void ALongTitleIsReadInSeveralLinesAndInThePanelsColours()
+    {
+        _ = Panel.Value;
+        Assert.InRange(_tip.Width, 200, 341);
+        Assert.True(_tip.Height > 40, $"{_tip.Height} is a single line");
+        Assert.Equal(_tipShouldBe, _tipIs);
+    }
+
+    private static List<string> _names = new();
+    private static System.Windows.Size _tip;
+    private static System.Windows.Media.Color _tipIs, _tipShouldBe;
+
+    private static async Task SayTheirNames(PopupWindow panel, HoverAnchor button)
+    {
+        static IEnumerable<T> Inside<T>(System.Windows.DependencyObject of) where T : System.Windows.DependencyObject
+        {
+            for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(of); i++)
+            {
+                var child = System.Windows.Media.VisualTreeHelper.GetChild(of, i);
+                if (child is T one) yield return one;
+                foreach (T more in Inside<T>(child)) yield return more;
+            }
+        }
+        panel.ShowFor(Read("Red"), button);
+        KeepOpen(panel);
+        await Until(() => !panel.IsParked && !Moving(panel));
+        var buttons = Inside<System.Windows.Controls.Button>(panel).ToList();
+        _names = buttons.Select(b => System.Windows.Automation.AutomationProperties.GetName(b) ?? "").ToList();
+
+        // Never seen: with no opacity, in a window that lets through what is behind.
+        var tip = new System.Windows.Controls.ToolTip { Content = string.Join(" ", Enumerable.Repeat("A very long title", 12)), PlacementTarget = buttons[0], Opacity = 0 };
+        tip.IsOpen = true;
+        await Until(() => tip.ActualWidth > 0);
+        _tip = new(tip.ActualWidth, tip.ActualHeight);
+        _tipIs = Inside<System.Windows.Controls.Border>(tip).Select(b => b.Background).OfType<System.Windows.Media.SolidColorBrush>().First().Color;
+        _tipShouldBe = ((System.Windows.Media.SolidColorBrush)panel.Resources["FlyoutTipBrush"]).Color;
+        tip.IsOpen = false;
+        panel.HideForReuse();
     }
 
     // With a mouse of its own, so nobody's is moved. The panel looks at it every 50 ms.

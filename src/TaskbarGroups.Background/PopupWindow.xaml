@@ -255,11 +255,36 @@
             <Setter Property="Foreground" Value="{DynamicResource MenuYesTextBrush}" />
         </Style>
 
+        <!-- In the panel's colours, and with a long name, such as a window's title, in as
+             many lines as it takes. The previews use it too. -->
+        <Style TargetType="ToolTip">
+            <Setter Property="MaxWidth" Value="340" />
+            <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="{DynamicResource FlyoutTextBrush}" />
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToolTip">
+                        <Border Background="{DynamicResource FlyoutTipBrush}" BorderBrush="{DynamicResource FlyoutTipEdgeBrush}"
+                                BorderThickness="1" CornerRadius="4" Padding="8,5,8,6">
+                            <ContentPresenter />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- The icon with its name underneath: the look every group had before the
              layouts existed, and still the default. -->
         <DataTemplate x:Key="TileWithLabel">
             <Button Style="{StaticResource IconButton}" Tag="{Binding}"
-                    Click="Item_Click" ToolTip="{Binding Tip}"
+                    Click="Item_Click" ToolTip="{Binding Tip}" AutomationProperties.Name="{Binding DisplayName}"
                     Width="80" Height="88" Margin="2">
                 <Grid>
                     <StackPanel VerticalAlignment="Center">
@@ -280,7 +305,7 @@
              there as a tooltip. -->
         <DataTemplate x:Key="TileIconOnly">
             <Button Style="{StaticResource IconButton}" Tag="{Binding}"
-                    Click="Item_Click" ToolTip="{Binding Tip}"
+                    Click="Item_Click" ToolTip="{Binding Tip}" AutomationProperties.Name="{Binding DisplayName}"
                     Width="52" Height="52" Margin="2">
                 <Grid>
                     <Image Source="{Binding Icon}" Opacity="{Binding IconOpacity}" Width="32" Height="32"
@@ -295,7 +320,8 @@
         <!-- The icon with its name beside it, for a column: reads like a menu. -->
         <DataTemplate x:Key="LineWithLabel">
             <Button Style="{StaticResource IconButton}" Tag="{Binding}"
-                    Click="Item_Click" ToolTip="{Binding MissingTip}" HorizontalContentAlignment="Stretch"
+                    Click="Item_Click" ToolTip="{Binding MissingTip}" AutomationProperties.Name="{Binding DisplayName}"
+                    HorizontalContentAlignment="Stretch"
                     MinWidth="190" Height="44" Margin="1">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -317,7 +343,8 @@
         <!-- The same, at a fixed width, so a list can wrap into even columns. -->
         <DataTemplate x:Key="ListCell">
             <Button Style="{StaticResource IconButton}" Tag="{Binding}"
-                    Click="Item_Click" ToolTip="{Binding MissingTip}" HorizontalContentAlignment="Stretch"
+                    Click="Item_Click" ToolTip="{Binding MissingTip}" AutomationProperties.Name="{Binding DisplayName}"
+                    HorizontalContentAlignment="Stretch"
                     Width="200" Height="44" Margin="1">
                 <Grid>
                     <Grid.ColumnDefinitions>

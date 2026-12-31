@@ -296,6 +296,8 @@ public partial class PopupWindow : Window
         _preview = null;
 
         Resources["FlyoutTextBrush"] = Frozen(_isDark ? Colors.White : Color.FromRgb(0x1A, 0x1A, 0x1A));
+        Resources["FlyoutTipBrush"] = Frozen(_isDark ? Color.FromRgb(0x2C, 0x2C, 0x2C) : Color.FromRgb(0xF9, 0xF9, 0xF9));
+        Resources["FlyoutTipEdgeBrush"] = Frozen(_isDark ? Color.FromRgb(0x45, 0x45, 0x45) : Color.FromRgb(0xD6, 0xD6, 0xD6));
         Resources["FlyoutBorderBrush"] = Frozen(_isDark
             ? Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x22, 0x00, 0x00, 0x00));
         Resources["FlyoutHoverBrush"] = Frozen(_isDark
@@ -388,6 +390,9 @@ public partial class PopupWindow : Window
         OpenAllButton.ToolTip = folder
             ? UiPreferences.Say("Open the folder", "Abrir la carpeta", "Открыть папку", "打开文件夹")
             : ItemMenu.OpenAll;
+        // Only a glyph to the eye, so their name has to be said to whoever hears the panel.
+        System.Windows.Automation.AutomationProperties.SetName(EditButton, (string)EditButton.ToolTip);
+        System.Windows.Automation.AutomationProperties.SetName(OpenAllButton, (string)OpenAllButton.ToolTip);
         OpenAllGlyph.Text = folder ? "" : "";
     }
 
