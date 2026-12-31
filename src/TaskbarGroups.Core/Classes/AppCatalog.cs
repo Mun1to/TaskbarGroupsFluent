@@ -19,6 +19,12 @@ namespace TaskbarGroups.Core
     {
         public string DisplayName { get; set; } = "";
         public string LaunchId { get; set; } = ""; // AUMID / parsing name under AppsFolder
+
+        /// <summary>
+        /// Someone's shortcut to the app rather than the app: the list shows both under the
+        /// same id, and Windows gives the shortcut's name and a blank page for an icon.
+        /// </summary>
+        internal bool IsShortcutToIt { get; set; }
     }
 
     /// <summary>
@@ -201,7 +207,7 @@ namespace TaskbarGroups.Core
                         item.GetDisplayName(SIGDN.NORMALDISPLAY, out string name);
                         item.GetDisplayName(SIGDN.PARENTRELATIVEPARSING, out string id);
                         if (!string.IsNullOrWhiteSpace(name) && !string.IsNullOrWhiteSpace(id) && !IsNoise(name, id))
-                            list.Add(new AppCatalogEntry { DisplayName = name, LaunchId = id });
+                            list.Add(new AppCatalogEntry { DisplayName = name, LaunchId = id, IsShortcutToIt = PointsAt(item, id) });
                     }
                     catch { /* skip items we can't read */ }
                     finally { if (item != null) Marshal.ReleaseComObject(item); }
@@ -211,7 +217,32 @@ namespace TaskbarGroups.Core
                 Marshal.ReleaseComObject(apps);
             }
             catch { /* return whatever we gathered */ }
-            return list;
+            return WithoutShortcutsToThem(list);
+        }
+
+        /// <summary>
+        /// The list without the shortcuts to an app that is in it as itself. One whose app is
+        /// not there stays: it is all there is of it.
+        /// </summary>
+        internal static List<AppCatalogEntry> WithoutShortcutsToThem(List<AppCatalogEntry> list)
+        {
+            var own = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var entry in list)
+                if (!entry.IsShortcutToIt) own.Add(entry.LaunchId);
+            return list.FindAll(entry => !entry.IsShortcutToIt || !own.Contains(entry.LaunchId));
+        }
+
+        // Whether an entry of the list is a shortcut to the Store app of that same id.
+        private static bool PointsAt(IShellItem item, string id)
+        {
+            if (!id.Contains('!')) return false;
+            try
+            {
+                PROPERTYKEY key = PKEY_Link_TargetParsingPath;
+                return ((IShellItem2)item).GetString(in key, out string target) == 0
+                       && string.Equals(target, id, StringComparison.OrdinalIgnoreCase);
+            }
+            catch { return false; }
         }
 
         // Hide AppsFolder entries that aren't launchable apps: web links, documentation,
@@ -264,30 +295,146 @@ namespace TaskbarGroups.Core
         public static Bitmap? GetIcon(string launchId, int size)
         {
             Bitmap? shell = GetShellImage("shell:AppsFolder\\" + launchId, size);
-            if (shell == null || IsGenericPlaceholder(shell) || (IsPaddedTile(shell) && !LaunchesWithArguments(launchId)))
+            bool blank = shell != null && IsBlankPage(shell);
+            if (shell == null || blank || IsGenericPlaceholder(shell) || (IsPaddedTile(shell) && !LaunchesWithArguments(launchId)))
             {
-                Bitmap? fromExe = GetIconFromTargetExe(launchId, size);
-                if (fromExe != null) { shell?.Dispose(); return fromExe; }
+                Bitmap? better = GetIconFromTargetExe(launchId, size);
+                if (better == null && blank)
+                    better = GetIconOfTheAppItself(launchId, size) ?? GetIconOfTheLink(launchId, size,
+                        Environment.GetFolderPath(Environment.SpecialFolder.Programs),
+                        Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms));
+                if (better != null) { shell?.Dispose(); return better; }
             }
             return shell;
+        }
+
+        /// <summary>
+        /// The icon a game's link names. Steam puts each game in the Start menu as a .url file
+        /// that says where its icon is, and Windows can still answer with the blank page for
+        /// the entry (measured: Counter-Strike 2 and GeoGuessr, with both .ico files in place).
+        /// </summary>
+        internal static Bitmap? GetIconOfTheLink(string launchId, int size, params string[] folders)
+        {
+            if (!launchId.Contains("://")) return null;
+            var everywhere = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true };
+            foreach (string folder in folders)
+            {
+                if (!Directory.Exists(folder)) continue;
+                foreach (string link in Directory.EnumerateFiles(folder, "*.url", everywhere))
+                {
+                    try
+                    {
+                        string[] lines = File.ReadAllLines(link);
+                        string ValueOf(string key) => Array.Find(lines, l => l.StartsWith(key, StringComparison.OrdinalIgnoreCase))?.Substring(key.Length) ?? "";
+                        if (!string.Equals(ValueOf("URL="), launchId, StringComparison.OrdinalIgnoreCase)) continue;
+                        Bitmap? icon = IconFromFile(ValueOf("IconFile="), size);
+                        if (icon != null) return icon;
+                    }
+                    catch { /* a link that cannot be read: on to the next one */ }
+                }
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// The icon of a Store app that Windows answers for with a blank page. Its id names
+        /// two entries of the list when there is a shortcut to it in the Start menu, and asking
+        /// by the id gives the shortcut's: this asks the app's own entry.
+        /// </summary>
+        private static Bitmap? GetIconOfTheAppItself(string launchId, int size)
+        {
+            if (!launchId.Contains('!')) return null;
+            Bitmap? found = null;
+            var sta = new Thread(() =>
+            {
+                try
+                {
+                    Guid itemIid = IID_IShellItem;
+                    SHCreateItemFromParsingName("shell:AppsFolder", IntPtr.Zero, in itemIid, out object appsObj);
+                    var apps = (IShellItem)appsObj;
+                    Guid bhid = BHID_EnumItems, enumIid = IID_IEnumShellItems;
+                    apps.BindToHandler(IntPtr.Zero, in bhid, in enumIid, out object enumObj);
+                    var e = (IEnumShellItems)enumObj;
+                    while (found == null && e.Next(1, out IShellItem item, out uint fetched) == 0 && fetched == 1)
+                    {
+                        try
+                        {
+                            item.GetDisplayName(SIGDN.PARENTRELATIVEPARSING, out string id);
+                            if (!string.Equals(id, launchId, StringComparison.OrdinalIgnoreCase) || PointsAt(item, id)) continue;
+                            Bitmap? own = ImageOf((IShellItemImageFactory)item, size);
+                            if (own != null && IsBlankPage(own)) own.Dispose();
+                            else found = own;
+                        }
+                        catch { /* on to the next one */ }
+                        finally { if (item != null) Marshal.ReleaseComObject(item); }
+                    }
+                    Marshal.ReleaseComObject(e);
+                    Marshal.ReleaseComObject(apps);
+                }
+                catch { /* the blank page is what there is */ }
+            }) { IsBackground = true };
+            sta.SetApartmentState(ApartmentState.STA);
+            sta.Start();
+            sta.Join();
+            return found;
         }
 
         // The shell's image pipeline for a single parsing name (AppsFolder id or path).
         private static Bitmap? GetShellImage(string parsingName, int size)
         {
-            IntPtr hbitmap = IntPtr.Zero;
             try
             {
                 Guid iid = IID_IShellItemImageFactory;
                 SHCreateItemFromParsingName(parsingName, IntPtr.Zero, in iid, out object obj);
                 var factory = (IShellItemImageFactory)obj;
-                int hr = factory.GetImage(new SIZE(size, size), SIIGBF_BIGGERSIZEOK, out hbitmap);
-                Marshal.ReleaseComObject(factory);
-                if (hr != 0 || hbitmap == IntPtr.Zero) return null;
-                return BitmapFromHBitmap(hbitmap);
+                try { return ImageOf(factory, size); }
+                finally { Marshal.ReleaseComObject(factory); }
             }
             catch { return null; }
+        }
+
+        private static Bitmap? ImageOf(IShellItemImageFactory factory, int size)
+        {
+            IntPtr hbitmap = IntPtr.Zero;
+            try
+            {
+                int hr = factory.GetImage(new SIZE(size, size), SIIGBF_BIGGERSIZEOK, out hbitmap);
+                return hr != 0 || hbitmap == IntPtr.Zero ? null : BitmapFromHBitmap(hbitmap);
+            }
             finally { if (hbitmap != IntPtr.Zero) DeleteObject(hbitmap); }
+        }
+
+        /// <summary>
+        /// Whether an icon is the white page with a folded corner that Windows 11 gives for
+        /// what it has no icon of, or not yet: a game Steam has just installed is given it for
+        /// a while. A tall sheet, white all over but for a thin grey line, on nothing.
+        /// </summary>
+        internal static bool IsBlankPage(Image icon)
+        {
+            try
+            {
+                const int side = 64;
+                using var s = new Bitmap(icon, side, side);
+                int opaque = 0, white = 0, minX = side, maxX = -1, minY = side, maxY = -1;
+                for (int y = 0; y < side; y++)
+                    for (int x = 0; x < side; x++)
+                    {
+                        Color c = s.GetPixel(x, y);
+                        if (c.A <= 128) continue;
+                        opaque++;
+                        if (Math.Max(c.R, Math.Max(c.G, c.B)) - Math.Min(c.R, Math.Min(c.G, c.B)) > 12) return false;
+                        if (c.R > 235) white++;
+                        minX = Math.Min(minX, x); maxX = Math.Max(maxX, x);
+                        minY = Math.Min(minY, y); maxY = Math.Max(maxY, y);
+                    }
+                if (opaque == 0 || white < opaque * 0.8) return false;
+                double tall = (maxY - minY + 1.0) / (maxX - minX + 1);
+                // Its corner is cut: nothing at the top right, something at the other three.
+                bool At(int x, int y) => s.GetPixel(x, y).A > 128;
+                return tall is > 1.15 and < 1.6
+                       && !At(maxX - 1, minY + 1) && At(minX + 1, minY + 1) && At(minX + 1, maxY - 1) && At(maxX - 1, maxY - 1);
+            }
+            catch { return false; }
         }
 
         // The shell's generic blank-document placeholder is a small, fully-desaturated

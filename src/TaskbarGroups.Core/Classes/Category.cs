@@ -526,7 +526,7 @@ namespace TaskbarGroups.Core
                     continue;
                 }
                 using (Image img = ResolveShortcutImage(ps))
-                    img?.Save(savePath, ImageFormat.Png);
+                    if (!IsNoIconYet(ps, img)) img?.Save(savePath, ImageFormat.Png);
             }
         }
 
@@ -630,8 +630,10 @@ namespace TaskbarGroups.Core
             {
                 string cached = generateCachePath(ps);
                 if (!File.Exists(cached)) return null;
-                using var stream = new MemoryStream(File.ReadAllBytes(cached));
+                byte[] saved = File.ReadAllBytes(cached);
+                using var stream = new MemoryStream(saved);
                 using var loaded = Image.FromStream(stream);
+                if (saved.Length < BlankPageSize && IsNoIconYet(ps, loaded)) return null;
                 return new Bitmap(loaded);
             }
             catch
@@ -639,6 +641,15 @@ namespace TaskbarGroups.Core
                 return null;
             }
         }
+
+        // The blank page takes 1.8 KB as a PNG, and hardly any real icon so little: only those are looked at.
+        private const int BlankPageSize = 4096;
+
+        // An app Windows answered for with a blank page: it was not ready, or it was asked the
+        // wrong way. Saved, it stayed for good, so it is not, and the next panel asks again.
+        // A file with no program of its own does wear that page, and keeps it.
+        private static bool IsNoIconYet(ProgramShortcut ps, Image icon)
+            => icon != null && ps.isWindowsApp && !ps.HasCustomIcon && AppCatalog.IsBlankPage(icon);
 
         /// <summary>
         /// The group's taskbar icon rebuilt from the apps it holds: the first four
@@ -708,9 +719,11 @@ namespace TaskbarGroups.Core
                     // If not then it would throw an exception in which the below code would catch it
                     String cacheImagePath = generateCachePath(shortcutObject);
 
-                    using (MemoryStream ms = new MemoryStream(System.IO.File.ReadAllBytes(cacheImagePath)))
-                        return Image.FromStream(ms);
-                    
+                    byte[] saved = System.IO.File.ReadAllBytes(cacheImagePath);
+                    Image cached = Image.FromStream(new MemoryStream(saved));
+                    if (saved.Length >= BlankPageSize || !IsNoIconYet(shortcutObject, cached)) return cached;
+                    cached.Dispose();
+                    throw new FileNotFoundException();
                 }
                 catch (Exception)
                 {
@@ -726,6 +739,7 @@ namespace TaskbarGroups.Core
 
                     // Save the icon after it has been fetched by previous code,
                     // recreating the cache folder if it was removed.
+                    if (IsNoIconYet(shortcutObject, finalImage)) return finalImage;
                     Directory.CreateDirectory(Path.GetDirectoryName(path));
                     finalImage.Save(path, ImageFormat.Png);
 
