@@ -23,6 +23,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskbarGroups.Background.Te
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskbarGroups.Hover.Tests", "tests\TaskbarGroups.Hover.Tests\TaskbarGroups.Hover.Tests.csproj", "{2ADA1AC3-13EF-4ED7-AC64-6360DCDA2CEB}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TaskbarGroups.App.Tests", "tests\TaskbarGroups.App.Tests\TaskbarGroups.App.Tests.csproj", "{169E4ADD-64D0-4CC6-AAA4-59E32412E893}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -129,6 +131,18 @@ Global
 		{2ADA1AC3-13EF-4ED7-AC64-6360DCDA2CEB}.Release|x64.Build.0 = Release|Any CPU
 		{2ADA1AC3-13EF-4ED7-AC64-6360DCDA2CEB}.Release|x86.ActiveCfg = Release|Any CPU
 		{2ADA1AC3-13EF-4ED7-AC64-6360DCDA2CEB}.Release|x86.Build.0 = Release|Any CPU
+		{169E4ADD-64D0-4CC6-AAA4-59E32412E893}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{169E4ADD-64D0-4CC6-AAA4-59E32412E893}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{169E4ADD-64D0-4CC6-AAA4-59E32412E893}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{169E4ADD-64D0-4CC6-AAA4-59E32412E893}.Debug|x64.Build.0 = Debug|Any CPU
+		{169E4ADD-64D0-4CC6-AAA4-59E32412E893}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{169E4ADD-64D0-4CC6-AAA4-59E32412E893}.Debug|x86.Build.0 = Debug|Any CPU
+		{169E4ADD-64D0-4CC6-AAA4-59E32412E893}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{169E4ADD-64D0-4CC6-AAA4-59E32412E893}.Release|Any CPU.Build.0 = Release|Any CPU
+		{169E4ADD-64D0-4CC6-AAA4-59E32412E893}.Release|x64.ActiveCfg = Release|Any CPU
+		{169E4ADD-64D0-4CC6-AAA4-59E32412E893}.Release|x64.Build.0 = Release|Any CPU
+		{169E4ADD-64D0-4CC6-AAA4-59E32412E893}.Release|x86.ActiveCfg = Release|Any CPU
+		{169E4ADD-64D0-4CC6-AAA4-59E32412E893}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -142,5 +156,6 @@ Global
 		{1CBC7EEA-A292-4E38-A616-A2653EAB6362} = {07FD19DC-394F-48D5-A7E3-41F2F2E92BDF}
 		{3E769BBC-4650-4BE1-908D-407EA6DB1F13} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{2ADA1AC3-13EF-4ED7-AC64-6360DCDA2CEB} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{169E4ADD-64D0-4CC6-AAA4-59E32412E893} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 EndGlobal

@@ -244,20 +244,29 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <Image Grid.Column="0" Source="{Binding Icon}" Width="32" Height="32"
+                                    <!-- Issue #52: the rows could be dragged and nothing said so. As tall
+                                         as the row, so the pointer finds it. -->
+                                    <Border x:Name="DragHandle" Grid.Column="0" Background="Transparent" Cursor="SizeAll"
+                                            Width="24" Margin="-8,-8,6,-8" ToolTip="{DynamicResource Loc_Editor_DragHandle}">
+                                        <ui:SymbolIcon Symbol="ReOrderDotsVertical24" FontSize="20"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    </Border>
+                                    <Image Grid.Column="1" Source="{Binding Icon}" Width="32" Height="32"
                                            VerticalAlignment="Center" Opacity="{Binding IconOpacity}"
                                            RenderOptions.BitmapScalingMode="HighQuality" />
-                                    <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <StackPanel Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding DisplayName}" FontSize="14"
                                                    TextTrimming="CharacterEllipsis"
                                                    Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                                         <TextBlock Text="{Binding SubtitleText}" FontSize="12"
                                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                                     </StackPanel>
-                                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                    <StackPanel Grid.Column="3" Orientation="Horizontal">
                                         <ui:Button Icon="{ui:SymbolIcon Settings24}"
                                                    Appearance="Transparent" Margin="0,0,4,0"
                                                    ToolTip="{DynamicResource Loc_Editor_AppOptions}"

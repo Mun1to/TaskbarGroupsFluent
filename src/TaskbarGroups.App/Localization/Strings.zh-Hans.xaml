@@ -111,7 +111,8 @@
     <s:String x:Key="Loc_Editor_StoreApp">商店应用</s:String>
     <s:String x:Key="Loc_Editor_FileOrShortcut">文件</s:String>
     <s:String x:Key="Loc_Editor_PickFiles">选择文件或快捷方式</s:String>
-    <s:String x:Key="Loc_Editor_DropHint">也可以把文件或桌面快捷方式拖到这里。</s:String>
+    <s:String x:Key="Loc_Editor_DropHint">拖动各行即可调整顺序。也可以把文件或桌面快捷方式拖到这里。</s:String>
+    <s:String x:Key="Loc_Editor_DragHandle">拖动以调整顺序</s:String>
     <s:String x:Key="Loc_Editor_Save">保存分组</s:String>
     <s:String x:Key="Loc_Editor_NeedName">请输入分组名称。</s:String>
     <s:String x:Key="Loc_Editor_BadName">名称不能以英文句点结尾，也不能包含以下字符：\ / : * ? " &lt; &gt; |</s:String>

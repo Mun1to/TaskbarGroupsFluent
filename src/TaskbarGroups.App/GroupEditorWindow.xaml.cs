@@ -679,8 +679,8 @@ public partial class GroupEditorWindow : FluentWindow
     }
 
     // Dragging rows. A row is picked up by pressing anywhere on it but its
-    // buttons, and dropped where the line shows. The same line marks where
-    // dropped files go in.
+    // buttons, the handle on its left included, and dropped where the line shows.
+    // The same line marks where dropped files go in.
 
     private const string RowFormat = "TaskbarGroupsFluent.EditorRow";
     private System.Windows.Point _pressedAt;
