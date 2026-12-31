@@ -1,5 +1,28 @@
 [
   {
+    "version": "1.13.1",
+    "desde": "1.13.1",
+    "fecha": "2026-12-31",
+    "es": {
+      "titulo": "Ordena tus apps arrastrando, y se ve",
+      "puntos": [
+        "<b>Un asa en cada fila del editor</b>: arrastra las filas para poner las apps en tu orden.",
+        "<b>Iconos en vez de páginas en blanco</b>: las apps de la Store y los juegos de Steam que salían en blanco enseñan su icono, y una página en blanco ya no se queda guardada.",
+        "<b>Rótulos que se leen</b>: el título largo de una ventana sale en varias líneas y con los colores del panel.",
+        "<b>Lectores de pantalla</b>: los botones del panel dicen su nombre."
+      ]
+    },
+    "en": {
+      "titulo": "Order your apps by dragging, and see that you can",
+      "puntos": [
+        "<b>A handle on every row of the editor</b>: drag the rows to put the apps in your order.",
+        "<b>Icons instead of blank pages</b>: Store apps and Steam games that came out blank show their icon, and a blank page is no longer saved for good.",
+        "<b>Tooltips you can read</b>: a long window title wraps into lines and wears the panel's colours.",
+        "<b>Screen readers</b>: the panel's buttons say their name."
+      ]
+    }
+  },
+  {
     "version": "1.13.0",
     "desde": "1.13.0",
     "fecha": "2026-12-31",
